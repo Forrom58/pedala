@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.2.1** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.3.0** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -21,9 +21,11 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | sw.js | funzionamento senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
-- Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio.
-- I numeri grandi si rimpiccioliscono sugli schermi stretti; il tempo oltre l'ora (h:mm:ss) è più piccolo.
-- Tablet in orizzontale: i quattro dati grandi su una riga.
+- Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
+- I numeri si rimpiccioliscono sugli schermi stretti; distanza e tempo hanno sempre la stessa grandezza (più piccoli quando il tempo supera l'ora).
+
+## Aggiornamenti
+- Quando su GitHub c'è una versione nuova, l'app si ricarica da sola (controlla ogni volta che torna in primo piano). Durante un allenamento aspetta il tasto Fine.
 
 ## Motori
 - **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
@@ -32,7 +34,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
 
 ## Funzioni
-- Dati grandi: velocità, distanza, tempo, livello. Piccoli: battito, min/km, calorie, cadenza, watt ("–" se la macchina non li manda).
+- Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, cadenza, watt** ("–" se la macchina non li manda).
 - Distanza: quella della macchina se la manda, altrimenti calcolata dalla velocità.
 - Voce (it-IT, velocità 1,15) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
 - Livello con + e −, mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).

@@ -6,8 +6,9 @@
   --testo: #B9CFCB;
   --tenue: #7E9A95;
   --numeri: #FF6A13;
-  --tasto: #1C4A44;
-  --tasto-testo: #CFE3DF;
+  --tasto: #2B6A63;          /* stesso verde petrolio dell'icona */
+  --tasto-testo: #D6EAE6;
+  --bordo-tasto: #3A7E76;
   --avviso: #6B2A2A;
 }
 * { box-sizing: border-box; }
@@ -30,7 +31,7 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
 .riga b { font-weight: 600; text-align: right; }
 
 .tasto { display: block; width: 100%; min-height: 50px; margin: 8px 0; padding: 10px 14px;
-  background: var(--tasto); color: var(--tasto-testo); border: 1px solid var(--bordo);
+  background: var(--tasto); color: var(--tasto-testo); border: 1px solid var(--bordo-tasto);
   border-radius: 10px; font-size: 18px; font-weight: 600; text-align: center; cursor: pointer; }
 .tasto:active { filter: brightness(1.25); }
 .tasto:disabled { opacity: .45; }
@@ -51,9 +52,12 @@ label.tasto { line-height: 30px; }
 /* i numeri si rimpiccioliscono sugli schermi stretti, così non escono dai riquadri */
 .valore { font-size: min(60px, 13vw); font-weight: 700; color: var(--numeri); line-height: 1.1;
   font-variant-numeric: tabular-nums; }
-.valore.lungo { font-size: min(44px, 9.5vw); line-height: 1.5; }
+.valore.lungo { font-size: min(52px, 11vw); line-height: 1.27; }
+/* riga di mezzo: livello, km/h, battito */
+.medi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.medi .valore { font-size: min(40px, 9vw); }
 
-.piccoli { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.piccoli { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
 .piccoli div { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
   padding: 6px; display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: hidden; }
 .piccoli b { font-size: min(24px, 6vw); color: var(--numeri); font-variant-numeric: tabular-nums; }
@@ -80,10 +84,9 @@ pre { background: var(--superficie); border: 1px solid var(--bordo); border-radi
   padding: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-all;
   max-height: 60vh; overflow: auto; color: var(--testo); }
 
-/* Tablet in orizzontale: i quattro dati grandi su una riga */
+/* Tablet in orizzontale: numeri più grandi */
 @media (min-width: 900px) and (orientation: landscape) {
-  .grandi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .piccoli { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .valore { font-size: min(72px, 6.5vw); }
-  .valore.lungo { font-size: min(54px, 4.8vw); line-height: 1.33; }
+  .valore { font-size: min(84px, 7vw); }
+  .valore.lungo { font-size: min(72px, 6vw); line-height: 1.17; }
+  .medi .valore { font-size: min(56px, 4.6vw); }
 }

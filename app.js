@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.2.1';
+const VERSIONE = 'v0.3.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -265,6 +265,7 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
   sessione = null;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   vai('home');
+  ricaricaSePronto();
 });
 
 // ---------- Percorsi .gpx ----------
@@ -399,7 +400,9 @@ function aggiornaSchermo() {
   $('vDist').textContent = virgola(s.distanza / 1000, 2);
   const t = durata(s.secondi);
   $('vTempo').textContent = t;
+  // distanza e tempo sempre della stessa grandezza
   $('vTempo').classList.toggle('lungo', t.length > 5);
+  $('vDist').classList.toggle('lungo', t.length > 5);
   $('vLiv').textContent = s.livello;
   $('vBatt').textContent = s.battito ? s.battito : '–';
   $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : '–';
@@ -475,4 +478,19 @@ $('btnSvuotaReg').addEventListener('click', () => { Registro.righe = []; mostraR
 // ---------- Avvio ----------
 $('versione').textContent = VERSIONE;
 creaMotore();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Aggiornamento automatico: quando arriva una versione nuova la pagina si ricarica da sola,
+// ma mai durante un allenamento (aspetta il tasto Fine).
+let aggiornamentoPronto = false;
+function ricaricaSePronto() { if (aggiornamentoPronto && !sessione) location.reload(); }
+if ('serviceWorker' in navigator) {
+  const giaControllata = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!giaControllata || aggiornamentoPronto) return;
+    aggiornamentoPronto = true; ricaricaSePronto();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+}
