@@ -82,7 +82,7 @@ canvas { width: 100%; display: block; margin-top: 6px; }
 .modulo .spunta { justify-content: flex-start; }
 input[type=number], select { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo);
   border-radius: 8px; font-size: 18px; padding: 8px; min-width: 90px; }
-input[type=checkbox] { width: 24px; height: 24px; accent-color: #2B6A63; }
+input[type=checkbox] { width: 24px; height: 24px; flex: none; accent-color: #2B6A63; }
 
 pre { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
   padding: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-all;

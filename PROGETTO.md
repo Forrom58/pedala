@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.6.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.6.1** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -49,7 +49,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | Allenamento libero / Avvia percorso | "Allenamento iniziato" / "Percorso iniziato, N chilometri" |
 | Tasti di collegamento | "Ellittica collegata / non collegata / scollegata", "Cardio collegato / non collegato / scollegato", "Bluetooth non disponibile" |
 | Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
-| Percorso, livello cambiato da solo | "Livello N" (interruttore in Impostazioni, acceso all'inizio) |
+| Percorso, livello cambiato da solo | "Livello N" (interruttore "Voce cambio livello" in Impostazioni, acceso all'inizio) |
 
 Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
 
