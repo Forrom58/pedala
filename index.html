@@ -57,13 +57,21 @@
     <div class="riga"><span>Pendenza <b id="vPend">0%</b></span><span>Mancano <b id="vMancano">–</b> km</span></div>
     <canvas id="profilo" height="90"></canvas>
   </div>
-  <div class="comandi">
-    <button class="tasto livello" id="btnMeno" aria-label="Diminuisci resistenza">−</button>
-    <button class="tasto livello" id="btnPiu" aria-label="Aumenta resistenza">+</button>
-  </div>
-  <div class="comandi">
-    <button class="tasto" id="btnPausa">Pausa</button>
-    <button class="tasto" id="btnFine">Fine</button>
+  <div class="fondo">
+    <div class="preimpostati">
+      <button class="tasto" data-livello="5">5</button>
+      <button class="tasto" data-livello="10">10</button>
+      <button class="tasto" data-livello="15">15</button>
+      <button class="tasto" data-livello="20">20</button>
+    </div>
+    <div class="comandi">
+      <button class="tasto livello" id="btnMeno" aria-label="Diminuisci resistenza">−</button>
+      <button class="tasto livello" id="btnPiu" aria-label="Aumenta resistenza">+</button>
+    </div>
+    <div class="comandi">
+      <button class="tasto" id="btnPausa">Pausa</button>
+      <button class="tasto" id="btnFine">Fine</button>
+    </div>
   </div>
 </section>
 

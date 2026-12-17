@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.3.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.4.0** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -23,6 +23,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 ## Aspetto
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
 - I numeri si rimpiccioliscono sugli schermi stretti; distanza e tempo hanno sempre la stessa grandezza (più piccoli quando il tempo supera l'ora).
+- La schermata allenamento occupa esattamente lo schermo e **non scorre**: i riquadri crescono fino a un limite, i tasti (livelli, + e −, Pausa e Fine) stanno in fondo.
 
 ## Aggiornamenti
 - Quando su GitHub c'è una versione nuova, l'app si ricarica da sola (controlla ogni volta che torna in primo piano). Durante un allenamento aspetta il tasto Fine.
@@ -37,7 +38,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, cadenza, watt** ("–" se la macchina non li manda).
 - Distanza: quella della macchina se la manda, altrimenti calcolata dalla velocità.
 - Voce (it-IT, velocità 1,15) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
-- Livello con + e −, mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
+- Livello con + e − e con 4 **livelli preimpostati 5, 10, 15, 20** (il livello in uso ha il bordo arancio; sui percorsi diventano una correzione), mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
 - Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.

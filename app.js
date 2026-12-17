@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.3.0';
+const VERSIONE = 'v0.4.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -33,6 +33,7 @@ function durata(s) {
 // ---------- Navigazione ----------
 function vai(id) {
   document.querySelectorAll('.pagina').forEach(p => p.classList.toggle('attiva', p.id === id));
+  document.body.classList.toggle('allenamento', id === 'allenamento');
   if (id === 'percorsi') mostraPercorsi();
   if (id === 'storico') mostraStorico();
   if (id === 'impostazioni') mostraImpostazioni();
@@ -239,6 +240,11 @@ function cambiaLivello(delta) {
   }
   aggiornaSchermo();
 }
+// Livelli preimpostati: portano subito al livello scelto (mai oltre il massimo di sicurezza)
+document.querySelectorAll('.preimpostati .tasto').forEach(b => b.addEventListener('click', () => {
+  if (!sessione) return;
+  cambiaLivello(parseInt(b.dataset.livello) - sessione.livello);
+}));
 $('btnMeno').addEventListener('click', () => cambiaLivello(-1));
 $('btnPiu').addEventListener('click', () => cambiaLivello(1));
 
@@ -404,6 +410,8 @@ function aggiornaSchermo() {
   $('vTempo').classList.toggle('lungo', t.length > 5);
   $('vDist').classList.toggle('lungo', t.length > 5);
   $('vLiv').textContent = s.livello;
+  document.querySelectorAll('.preimpostati .tasto').forEach(b =>
+    b.classList.toggle('scelto', parseInt(b.dataset.livello) === s.livello));
   $('vBatt').textContent = s.battito ? s.battito : '–';
   $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : '–';
   $('vKcal').textContent = s.kcal !== null ? Math.round(s.kcal) : '–';
