@@ -90,7 +90,14 @@ pre { background: var(--superficie); border: 1px solid var(--bordo); border-radi
 body.allenamento { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
   overflow: hidden; padding-bottom: 10px; }
 body.allenamento #allenamento.attiva { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-body.allenamento #pannelloPercorso { flex: none; margin: 10px 0 0; }
+/* percorso: km mancanti grandi e profilo basso, che si stringe se manca spazio */
+body.allenamento #pannelloPercorso:not([hidden]) { flex: 0 1 auto; min-height: 0; display: flex;
+  flex-direction: column; margin: 10px 0 0; padding: 6px 12px 10px; }
+#pannelloPercorso .mancano { text-align: center; white-space: nowrap; }
+#pannelloPercorso .mancano b { font-size: min(10vw, 6.5dvh); font-weight: 700; color: var(--numeri);
+  font-variant-numeric: tabular-nums; }
+#profilo { flex: 0 1 auto; height: 12dvh; min-height: 24px; }
+.preimpostati[hidden] { display: none; }
 body.allenamento .valore { font-size: min(15vw, 9dvh); }
 body.allenamento .valore.lungo { font-size: min(11vw, 8dvh); }
 body.allenamento .medi .valore { font-size: min(10vw, 6.5dvh); }

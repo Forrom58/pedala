@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.4.1';
+const VERSIONE = 'v0.5.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -147,7 +147,7 @@ function iniziaSessione(percorso) {
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null
   };
   $('pannelloPercorso').hidden = !percorso;
-  if (percorso) $('nomePercorso').textContent = percorso.nome;
+  document.querySelector('.preimpostati').hidden = !!percorso;   // sui percorsi niente livelli preimpostati
   $('btnPausa').textContent = 'Pausa';
   vai('allenamento');
   bloccaSchermo();
@@ -383,8 +383,9 @@ function guidaPercorso(subito) {
 function disegnaProfilo() {
   if (!sessione || !sessione.percorso) return;
   const c = $('profilo'), p = sessione.percorso;
-  const w = c.clientWidth || 300, h = 90;
+  const w = c.clientWidth || 300, h = Math.max(20, c.clientHeight || 70);
   if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
   const g = c.getContext('2d');
   g.clearRect(0, 0, w, h);
   const q = p.quote, min = Math.min(...q), max = Math.max(...q), span = Math.max(10, max - min);
@@ -418,10 +419,7 @@ function aggiornaSchermo() {
   $('vCad').textContent = s.cadenza !== null ? Math.round(s.cadenza) : '–';
   $('vWatt').textContent = s.potenza !== null ? s.potenza : '–';
   if (s.percorso) {
-    $('vPend').textContent = virgola(pendenzaA(s.percorso, s.distanza), 1) + '%';
     $('vMancano').textContent = virgola(Math.max(0, s.percorso.metri - s.distanza) / 1000, 2);
-    $('vCorrezione').textContent = s.percorsoFinito ? 'Completato'
-      : s.correzione ? 'Correzione ' + (s.correzione > 0 ? '+' : '') + s.correzione : '';
     disegnaProfilo();
   }
 }
