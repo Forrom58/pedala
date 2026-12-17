@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.2.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.2.1** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -32,12 +32,12 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
 
 ## Funzioni
-- Dati grandi: velocità, distanza, tempo, livello. Piccoli: battito, tempo al km, calorie, cadenza, watt ("–" se la macchina non li manda).
+- Dati grandi: velocità, distanza, tempo, livello. Piccoli: battito, min/km, calorie, cadenza, watt ("–" se la macchina non li manda).
 - Distanza: quella della macchina se la manda, altrimenti calcolata dalla velocità.
-- Voce (it-IT) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
-- Livello con + e −. Schermo sempre acceso durante l'allenamento (Wake Lock).
+- Voce (it-IT, velocità 1,15) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
+- Livello con + e −, mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
 - Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
-  Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza** (solo sui percorsi). A fine percorso dice "Percorso completato" e il livello resta fermo.
+  Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
 - "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).

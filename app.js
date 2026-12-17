@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.2.0';
+const VERSIONE = 'v0.2.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -62,7 +62,7 @@ if ('speechSynthesis' in window) { caricaVoci(); speechSynthesis.onvoiceschanged
 function parla(testo) {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(testo);
-  u.lang = 'it-IT'; if (voceIt) u.voice = voceIt;
+  u.lang = 'it-IT'; u.rate = 1.15; if (voceIt) u.voice = voceIt;
   speechSynthesis.speak(u);
 }
 function numeroParlato(n) {
@@ -234,7 +234,7 @@ function cambiaLivello(delta) {
     sessione.correzione += delta;
     guidaPercorso(true);
   } else {
-    sessione.livello = limita(sessione.livello + delta, motore.livelloMin, motore.livelloMax);
+    sessione.livello = limita(sessione.livello + delta, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
     inviaLivello(true);
   }
   aggiornaSchermo();

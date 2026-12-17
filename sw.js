@@ -1,5 +1,5 @@
 // Pedala – funzionamento senza rete. Cambiare CACHE a ogni nuova versione.
-const CACHE = 'pedala-v0.2.0';
+const CACHE = 'pedala-v0.2.1';
 const FILE = ['./', 'index.html', 'style.css', 'app.js', 'motori.js', 'manifest.json',
   'icon-192-v2.png', 'icon-512-v2.png', 'icon-maskable-512-v2.png'];
 
