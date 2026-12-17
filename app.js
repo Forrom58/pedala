@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.5.0';
+const VERSIONE = 'v0.5.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -132,10 +132,17 @@ document.addEventListener('visibilitychange', () => {
   if (sessione && document.visibilityState === 'visible') bloccaSchermo();
 });
 
-function iniziaSessione(percorso) {
+async function iniziaSessione(percorso) {
+  // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
+  // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
-    $('statoMacchina').textContent = 'collega prima l\'ellittica';
-    return;
+    try { await motore.connetti(); }
+    catch (e) { Registro.scrivi('Errore collegamento: ' + e.message); }
+    if (!motore.collegato) {
+      vai('home');
+      $('statoMacchina').textContent = 'non collegata: premi Collega ellittica';
+      return;
+    }
   }
   sessione = {
     inizio: Date.now(), secondi: 0, inPausa: false, ultimoTick: Date.now(),
@@ -271,7 +278,6 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
   sessione = null;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   vai('home');
-  ricaricaSePronto();
 });
 
 // ---------- Percorsi .gpx ----------
@@ -484,19 +490,4 @@ $('btnSvuotaReg').addEventListener('click', () => { Registro.righe = []; mostraR
 // ---------- Avvio ----------
 $('versione').textContent = VERSIONE;
 creaMotore();
-// Aggiornamento automatico: quando arriva una versione nuova la pagina si ricarica da sola,
-// ma mai durante un allenamento (aspetta il tasto Fine).
-let aggiornamentoPronto = false;
-function ricaricaSePronto() { if (aggiornamentoPronto && !sessione) location.reload(); }
-if ('serviceWorker' in navigator) {
-  const giaControllata = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!giaControllata || aggiornamentoPronto) return;
-    aggiornamentoPronto = true; ricaricaSePronto();
-  });
-  navigator.serviceWorker.register('sw.js').then(reg => {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') reg.update().catch(() => {});
-    });
-  }).catch(() => {});
-}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.5.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.5.1** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -18,7 +18,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | pedala_disegno.svg | disegno dell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
 | style.css | colori e impaginazione (tutto scuro) |
-| sw.js | funzionamento senza rete; **cambiare `CACHE` a ogni versione** |
+| sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
@@ -26,7 +26,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - La schermata allenamento occupa esattamente lo schermo e **non scorre**: riquadri dei dati compatti in alto, tasti (livelli, + e −, Pausa e Fine) in fondo, lo spazio libero resta in mezzo. Provato e scartato: riquadri allungati (vengono enormi e vuoti).
 
 ## Aggiornamenti
-- Quando su GitHub c'è una versione nuova, l'app si ricarica da sola (controlla ogni volta che torna in primo piano). Durante un allenamento aspetta il tasto Fine.
+- sw.js come le altre app (Auto, Memo): **prima la rete** con `no-cache`, copia salvata solo senza rete. Così l'aggiornamento arriva alla prima apertura.
+- Errore delle versioni fino a 0.5.0: sw.js usava prima la copia salvata e GitHub fa tenere i file 10 minuti al telefono → aggiornamenti in ritardo di 10–15 minuti.
 
 ## Motori
 - **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
@@ -44,6 +45,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
+- Avvio (libero o percorso) con l'ellittica non collegata: la collega da solo; se non riesce torna alla pagina iniziale.
 - "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).
 - Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
 
