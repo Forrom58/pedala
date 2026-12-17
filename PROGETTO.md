@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.1.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.2.0** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -11,7 +11,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | File | Cosa contiene |
 |---|---|
 | app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
-| icon-192.png, icon-512.png, icon-maskable-512.png | icona (maskable al 90%) |
+| icon-192-v2.png, icon-512-v2.png, icon-maskable-512-v2.png | icona (maskable al 90%) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
@@ -19,6 +19,11 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | PROGETTO.md | questo riassunto |
 | style.css | colori e impaginazione (tutto scuro) |
 | sw.js | funzionamento senza rete; **cambiare `CACHE` a ogni versione** |
+
+## Aspetto
+- Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio.
+- I numeri grandi si rimpiccioliscono sugli schermi stretti; il tempo oltre l'ora (h:mm:ss) è più piccolo.
+- Tablet in orizzontale: i quattro dati grandi su una riga.
 
 ## Motori
 - **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
@@ -39,8 +44,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
 
 ## Icona
-Standard comune (vedi `C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md`). Scritta **PEDALA** (6 lettere: 494 px su 512, entra).
-Sfondo #2B6A63, fascia #123A35, scritta #9FD4C8, disegno ellittica #E2F1EE, linee 18 px.
+Standard comune (vedi `C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md`), con un'eccezione: scritta **PEDALA** (6 lettere) a **106 px** invece di 132, linea di base y = 482, perché a 132 toccava gli angoli arrotondati.
+Sfondo #2B6A63, fascia #123A35, scritta arancio vivo #FF6A13, disegno ellittica #E2F1EE (manubrio a destra), linee 18 px.
 
 ## Da fare all'arrivo della macchina (10–15 gennaio)
 1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.

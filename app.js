@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.1.0';
+const VERSIONE = 'v0.2.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -397,7 +397,9 @@ function aggiornaSchermo() {
   const s = sessione;
   $('vVel').textContent = virgola(s.velocita, 1);
   $('vDist').textContent = virgola(s.distanza / 1000, 2);
-  $('vTempo').textContent = durata(s.secondi);
+  const t = durata(s.secondi);
+  $('vTempo').textContent = t;
+  $('vTempo').classList.toggle('lungo', t.length > 5);
   $('vLiv').textContent = s.livello;
   $('vBatt').textContent = s.battito ? s.battito : '–';
   $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : '–';

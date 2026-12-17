@@ -1,7 +1,7 @@
 // Pedala – funzionamento senza rete. Cambiare CACHE a ogni nuova versione.
-const CACHE = 'pedala-v0.1.0';
+const CACHE = 'pedala-v0.2.0';
 const FILE = ['./', 'index.html', 'style.css', 'app.js', 'motori.js', 'manifest.json',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+  'icon-192-v2.png', 'icon-512-v2.png', 'icon-maskable-512-v2.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
