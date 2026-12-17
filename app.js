@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.4.0';
+const VERSIONE = 'v0.4.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------

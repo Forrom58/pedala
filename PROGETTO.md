@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.4.0** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.4.1** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -23,7 +23,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 ## Aspetto
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
 - I numeri si rimpiccioliscono sugli schermi stretti; distanza e tempo hanno sempre la stessa grandezza (più piccoli quando il tempo supera l'ora).
-- La schermata allenamento occupa esattamente lo schermo e **non scorre**: i riquadri crescono fino a un limite, i tasti (livelli, + e −, Pausa e Fine) stanno in fondo.
+- La schermata allenamento occupa esattamente lo schermo e **non scorre**: riquadri dei dati compatti in alto, tasti (livelli, + e −, Pausa e Fine) in fondo, lo spazio libero resta in mezzo. Provato e scartato: riquadri allungati (vengono enormi e vuoti).
 
 ## Aggiornamenti
 - Quando su GitHub c'è una versione nuova, l'app si ricarica da sola (controlla ogni volta che torna in primo piano). Durante un allenamento aspetta il tasto Fine.
