@@ -36,6 +36,10 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
 .tasto:active { filter: brightness(1.25); }
 .tasto:disabled { opacity: .45; }
 .tasto.conferma { background: var(--avviso); }
+/* tasti di collegamento */
+.tasto.ok { background: #1F7A3A; border-color: #2E9A4E; }
+.tasto.no { background: #8A2424; border-color: #A83636; }
+.tasto.attesa { background: #3A4442; border-color: #55605E; }
 .menu .tasto { min-height: 56px; }
 label.tasto { line-height: 30px; }
 

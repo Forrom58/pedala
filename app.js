@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.5.1';
+const VERSIONE = 'v0.6.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -16,7 +16,7 @@ const Archivio = {
   }
 };
 
-const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, max: 20, pianura: 8, perPct: 1 };
+const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, voceLivello: true, max: 20, pianura: 8, perPct: 1 };
 let imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}));
 let percorsi = Archivio.leggi('percorsi', []);
 let storico = Archivio.leggi('storico', []);
@@ -43,10 +43,11 @@ function vai(id) {
 document.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', () => vai(b.dataset.vai)));
 
 // Tasto da premere due volte (al posto delle finestre di conferma)
-function doppioTocco(btn, testoConferma, azione) {
+function doppioTocco(btn, testoConferma, azione, allaPrima) {
   let timer = null; const testo = btn.textContent;
   btn.addEventListener('click', () => {
     if (timer) { clearTimeout(timer); timer = null; btn.textContent = testo; btn.classList.remove('conferma'); azione(); return; }
+    if (allaPrima) allaPrima();
     btn.textContent = testoConferma; btn.classList.add('conferma');
     timer = setTimeout(() => { timer = null; btn.textContent = testo; btn.classList.remove('conferma'); }, 3000);
   });
@@ -60,11 +61,35 @@ function caricaVoci() {
 }
 if ('speechSynthesis' in window) { caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; }
 
-function parla(testo) {
+let kmInCorso = false;     // l'annuncio del km non va mai interrotto
+let frasePendente = null;  // frase di un tasto arrivata durante l'annuncio del km
+
+function pronuncia(testo, allaFine) {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(testo);
   u.lang = 'it-IT'; u.rate = 1.15; if (voceIt) u.voice = voceIt;
+  if (allaFine) { u.onend = allaFine; u.onerror = allaFine; }
   speechSynthesis.speak(u);
+}
+// Frasi dei tasti: interrompono la frase precedente (se premi + tre volte dice solo l'ultimo livello)
+let timerFrase = null;
+function parla(testo) {
+  if (!('speechSynthesis' in window)) return;
+  if (kmInCorso) { frasePendente = testo; return; }
+  speechSynthesis.cancel();
+  clearTimeout(timerFrase);   // pressioni rapide: parte solo l'ultima frase
+  timerFrase = setTimeout(() => { if (kmInCorso) frasePendente = testo; else pronuncia(testo); }, 250);
+}
+// Annuncio del km: dopo, dice l'eventuale frase rimasta in attesa
+function parlaKm(testo) {
+  if (!('speechSynthesis' in window)) return;
+  kmInCorso = true;
+  clearTimeout(timerFrase);
+  speechSynthesis.cancel();
+  setTimeout(() => pronuncia(testo, () => {
+    kmInCorso = false;
+    if (frasePendente) { const f = frasePendente; frasePendente = null; pronuncia(f); }
+  }), 60);
 }
 function numeroParlato(n) {
   const r = Math.round(n * 10) / 10;
@@ -79,6 +104,21 @@ function tempoParlato(s) {
   if (!m) return px;
   return x ? pm + ' e ' + px : pm;
 }
+function durataParlata(s) {
+  const min = Math.round(s / 60), h = Math.floor(min / 60), m = min % 60;
+  const ph = h === 1 ? '1 ora' : h + ' ore', pm = m === 1 ? '1 minuto' : m + ' minuti';
+  if (!h) return pm;
+  return m ? ph + ' e ' + pm : ph;
+}
+
+// ---------- Tasti di collegamento: verde collegato, rosso non collegato, grigio mentre si collega ----------
+function statoTasto(btn, stato, testi) {
+  btn.classList.remove('ok', 'no', 'attesa');
+  btn.classList.add(stato);
+  btn.textContent = testi[stato];
+}
+const TESTI_ELLITTICA = { ok: 'Ellittica collegata', no: 'Collega ellittica', attesa: 'Collegamento…' };
+const TESTI_CARDIO = { ok: 'Cardio collegato', no: 'Collega cardio', attesa: 'Collegamento…' };
 
 // ---------- Motore e cardio ----------
 let motore = null;
@@ -90,35 +130,56 @@ function creaMotore() {
          : imp.motore === 'iconsole' ? new MotoreIConsole()
          : new MotoreSimulatore(imp.veloce);
   motore.suDati = riceviDati;
+  let eraCollegata = false;
   motore.suStato = (t, ok) => {
-    $('statoMacchina').textContent = t;
-    $('btnCollega').textContent = ok ? 'Scollega ellittica' : 'Collega ellittica';
+    const inCorso = !ok && t.startsWith('collegamento');
+    statoTasto($('btnCollega'), ok ? 'ok' : inCorso ? 'attesa' : 'no', TESTI_ELLITTICA);
+    if (eraCollegata && !ok) parla('Ellittica scollegata');
+    if (!eraCollegata && ok) parla('Ellittica collegata');
+    eraCollegata = ok;
     const av = $('avvisoConn');
     if (sessione && !ok) { av.hidden = false; av.textContent = 'Ellittica: ' + t; }
     else av.hidden = true;
   };
   $('nomeMotore').textContent = motore.nome;
-  $('statoMacchina').textContent = 'non collegata';
-  $('btnCollega').textContent = 'Collega ellittica';
+  statoTasto($('btnCollega'), 'no', TESTI_ELLITTICA);
 }
 
-$('btnCollega').addEventListener('click', async () => {
-  if (motore.collegato) { motore.disconnetti(); return; }
+async function collegaEllittica() {
   if (imp.motore !== 'sim' && !navigator.bluetooth) {
-    $('statoMacchina').textContent = 'Bluetooth non disponibile in questo browser'; return;
+    parla('Bluetooth non disponibile'); Registro.scrivi('Bluetooth non disponibile in questo browser');
+    return;
   }
+  statoTasto($('btnCollega'), 'attesa', TESTI_ELLITTICA);
   try { await motore.connetti(); }
-  catch (e) { $('statoMacchina').textContent = 'non collegata'; Registro.scrivi('Errore collegamento: ' + e.message); }
+  catch (e) { Registro.scrivi('Errore collegamento: ' + e.message); }
+  if (!motore.collegato) { statoTasto($('btnCollega'), 'no', TESTI_ELLITTICA); parla('Ellittica non collegata'); }
+}
+
+$('btnCollega').addEventListener('click', () => {
+  if (motore.collegato) { motore.disconnetti(); return; }   // tasto verde: scollega
+  collegaEllittica();
 });
 
 let battitoCardio = null;
+let cardioCollegato = false;
 cardio.suBattito = (b) => { battitoCardio = b; if (sessione) sessione.battito = b; aggiornaSchermo(); };
-cardio.suStato = (t, ok) => { $('statoCardio').textContent = t; if (!ok) battitoCardio = null; };
+cardio.suStato = (t, ok) => {
+  statoTasto($('btnCardio'), ok ? 'ok' : 'no', TESTI_CARDIO);
+  if (ok && !cardioCollegato) parla('Cardio collegato');
+  if (!ok && cardioCollegato) parla('Cardio scollegato');
+  cardioCollegato = ok;
+  if (!ok) battitoCardio = null;
+};
 $('btnCardio').addEventListener('click', async () => {
-  if (!navigator.bluetooth) { $('statoCardio').textContent = 'Bluetooth non disponibile'; return; }
+  if (cardioCollegato) { cardio.disconnetti(); return; }     // tasto verde: scollega
+  if (!navigator.bluetooth) { parla('Bluetooth non disponibile'); return; }
+  statoTasto($('btnCardio'), 'attesa', TESTI_CARDIO);
   try { await cardio.connetti(); }
   catch (e) { Registro.scrivi('Cardio: ' + e.message); }
+  if (!cardioCollegato) { statoTasto($('btnCardio'), 'no', TESTI_CARDIO); parla('Cardio non collegato'); }
 });
+statoTasto($('btnCardio'), 'no', TESTI_CARDIO);
 
 // ---------- Sessione di allenamento ----------
 let sessione = null;
@@ -136,13 +197,8 @@ async function iniziaSessione(percorso) {
   // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
   // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
-    try { await motore.connetti(); }
-    catch (e) { Registro.scrivi('Errore collegamento: ' + e.message); }
-    if (!motore.collegato) {
-      vai('home');
-      $('statoMacchina').textContent = 'non collegata: premi Collega ellittica';
-      return;
-    }
+    await collegaEllittica();
+    if (!motore.collegato) { vai('home'); return; }
   }
   sessione = {
     inizio: Date.now(), secondi: 0, inPausa: false, ultimoTick: Date.now(),
@@ -157,6 +213,7 @@ async function iniziaSessione(percorso) {
   document.querySelector('.preimpostati').hidden = !!percorso;   // sui percorsi niente livelli preimpostati
   $('btnPausa').textContent = 'Pausa';
   vai('allenamento');
+  parla(percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato');
   bloccaSchermo();
   motore.avvia();
   inviaLivello(true);
@@ -218,7 +275,7 @@ function controllaKm() {
     sessione.km.push(Math.round(t));
     if (imp.voce) {
       const vel = t > 0 ? 3600 / t : 0;
-      parla('Chilometro ' + n + '. Velocità ' + numeroParlato(vel) + ' chilometri orari. Tempo ' + tempoParlato(t) + '.');
+      parlaKm('Chilometro ' + n + '. Velocità ' + numeroParlato(vel) + ' chilometri orari. Tempo ' + tempoParlato(t) + '.');
     }
   }
 }
@@ -238,13 +295,20 @@ async function inviaLivello(subito) {
 
 function cambiaLivello(delta) {
   if (!sessione) return;
+  const prima = sessione.livello;
   if (sessione.percorso && !sessione.percorsoFinito) {
     sessione.correzione += delta;
     guidaPercorso(true);
+    if (delta && sessione.livello === prima) sessione.correzione -= delta;   // al limite: niente correzione nascosta
   } else {
     sessione.livello = limita(sessione.livello + delta, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
     inviaLivello(true);
   }
+  const l = sessione.livello;
+  if (delta > 0 && l === prima) parla('Livello massimo ' + l);
+  else if (delta < 0 && l === prima) parla('Livello minimo ' + l);
+  else if (delta > 0 && l < prima + delta) parla('Livello massimo ' + l);   // livello preimpostato oltre il massimo
+  else parla('Livello ' + l);
   aggiornaSchermo();
 }
 // Livelli preimpostati: portano subito al livello scelto (mai oltre il massimo di sicurezza)
@@ -259,6 +323,7 @@ $('btnPausa').addEventListener('click', () => {
   if (!sessione) return;
   sessione.inPausa = !sessione.inPausa;
   $('btnPausa').textContent = sessione.inPausa ? 'Riprendi' : 'Pausa';
+  parla(sessione.inPausa ? 'In pausa' : 'Allenamento ripreso');
 });
 
 doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
@@ -274,11 +339,12 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
     });
     Archivio.scrivi('storico', storico);
   }
+  parla('Allenamento finito. ' + numeroParlato(sessione.distanza / 1000) + ' chilometri in ' + durataParlata(sessione.secondi));
   motore.ferma();
   sessione = null;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   vai('home');
-});
+}, () => parla('Premi ancora per finire'));
 
 // ---------- Percorsi .gpx ----------
 function distanzaGeo(a, b) {
@@ -382,7 +448,9 @@ function guidaPercorso(subito) {
   const pend = pendenzaA(p, sessione.distanza);
   const max = Math.min(imp.max, motore.livelloMax);
   const voluto = Math.round(imp.pianura + pend * imp.perPct + sessione.correzione);
+  const prima = sessione.livello;
   sessione.livello = limita(voluto, motore.livelloMin, max);
+  if (!subito && imp.voceLivello && sessione.livello !== prima) parla('Livello ' + sessione.livello);
   inviaLivello(subito);
 }
 
@@ -462,18 +530,20 @@ function mostraStorico() {
 // ---------- Impostazioni ----------
 function mostraImpostazioni() {
   $('iMotore').value = imp.motore; $('iVeloce').checked = imp.veloce; $('iVoce').checked = imp.voce;
+  $('iVoceLiv').checked = imp.voceLivello;
   $('iMax').value = imp.max; $('iPianura').value = imp.pianura; $('iPerPct').value = imp.perPct;
 }
 function salvaImpostazioni() {
   const motorePrima = imp.motore, velocePrima = imp.veloce;
   imp.motore = $('iMotore').value; imp.veloce = $('iVeloce').checked; imp.voce = $('iVoce').checked;
+  imp.voceLivello = $('iVoceLiv').checked;
   imp.max = limita(parseInt($('iMax').value) || 20, 1, 32);
   imp.pianura = limita(parseInt($('iPianura').value) || 8, 1, 32);
   imp.perPct = limita(parseFloat(String($('iPerPct').value).replace(',', '.')) || 0, 0, 5);
   Archivio.scrivi('impostazioni', imp);
   if (imp.motore !== motorePrima || (imp.motore === 'sim' && imp.veloce !== velocePrima)) creaMotore();
 }
-['iMotore', 'iVeloce', 'iVoce', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
+['iMotore', 'iVeloce', 'iVoce', 'iVoceLiv', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
 $('btnProvaVoce').addEventListener('click', () =>
   parla('Chilometro 1. Velocità ' + numeroParlato(12.4) + ' chilometri orari. Tempo ' + tempoParlato(290) + '.'));
 

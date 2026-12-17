@@ -20,11 +20,9 @@
 <!-- HOME -->
 <section id="home" class="pagina attiva">
   <div class="riquadro">
-    <div class="riga"><span>Ellittica</span><b id="statoMacchina">non collegata</b></div>
     <div class="riga"><span>Motore</span><b id="nomeMotore"></b></div>
-    <button id="btnCollega" class="tasto">Collega ellittica</button>
-    <div class="riga"><span>Cardio</span><b id="statoCardio">non collegato</b></div>
-    <button id="btnCardio" class="tasto">Collega cardio</button>
+    <button id="btnCollega" class="tasto no">Collega ellittica</button>
+    <button id="btnCardio" class="tasto no">Collega cardio</button>
   </div>
   <div class="menu">
     <button class="tasto" id="btnLibero">Allenamento libero</button>
@@ -103,6 +101,7 @@
     </label>
     <label class="spunta"><input type="checkbox" id="iVeloce"> Simulatore veloce (×10)</label>
     <label class="spunta"><input type="checkbox" id="iVoce"> Voce a ogni km</label>
+    <label class="spunta"><input type="checkbox" id="iVoceLiv"> Voce quando il livello cambia da solo (percorsi)</label>
     <button class="tasto" id="btnProvaVoce">Prova voce</button>
   </div>
   <h2>Percorsi</h2>

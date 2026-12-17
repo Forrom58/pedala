@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.5.1** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.6.0** (17/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -34,6 +34,24 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **iConsole**: per ora **solo diagnostica**. Si collega, elenca servizi e caratteristiche e scrive nel Registro tutti i dati ricevuti. I comandi si aggiungono dopo la prova sulla macchina (serve il log Bluetooth di iConsole+).
 - **Simulatore**: velocità circa 13 km/h, cala salendo di livello. Opzione "veloce ×10" per sentire subito la voce dei km.
 - **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
+
+## Pagina iniziale
+- Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
+  **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **rosso** "Collega ellittica" / "Collega cardio" (premuto: prova a collegare), **grigio** "Collegamento…" mentre si collega.
+
+## Voce dei tasti
+| Quando | Dice |
+|---|---|
+| + / − | "Livello N"; al limite "Livello massimo N" / "Livello minimo N" |
+| 5 / 10 / 15 / 20 | "Livello N" (oltre il massimo: "Livello massimo N") |
+| Pausa / Riprendi | "In pausa" / "Allenamento ripreso" |
+| Fine (1ª / 2ª pressione) | "Premi ancora per finire" / "Allenamento finito. X chilometri in Y minuti" |
+| Allenamento libero / Avvia percorso | "Allenamento iniziato" / "Percorso iniziato, N chilometri" |
+| Tasti di collegamento | "Ellittica collegata / non collegata / scollegata", "Cardio collegato / non collegato / scollegato", "Bluetooth non disponibile" |
+| Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
+| Percorso, livello cambiato da solo | "Livello N" (interruttore in Impostazioni, acceso all'inizio) |
+
+Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
 
 ## Funzioni
 - Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, cadenza, watt** ("–" se la macchina non li manda).
