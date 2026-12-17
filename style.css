@@ -1,0 +1,84 @@
+/* Pedala – tutto scuro e poco luminoso, niente giallo */
+:root {
+  --sfondo: #0B1514;
+  --superficie: #12201E;
+  --bordo: #24403B;
+  --testo: #B9CFCB;
+  --tenue: #7E9A95;
+  --numeri: #A9D2C9;
+  --tasto: #1C4A44;
+  --tasto-testo: #CFE3DF;
+  --avviso: #6B2A2A;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--sfondo); color: var(--testo);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; }
+body { padding: 0 12px 24px; max-width: 1100px; margin: 0 auto; }
+
+header { display: flex; align-items: center; gap: 10px; padding: 10px 0; position: relative; }
+.logo { width: 36px; height: 36px; border-radius: 8px; }
+h1 { font-size: 24px; margin: 0; font-weight: 700; }
+h2 { font-size: 20px; margin: 18px 0 10px; }
+.versione { position: absolute; right: 0; top: 6px; font-size: 12px; color: var(--tenue); }
+
+.pagina { display: none; }
+.pagina.attiva { display: block; }
+
+.riquadro { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
+  padding: 12px; margin-bottom: 12px; }
+.riga { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.riga b { font-weight: 600; text-align: right; }
+
+.tasto { display: block; width: 100%; min-height: 50px; margin: 8px 0; padding: 10px 14px;
+  background: var(--tasto); color: var(--tasto-testo); border: 1px solid var(--bordo);
+  border-radius: 10px; font-size: 18px; font-weight: 600; text-align: center; cursor: pointer; }
+.tasto:active { filter: brightness(1.25); }
+.tasto:disabled { opacity: .45; }
+.tasto.conferma { background: var(--avviso); }
+.menu .tasto { min-height: 56px; }
+label.tasto { line-height: 30px; }
+
+.comandi { display: flex; gap: 10px; }
+.comandi .tasto { flex: 1; }
+.tasto.livello { font-size: 34px; min-height: 64px; line-height: 1; }
+
+.grandi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dato { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
+  padding: 8px 10px; display: flex; flex-direction: column; align-items: center; }
+.etichetta { font-size: 15px; color: var(--tenue); }
+.valore { font-size: 60px; font-weight: 700; color: var(--numeri); line-height: 1.1;
+  font-variant-numeric: tabular-nums; }
+
+.piccoli { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.piccoli div { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
+  padding: 6px; display: flex; flex-direction: column; align-items: center; }
+.piccoli b { font-size: 24px; color: var(--numeri); font-variant-numeric: tabular-nums; }
+
+canvas { width: 100%; display: block; margin-top: 6px; }
+
+.avviso { background: var(--avviso); color: var(--tasto-testo); border-radius: 10px;
+  padding: 10px; margin-bottom: 10px; text-align: center; font-weight: 600; }
+
+.voce { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
+  padding: 10px; margin-bottom: 10px; }
+.voce .titolo { font-weight: 700; margin-bottom: 4px; }
+.voce .info { color: var(--tenue); font-size: 16px; }
+.voce .comandi .tasto { min-height: 44px; margin: 8px 0 0; font-size: 16px; }
+
+.modulo label { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 0; }
+.modulo .spunta { justify-content: flex-start; }
+input[type=number], select { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo);
+  border-radius: 8px; font-size: 18px; padding: 8px; min-width: 90px; }
+input[type=checkbox] { width: 24px; height: 24px; accent-color: #2B6A63; }
+
+pre { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px;
+  padding: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-all;
+  max-height: 60vh; overflow: auto; color: var(--testo); }
+
+/* Tablet in orizzontale: i quattro dati grandi su una riga */
+@media (min-width: 900px) and (orientation: landscape) {
+  .grandi { grid-template-columns: repeat(4, 1fr); }
+  .piccoli { grid-template-columns: repeat(5, 1fr); }
+  .valore { font-size: 72px; }
+}

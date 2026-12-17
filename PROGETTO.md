@@ -1,0 +1,48 @@
+# Pedala – riassunto del progetto
+
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.1.0** (17/12/2026).
+
+## Dove sta
+- Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
+- GitHub (da creare): repository `pedala` di Forrom58 → `https://forrom58.github.io/pedala/`
+- Funziona solo in HTTPS (GitHub Pages va bene) e in Chrome su Android. Su iPhone Web Bluetooth non c'è.
+
+## File
+| File | Cosa contiene |
+|---|---|
+| app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
+| icon-192.png, icon-512.png, icon-maskable-512.png | icona (maskable al 90%) |
+| index.html | pagina con tutte le schermate |
+| manifest.json | dati della PWA |
+| motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
+| pedala_disegno.svg | disegno dell'icona (sorgente) |
+| PROGETTO.md | questo riassunto |
+| style.css | colori e impaginazione (tutto scuro) |
+| sw.js | funzionamento senza rete; **cambiare `CACHE` a ogni versione** |
+
+## Motori
+- **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
+- **iConsole**: per ora **solo diagnostica**. Si collega, elenca servizi e caratteristiche e scrive nel Registro tutti i dati ricevuti. I comandi si aggiungono dopo la prova sulla macchina (serve il log Bluetooth di iConsole+).
+- **Simulatore**: velocità circa 13 km/h, cala salendo di livello. Opzione "veloce ×10" per sentire subito la voce dei km.
+- **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
+
+## Funzioni
+- Dati grandi: velocità, distanza, tempo, livello. Piccoli: battito, tempo al km, calorie, cadenza, watt ("–" se la macchina non li manda).
+- Distanza: quella della macchina se la manda, altrimenti calcolata dalla velocità.
+- Voce (it-IT) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
+- Livello con + e −. Schermo sempre acceso durante l'allenamento (Wake Lock).
+- Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
+  Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza** (solo sui percorsi). A fine percorso dice "Percorso completato" e il livello resta fermo.
+- Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
+- Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
+- "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).
+- Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
+
+## Icona
+Standard comune (vedi `C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md`). Scritta **PEDALA** (6 lettere: 494 px su 512, entra).
+Sfondo #2B6A63, fascia #123A35, scritta #9FD4C8, disegno ellittica #E2F1EE, linee 18 px.
+
+## Da fare all'arrivo della macchina (10–15 gennaio)
+1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.
+2. Se no: motore iConsole, copiare il Registro e il log Bluetooth di iConsole+ ("HCI snoop log") per decifrare i comandi.
+3. Tarare pianura e livelli per 1% sulla macchina vera.
