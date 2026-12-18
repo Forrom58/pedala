@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.6.1** (17/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.7.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -27,6 +27,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 
 ## Aggiornamenti
 - sw.js come le altre app (Auto, Memo): **prima la rete** con `no-cache`, copia salvata solo senza rete. Così l'aggiornamento arriva alla prima apertura.
+- Errore delle versioni 0.3.0–0.5.0 e 0.6.0–0.6.1: sw.js caricato **vuoto** (mio errore di script); l'app funzionava solo con la rete. Corretto nella 0.7.0: controllare sempre che sw.js non sia vuoto.
 - Errore delle versioni fino a 0.5.0: sw.js usava prima la copia salvata e GitHub fa tenere i file 10 minuti al telefono → aggiornamenti in ritardo di 10–15 minuti.
 
 ## Motori
@@ -39,6 +40,17 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
   **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **rosso** "Collega ellittica" / "Collega cardio" (premuto: prova a collegare), **grigio** "Collegamento…" mentre si collega.
 
+## Programmi
+- Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 10 programmi, ognuno con il disegno a barre:
+  Manuale, Progressivo, Piramide, Scala a gradini, Intervalli, Colline, Altopiano, Valle, Brucia grassi, Casuale (diverso ogni volta).
+- Ogni profilo ha 12 tratti uguali su una scala 1–10, adattata a **livello minimo** e **livello massimo** scelti; **durata** in minuti (5–180).
+- **Riscaldamento 5 min** (sale dal minimo al primo livello) e **Defaticamento 5 min** (scende dall'ultimo livello al minimo): caselle separate, durata fissa, si aggiungono alla durata del programma. Solo nei programmi.
+- L'app ricorda le ultime scelte di ogni programma. Il livello massimo di sicurezza vale sempre.
+- In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma resta al livello minimo e + e − tornano normali.
+- Voce: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento. Livello N", "Programma completato. Livello N"; i cambi di livello automatici seguono l'interruttore "Voce cambio livello".
+- Nello storico: "Programma: X".
+- Scartato: cambio livello a voce (bisognava comunque toccare lo schermo per attivare il microfono).
+
 ## Voce dei tasti
 | Quando | Dice |
 |---|---|
@@ -49,7 +61,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | Allenamento libero / Avvia percorso | "Allenamento iniziato" / "Percorso iniziato, N chilometri" |
 | Tasti di collegamento | "Ellittica collegata / non collegata / scollegata", "Cardio collegato / non collegato / scollegato", "Bluetooth non disponibile" |
 | Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
-| Percorso, livello cambiato da solo | "Livello N" (interruttore "Voce cambio livello" in Impostazioni, acceso all'inizio) |
+| Percorso o programma, livello cambiato da solo | "Livello N" (interruttore "Voce cambio livello" in Impostazioni, acceso all'inizio) |
 
 Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
 

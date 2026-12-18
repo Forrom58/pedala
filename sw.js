@@ -1,0 +1,28 @@
+// Pedala – prima la rete (file sempre aggiornati), la copia salvata solo senza rete.
+// Stesso metodo delle altre app. Cambiare CACHE a ogni nuova versione.
+const CACHE = 'pedala-v0.7.0';
+const FILE = ['./', 'index.html', 'style.css', 'app.js', 'motori.js', 'manifest.json',
+  'icon-192-v2.png', 'icon-512-v2.png', 'icon-maskable-512-v2.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILE.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req, { cache: 'no-cache' })
+      .then(r => {
+        if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
+        return r;
+      })
+      .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+  );
+});

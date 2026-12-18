@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.6.1';
+const VERSIONE = 'v0.7.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -20,6 +20,7 @@ const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, voceLivell
 let imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}));
 let percorsi = Archivio.leggi('percorsi', []);
 let storico = Archivio.leggi('storico', []);
+let sceltePrg = Archivio.leggi('programmi', {});   // ultime impostazioni di ogni programma
 
 // ---------- Formati ----------
 const virgola = (n, dec) => n.toFixed(dec).replace('.', ',');
@@ -36,6 +37,7 @@ function vai(id) {
   document.body.classList.toggle('allenamento', id === 'allenamento');
   if (id === 'percorsi') mostraPercorsi();
   if (id === 'storico') mostraStorico();
+  if (id === 'programmi') mostraProgrammi();
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
   window.scrollTo(0, 0);
@@ -193,7 +195,7 @@ document.addEventListener('visibilitychange', () => {
   if (sessione && document.visibilityState === 'visible') bloccaSchermo();
 });
 
-async function iniziaSessione(percorso) {
+async function iniziaSessione(percorso, programma) {
   // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
   // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
@@ -207,16 +209,24 @@ async function iniziaSessione(percorso) {
     kcal: null, kcalInizio: null,
     livello: imp.pianura, correzione: 0,
     km: [], ultimoKmTempo: 0,
-    percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null
+    percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
+    programma: programma || null, fase: null
   };
-  $('pannelloPercorso').hidden = !percorso;
-  document.querySelector('.preimpostati').hidden = !!percorso;   // sui percorsi niente livelli preimpostati
+  $('pannelloPercorso').hidden = !percorso && !programma;
+  $('unitaMancano').textContent = programma ? '' : 'km';
+  document.querySelector('.preimpostati').hidden = !!(percorso || programma);   // sui percorsi e programmi niente livelli preimpostati
+  if (programma) {
+    sessione.fase = pianoProgramma(programma, 0).fase;
+    guidaProgramma(true);
+  }
   $('btnPausa').textContent = 'Pausa';
   vai('allenamento');
-  parla(percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato');
+  if (programma) parla('Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
+    (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : ''));
+  else parla(percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato');
   bloccaSchermo();
   motore.avvia();
-  inviaLivello(true);
+  if (!programma) inviaLivello(true);
   aggiornaSchermo();
   disegnaProfilo();
 }
@@ -229,6 +239,7 @@ setInterval(() => {
   const ora = Date.now();
   if (!sessione.inPausa) sessione.secondi += (ora - sessione.ultimoTick) / 1000;
   sessione.ultimoTick = ora;
+  if (sessione.programma && !sessione.inPausa) guidaProgramma(false);
   if (sessione.ultimoDato && ora - sessione.ultimoDato > 4000) sessione.velocita = 0;
   aggiornaSchermo();
 }, 1000);
@@ -300,6 +311,10 @@ function cambiaLivello(delta) {
     sessione.correzione += delta;
     guidaPercorso(true);
     if (delta && sessione.livello === prima) sessione.correzione -= delta;   // al limite: niente correzione nascosta
+  } else if (sessione.programma && sessione.fase !== 'fine') {
+    sessione.correzione += delta;
+    guidaProgramma(true);
+    if (delta && sessione.livello === prima) sessione.correzione -= delta;
   } else {
     sessione.livello = limita(sessione.livello + delta, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
     inviaLivello(true);
@@ -335,6 +350,7 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
       metri: Math.round(sessione.distanza),
       kcal: sessione.kcal,
       percorso: sessione.percorso ? sessione.percorso.nome : null,
+      programma: sessione.programma ? sessione.programma.nome : null,
       km: sessione.km
     });
     Archivio.scrivi('storico', storico);
@@ -455,6 +471,7 @@ function guidaPercorso(subito) {
 }
 
 function disegnaProfilo() {
+  if (sessione && sessione.programma) return disegnaPiano();
   if (!sessione || !sessione.percorso) return;
   const c = $('profilo'), p = sessione.percorso;
   const w = c.clientWidth || 300, h = Math.max(20, c.clientHeight || 70);
@@ -471,6 +488,142 @@ function disegnaProfilo() {
   g.strokeStyle = '#5FA89C'; g.lineWidth = 2; g.stroke();
   const x = limita(sessione.distanza / p.metri, 0, 1) * w;
   g.fillStyle = '#CFE3DF'; g.fillRect(x - 1.5, 0, 3, h);
+}
+
+// ---------- Programmi ----------
+// Profili su una scala da 1 (livello minimo scelto) a 10 (livello massimo scelto), 12 tratti uguali.
+const PROGRAMMI = [
+  { id: 'manuale', nome: 'Manuale', desc: 'Resta al livello minimo, lo cambi tu', v: [1,1,1,1,1,1,1,1,1,1,1,1] },
+  { id: 'progressivo', nome: 'Progressivo', desc: 'Sale piano fino alla fine', v: [1,2,2,3,4,4,5,6,7,8,9,10] },
+  { id: 'piramide', nome: 'Piramide', desc: 'Sale e poi scende', v: [1,2,4,5,7,10,10,7,5,4,2,1] },
+  { id: 'scala', nome: 'Scala a gradini', desc: 'Sale a gradini, poi riparte dal basso', v: [1,4,7,10,1,4,7,10,1,4,7,10] },
+  { id: 'intervalli', nome: 'Intervalli', desc: 'Alterna forte e leggero', v: [1,10,1,10,1,10,1,10,1,10,1,10] },
+  { id: 'colline', nome: 'Colline', desc: 'Saliscendi dolci', v: [2,5,8,5,2,5,9,5,2,6,8,4] },
+  { id: 'altopiano', nome: 'Altopiano', desc: 'Sale, resta in alto, scende', v: [1,4,7,10,10,10,10,10,10,7,4,1] },
+  { id: 'valle', nome: 'Valle', desc: 'Scende e poi risale', v: [10,8,6,4,2,1,1,2,4,6,8,10] },
+  { id: 'bruciagrassi', nome: 'Brucia grassi', desc: 'Medio con piccole onde', v: [4,5,5,6,5,6,6,5,6,5,5,4] },
+  { id: 'casuale', nome: 'Casuale', desc: 'Cambia senza schema, ogni volta diverso', v: [4,7,3,6,9,2,5,8,4,7,3,6] }
+];
+const FASE_RISC = 300, FASE_DEFAT = 300;   // 5 minuti fissi
+
+function profiloCasuale() {
+  const v = []; let ultimo = 0;
+  while (v.length < 12) { const x = 1 + Math.floor(Math.random() * 10); if (Math.abs(x - ultimo) >= 2) { v.push(x); ultimo = x; } }
+  return v;
+}
+function scelteDi(id) {
+  return Object.assign({ min: imp.pianura, max: Math.min(imp.max, imp.pianura + 10), durata: 30, risc: true, defat: true },
+    sceltePrg[id] || {});
+}
+function barreSvg(livelli, min, max) {
+  const w = 240, h = 56, bw = w / livelli.length, span = Math.max(1, max - min);
+  return '<svg class="barre" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+    livelli.map((l, i) => { const bh = 8 + (l - min) / span * (h - 8);
+      return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (h - bh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) +
+        '" height="' + bh.toFixed(1) + '" rx="2" fill="#FF6A13"/>'; }).join('') + '</svg>';
+}
+const daScala = (v, min, max) => Math.round(min + (v - 1) / 9 * (max - min));
+
+function mostraProgrammi() {
+  const el = $('elencoProgrammi'); el.innerHTML = '';
+  for (const p of PROGRAMMI) {
+    const box = document.createElement('div'); box.className = 'voce';
+    box.innerHTML = '<div class="titolo"></div><div class="info"></div>' + barreSvg(p.v, 1, 10) +
+      '<div class="comandi"><button class="tasto">Scegli</button></div>';
+    box.querySelector('.titolo').textContent = p.nome;
+    box.querySelector('.info').textContent = p.desc;
+    box.querySelector('button').addEventListener('click', () => apriProgramma(p.id));
+    el.appendChild(box);
+  }
+}
+
+let programmaAperto = null;
+function apriProgramma(id) {
+  const p = PROGRAMMI.find(x => x.id === id), s = scelteDi(id);
+  programmaAperto = p;
+  $('nomeProgramma').textContent = p.nome;
+  $('descProgramma').textContent = p.desc;
+  $('pMin').value = s.min; $('pMax').value = s.max; $('pDurata').value = s.durata;
+  $('pRisc').checked = s.risc; $('pDefat').checked = s.defat;
+  vai('programma');
+  aggiornaAnteprima();
+}
+function leggiScelte() {
+  const min = limita(parseInt($('pMin').value) || 1, 1, 32);
+  const max = limita(parseInt($('pMax').value) || min, min, 32);
+  const durata = limita(parseInt($('pDurata').value) || 30, 5, 180);
+  return { min, max, durata, risc: $('pRisc').checked, defat: $('pDefat').checked };
+}
+function aggiornaAnteprima() {
+  if (!programmaAperto) return;
+  const s = leggiScelte();
+  $('anteprimaProgramma').innerHTML = barreSvg(programmaAperto.v.map(v => daScala(v, s.min, s.max)), s.min, s.max);
+}
+['pMin', 'pMax', 'pDurata'].forEach(id => $(id).addEventListener('input', aggiornaAnteprima));
+
+$('btnAvviaProg').addEventListener('click', () => {
+  const p = programmaAperto; if (!p) return;
+  const s = leggiScelte();
+  sceltePrg[p.id] = s; Archivio.scrivi('programmi', sceltePrg);
+  const v = p.id === 'casuale' ? profiloCasuale() : p.v;
+  const prog = {
+    nome: p.nome, min: s.min,
+    livelli: v.map(x => daScala(x, s.min, s.max)),
+    risc: s.risc ? FASE_RISC : 0, defat: s.defat ? FASE_DEFAT : 0,
+    secondi: s.durata * 60
+  };
+  prog.totale = prog.risc + prog.secondi + prog.defat;
+  iniziaSessione(null, prog);
+});
+
+// Fase e livello del programma al secondo t
+function pianoProgramma(p, t) {
+  const L = p.livelli, primo = L[0], ultimo = L[L.length - 1];
+  if (t < p.risc) return { fase: 'riscaldamento', livello: Math.round(p.min + (primo - p.min) * t / p.risc) };
+  t -= p.risc;
+  if (t < p.secondi) return { fase: 'programma', livello: L[Math.min(L.length - 1, Math.floor(t / (p.secondi / L.length)))] };
+  t -= p.secondi;
+  if (t < p.defat) return { fase: 'defaticamento', livello: Math.round(ultimo + (p.min - ultimo) * t / p.defat) };
+  return { fase: 'fine', livello: p.min };
+}
+
+const FRASI_FASE = { riscaldamento: 'Inizio riscaldamento', programma: 'Inizio programma',
+  defaticamento: 'Inizio defaticamento', fine: 'Programma completato' };
+
+function guidaProgramma(subito) {
+  const piano = pianoProgramma(sessione.programma, sessione.secondi);
+  const max = Math.min(imp.max, motore.livelloMax);
+  const prima = sessione.livello;
+  if (piano.fase === 'fine' && sessione.fase !== 'fine') sessione.correzione = 0;
+  sessione.livello = limita(piano.livello + sessione.correzione, motore.livelloMin, max);
+  if (piano.fase !== sessione.fase) {
+    sessione.fase = piano.fase;
+    parla(FRASI_FASE[piano.fase] + '. Livello ' + sessione.livello);
+  } else if (!subito && imp.voceLivello && sessione.livello !== prima) {
+    parla('Livello ' + sessione.livello);
+  }
+  inviaLivello(subito);
+}
+
+// Grafico del programma (riscaldamento e defaticamento compresi) con la posizione attuale
+function disegnaPiano() {
+  const c = $('profilo'), p = sessione.programma;
+  const w = c.clientWidth || 300, h = Math.max(20, c.clientHeight || 70);
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  const punti = [];
+  for (let x = 0; x < w; x++) punti.push(pianoProgramma(p, x / w * p.totale).livello);
+  const min = Math.min(...punti), span = Math.max(1, Math.max(...punti) - min);
+  g.fillStyle = '#173F3A'; g.strokeStyle = '#5FA89C'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, h);
+  punti.forEach((l, x) => g.lineTo(x, h - 4 - (l - min) / span * (h - 10)));
+  g.lineTo(w, h); g.closePath(); g.fill();
+  g.beginPath(); punti.forEach((l, x) => { const y = h - 4 - (l - min) / span * (h - 10); x ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+  const pos = limita(sessione.secondi / p.totale, 0, 1) * w;
+  g.fillStyle = '#CFE3DF'; g.fillRect(pos - 1.5, 0, 3, h);
 }
 
 // ---------- Schermo allenamento ----------
@@ -494,6 +647,10 @@ function aggiornaSchermo() {
   $('vWatt').textContent = s.potenza !== null ? s.potenza : '–';
   if (s.percorso) {
     $('vMancano').textContent = virgola(Math.max(0, s.percorso.metri - s.distanza) / 1000, 2);
+    disegnaProfilo();
+  }
+  if (s.programma) {
+    $('vMancano').textContent = durata(Math.max(0, s.programma.totale - s.secondi));
     disegnaProfilo();
   }
 }
@@ -520,6 +677,7 @@ function mostraStorico() {
       virgola(media, 1) + ' km/h' + (x.kcal !== null && x.kcal !== undefined ? ' · ' + Math.round(x.kcal) + ' kcal' : '') +
       '</div><div class="info percorso"></div><div class="comandi"><button class="tasto">Elimina</button></div>';
     if (x.percorso) box.querySelector('.percorso').textContent = 'Percorso: ' + x.percorso;
+    if (x.programma) box.querySelector('.percorso').textContent = 'Programma: ' + x.programma;
     doppioTocco(box.querySelector('button'), 'Conferma', () => {
       storico.splice(idx, 1); Archivio.scrivi('storico', storico); mostraStorico();
     });

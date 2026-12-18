@@ -27,6 +27,7 @@
   <div class="menu">
     <button class="tasto" id="btnLibero">Allenamento libero</button>
     <button class="tasto" data-vai="percorsi">Percorsi</button>
+    <button class="tasto" data-vai="programmi">Programmi</button>
     <button class="tasto" data-vai="storico">Storico</button>
     <button class="tasto" data-vai="impostazioni">Impostazioni</button>
   </div>
@@ -51,7 +52,7 @@
     <div><span class="etichetta">Watt</span><b id="vWatt">–</b></div>
   </div>
   <div id="pannelloPercorso" class="riquadro" hidden>
-    <div class="mancano"><span class="etichetta">Mancano</span> <b id="vMancano">–</b> <span class="etichetta">km</span></div>
+    <div class="mancano"><span class="etichetta">Mancano</span> <b id="vMancano">–</b> <span class="etichetta" id="unitaMancano">km</span></div>
     <canvas id="profilo"></canvas>
   </div>
   <div class="fondo">
@@ -78,6 +79,28 @@
   <label class="tasto carica">Aggiungi file .gpx<input type="file" id="fileGpx" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>
   <div id="elencoPercorsi"></div>
   <button class="tasto indietro" data-vai="home">Indietro</button>
+</section>
+
+<!-- PROGRAMMI -->
+<section id="programmi" class="pagina">
+  <h2>Programmi</h2>
+  <div id="elencoProgrammi"></div>
+  <button class="tasto indietro" data-vai="home">Indietro</button>
+</section>
+
+<!-- IMPOSTAZIONI DI UN PROGRAMMA -->
+<section id="programma" class="pagina">
+  <h2 id="nomeProgramma"></h2>
+  <div class="riquadro"><div id="anteprimaProgramma"></div><div class="info" id="descProgramma"></div></div>
+  <div class="riquadro modulo">
+    <label>Livello minimo <input type="number" id="pMin" min="1" max="32" inputmode="numeric"></label>
+    <label>Livello massimo <input type="number" id="pMax" min="1" max="32" inputmode="numeric"></label>
+    <label>Durata (minuti) <input type="number" id="pDurata" min="5" max="180" inputmode="numeric"></label>
+    <label class="spunta"><input type="checkbox" id="pRisc"> Riscaldamento 5 min</label>
+    <label class="spunta"><input type="checkbox" id="pDefat"> Defaticamento 5 min</label>
+  </div>
+  <button class="tasto" id="btnAvviaProg">Avvia</button>
+  <button class="tasto indietro" data-vai="programmi">Indietro</button>
 </section>
 
 <!-- STORICO -->

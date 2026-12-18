@@ -36,6 +36,8 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
 .tasto:active { filter: brightness(1.25); }
 .tasto:disabled { opacity: .45; }
 .tasto.conferma { background: var(--avviso); }
+.info { color: var(--tenue); font-size: 16px; }
+.barre { display: block; width: 100%; height: 56px; margin: 6px 0; }
 /* tasti di collegamento */
 .tasto.ok { background: #1F7A3A; border-color: #2E9A4E; }
 .tasto.no { background: #8A2424; border-color: #A83636; }
