@@ -147,6 +147,16 @@ body.allenamento .tasto.livello { min-height: 58px; }
   body.allenamento .piccoli b { font-size: min(3vw, 4dvh); }
 }
 
+/* "Via!" che da piccolo diventa subito grande e sparisce */
+.anello b.via { opacity: 0; pointer-events: none; }
+.anello.partito svg, .anello.partito #vConto { visibility: hidden; }
+.anello.partito b.via { animation: via 0.9s ease-out forwards; }
+@keyframes via {
+  0%   { transform: scale(0.3); opacity: 1; }
+  55%  { transform: scale(1.7); opacity: 1; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
 /* schermi bassi: anello del conto alla rovescia più piccolo, così i tasti restano visibili */
 @media (max-height: 640px) {
   .anello { width: 10dvh; height: 10dvh; }

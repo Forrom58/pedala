@@ -1,6 +1,6 @@
 // Pedala – prima la rete (file sempre aggiornati), la copia salvata solo senza rete.
 // Stesso metodo delle altre app. Cambiare CACHE a ogni nuova versione.
-const CACHE = 'pedala-v0.7.3';
+const CACHE = 'pedala-v0.8.1';
 const FILE = ['./', 'index.html', 'style.css', 'app.js', 'motori.js', 'manifest.json',
   'icon-192-v2.png', 'icon-512-v2.png', 'icon-maskable-512-v2.png'];
 

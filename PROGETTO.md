@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.7.3** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.8.1** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -13,7 +13,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
 | icon-192-v2.png, icon-512-v2.png, icon-maskable-512-v2.png | icona (maskable al 90%) |
 | index.html | pagina con tutte le schermate |
-| manifest.json | dati della PWA |
+| manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
 | pedala_disegno.svg | disegno dell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
@@ -75,7 +75,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
-- **Allenamento libero**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio); parte solo quando la pagina dell'allenamento è già sullo schermo; la voce dice "Si parte tra" (col 5 fermo), alla fine della frase partono 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro (timer proprio), con un **anello arancio** intorno al numero che si riempie in 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Già pronto anche per percorsi e programmi (frase "Via. Percorso iniziato…"), da attivare se il libero va bene. Percorsi e programmi partono subito.
+- **Allenamento libero, percorsi e programmi**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio); parte solo quando la pagina dell'allenamento è già sullo schermo; la voce dice "Si parte tra" (col 5 fermo), alla fine della frase partono 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro (timer proprio), con un **anello arancio** intorno al numero che si riempie in 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Al Via la scritta **"Via!"** parte piccola, diventa subito grande e sparisce (0,9 s). Nei percorsi e programmi la voce dice "Via. Percorso/Programma … iniziato …"; il programma e la distanza partono dal Via.
 - Caselle delle impostazioni: fondo sempre scuro, segno di spunta chiaro quando sono attive.
 - Avvio (libero o percorso) con l'ellittica non collegata: la collega da solo; se non riesce torna alla pagina iniziale.
 - "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).

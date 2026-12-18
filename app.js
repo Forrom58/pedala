@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.7.3';
+const VERSIONE = 'v0.8.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -267,7 +267,9 @@ function avviaConto(fraseVia) {
       if (s.conto > 0) numero();
       else {
         clearInterval(s.timerConto);
-        $('contoRovescia').hidden = true;
+        const anello = document.querySelector('.anello');
+        anello.classList.add('partito');                     // animazione del "Via!"
+        setTimeout(() => { $('contoRovescia').hidden = true; anello.classList.remove('partito'); }, 900);
         s.inPausa = false; s.ultimoTick = Date.now();
         speechSynthesis.cancel(); pronuncia(fraseVia);
       }
@@ -485,7 +487,7 @@ function mostraPercorsi() {
       ' km · salita ' + p.salita + ' m</div><div class="comandi"><button class="tasto">Avvia</button><button class="tasto">Elimina</button></div>';
     box.querySelector('.titolo').textContent = p.nome;
     const [avvia, elimina] = box.querySelectorAll('button');
-    avvia.addEventListener('click', () => iniziaSessione(p));
+    avvia.addEventListener('click', () => iniziaSessione(p, null, true));
     doppioTocco(elimina, 'Conferma', () => {
       percorsi = percorsi.filter(x => x.id !== p.id); Archivio.scrivi('percorsi', percorsi); mostraPercorsi();
     });
@@ -625,7 +627,7 @@ $('btnAvviaProg').addEventListener('click', () => {
     secondi: s.durata * 60
   };
   prog.totale = prog.risc + prog.secondi + prog.defat;
-  iniziaSessione(null, prog);
+  iniziaSessione(null, prog, true);
 });
 
 // Fase e livello del programma al secondo t

@@ -1,7 +1,7 @@
 {
   "name": "Pedala",
   "short_name": "Pedala",
-  "description": "Comandi e dati per l'ellittica Toorx ERX-3500",
+  "description": "Finte salite e fatica vera: l'app che comanda la mia ellittica.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
