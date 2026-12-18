@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.8.1';
+const VERSIONE = 'v0.9.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -16,7 +16,7 @@ const Archivio = {
   }
 };
 
-const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, voceLivello: true, max: 20, pianura: 8, perPct: 1 };
+const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, max: 20, pianura: 8, perPct: 1 };
 let imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}));
 let percorsi = Archivio.leggi('percorsi', []);
 let storico = Archivio.leggi('storico', []);
@@ -518,9 +518,7 @@ function guidaPercorso(subito) {
   const pend = pendenzaA(p, sessione.distanza);
   const max = Math.min(imp.max, motore.livelloMax);
   const voluto = Math.round(imp.pianura + pend * imp.perPct + sessione.correzione);
-  const prima = sessione.livello;
   sessione.livello = limita(voluto, motore.livelloMin, max);
-  if (!subito && imp.voceLivello && sessione.livello !== prima) parla('Livello ' + sessione.livello);
   inviaLivello(subito);
 }
 
@@ -545,44 +543,64 @@ function disegnaProfilo() {
 }
 
 // ---------- Programmi ----------
-// Profili su una scala da 1 (livello minimo scelto) a 10 (livello massimo scelto), 12 tratti uguali.
+// Ogni programma è una funzione: x = punto del programma (da 0 a 1) → livello intero tra min e max.
+// Le salite e le discese sono fatte a gradini tutti uguali: un livello alla volta, stessa durata per ogni gradino.
+function gradino(u, min, max) {                  // u da 0 a 1 → gradini uguali da min a max
+  const span = max - min;
+  return min + Math.min(span, Math.floor(limita(u, 0, 1) * (span + 1)));
+}
+// Su e giù a gradini uguali: 2·span+1 gradini, la punta dura come gli altri
+const punta = (x, min, max) => Math.min(2 * (max - min), Math.floor(limita(x, 0, 1) * (2 * (max - min) + 1)));
+const onda = (f, min, max) => Math.round(min + limita(f, 0, 1) * (max - min));
 const PROGRAMMI = [
-  { id: 'manuale', nome: 'Manuale', desc: 'Resta al livello minimo, lo cambi tu', v: [1,1,1,1,1,1,1,1,1,1,1,1] },
-  { id: 'progressivo', nome: 'Progressivo', desc: 'Sale piano fino alla fine', v: [1,2,2,3,4,4,5,6,7,8,9,10] },
-  { id: 'piramide', nome: 'Piramide', desc: 'Sale e poi scende', v: [1,2,4,5,7,10,10,7,5,4,2,1] },
-  { id: 'scala', nome: 'Scala a gradini', desc: 'Sale a gradini, poi riparte dal basso', v: [1,4,7,10,1,4,7,10,1,4,7,10] },
-  { id: 'intervalli', nome: 'Intervalli', desc: 'Alterna forte e leggero', v: [1,10,1,10,1,10,1,10,1,10,1,10] },
-  { id: 'colline', nome: 'Colline', desc: 'Saliscendi dolci', v: [2,5,8,5,2,5,9,5,2,6,8,4] },
-  { id: 'altopiano', nome: 'Altopiano', desc: 'Sale, resta in alto, scende', v: [1,4,7,10,10,10,10,10,10,7,4,1] },
-  { id: 'valle', nome: 'Valle', desc: 'Scende e poi risale', v: [10,8,6,4,2,1,1,2,4,6,8,10] },
-  { id: 'bruciagrassi', nome: 'Brucia grassi', desc: 'Medio con piccole onde', v: [4,5,5,6,5,6,6,5,6,5,5,4] },
-  { id: 'casuale', nome: 'Casuale', desc: 'Cambia senza schema, ogni volta diverso', v: [4,7,3,6,9,2,5,8,4,7,3,6] }
+  { id: 'manuale', nome: 'Manuale', desc: 'Resta al livello minimo, lo cambi tu', f: (x, a, b) => a },
+  { id: 'progressivo', nome: 'Progressivo', desc: 'Sale a gradini uguali fino alla fine', f: (x, a, b) => gradino(x, a, b) },
+  { id: 'piramide', nome: 'Piramide', desc: 'Sale e poi scende a gradini uguali',
+    f: (x, a, b) => { const k = punta(x, a, b); return a + (k <= b - a ? k : 2 * (b - a) - k); } },
+  { id: 'scala', nome: 'Scala a gradini', desc: 'Sale a 4 gradini, poi riparte dal basso (3 volte)',
+    f: (x, a, b) => onda(Math.min(3, Math.floor((x * 3 % 1) * 4)) / 3, a, b) },
+  { id: 'intervalli', nome: 'Intervalli', desc: 'Alterna leggero e forte (12 tratti)',
+    f: (x, a, b) => Math.floor(x * 12) % 2 ? b : a },
+  { id: 'colline', nome: 'Colline', desc: 'Tre saliscendi dolci',
+    f: (x, a, b) => onda((1 - Math.cos(2 * Math.PI * 3 * x)) / 2, a, b) },
+  { id: 'altopiano', nome: 'Altopiano', desc: 'Sale, resta in alto, scende',
+    f: (x, a, b) => x < 0.25 ? gradino(x * 4, a, b) : x < 0.75 ? b : gradino((1 - x) * 4, a, b) },
+  { id: 'valle', nome: 'Valle', desc: 'Scende e poi risale a gradini uguali',
+    f: (x, a, b) => { const k = punta(x, a, b); return a + (k <= b - a ? b - a - k : k - (b - a)); } },
+  { id: 'bruciagrassi', nome: 'Brucia grassi', desc: 'A metà tra minimo e massimo, con piccole onde',
+    f: (x, a, b) => onda(0.5 + 0.2 * Math.sin(2 * Math.PI * 4 * x), a, b) },
+  { id: 'casuale', nome: 'Casuale', desc: 'Cambia senza schema, ogni volta diverso',
+    f: (x, a, b, r) => onda((r || ESEMPIO_CASUALE)[Math.min(11, Math.floor(x * 12))], a, b) }
 ];
+const ESEMPIO_CASUALE = [0.3, 0.7, 0.2, 0.6, 1, 0.1, 0.5, 0.9, 0.3, 0.8, 0.2, 0.6];
 const FASE_RISC = 300, FASE_DEFAT = 300;   // 5 minuti fissi
 
-function profiloCasuale() {
-  const v = []; let ultimo = 0;
-  while (v.length < 12) { const x = 1 + Math.floor(Math.random() * 10); if (Math.abs(x - ultimo) >= 2) { v.push(x); ultimo = x; } }
-  return v;
+function profiloCasuale() {                      // 12 tratti, ognuno ben diverso dal precedente
+  const r = []; let ultimo = -1;
+  while (r.length < 12) { const x = Math.floor(Math.random() * 10) / 9; if (Math.abs(x - ultimo) >= 0.25) { r.push(x); ultimo = x; } }
+  return r;
 }
 function scelteDi(id) {
   return Object.assign({ min: imp.pianura, max: Math.min(imp.max, imp.pianura + 10), durata: 30, risc: true, defat: true },
     sceltePrg[id] || {});
 }
-function barreSvg(livelli, min, max) {
-  const w = 240, h = 56, bw = w / livelli.length, span = Math.max(1, max - min);
+// Disegno del programma: area arancio a gradini, campionata 240 volte
+function profiloSvg(p, min, max) {
+  const w = 240, h = 56, span = Math.max(1, max - min);
+  let d = 'M0 ' + h;
+  for (let i = 0; i < w; i++) {
+    const y = (h - 6 - (p.f((i + 0.5) / w, min, max) - min) / span * (h - 10)).toFixed(1);
+    d += ' L' + i + ' ' + y + ' L' + (i + 1) + ' ' + y;
+  }
   return '<svg class="barre" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
-    livelli.map((l, i) => { const bh = 8 + (l - min) / span * (h - 8);
-      return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (h - bh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) +
-        '" height="' + bh.toFixed(1) + '" rx="2" fill="#FF6A13"/>'; }).join('') + '</svg>';
+    '<path d="' + d + ' L' + w + ' ' + h + ' Z" fill="#FF6A13"/></svg>';
 }
-const daScala = (v, min, max) => Math.round(min + (v - 1) / 9 * (max - min));
 
 function mostraProgrammi() {
   const el = $('elencoProgrammi'); el.innerHTML = '';
   for (const p of PROGRAMMI) {
     const box = document.createElement('div'); box.className = 'voce';
-    box.innerHTML = '<div class="titolo"></div><div class="info"></div>' + barreSvg(p.v, 1, 10) +
+    box.innerHTML = '<div class="titolo"></div><div class="info"></div>' + profiloSvg(p, 1, 10) +
       '<div class="comandi"><button class="tasto">Scegli</button></div>';
     box.querySelector('.titolo').textContent = p.nome;
     box.querySelector('.info').textContent = p.desc;
@@ -611,7 +629,7 @@ function leggiScelte() {
 function aggiornaAnteprima() {
   if (!programmaAperto) return;
   const s = leggiScelte();
-  $('anteprimaProgramma').innerHTML = barreSvg(programmaAperto.v.map(v => daScala(v, s.min, s.max)), s.min, s.max);
+  $('anteprimaProgramma').innerHTML = profiloSvg(programmaAperto, s.min, s.max);
 }
 ['pMin', 'pMax', 'pDurata'].forEach(id => $(id).addEventListener('input', aggiornaAnteprima));
 
@@ -619,10 +637,10 @@ $('btnAvviaProg').addEventListener('click', () => {
   const p = programmaAperto; if (!p) return;
   const s = leggiScelte();
   sceltePrg[p.id] = s; Archivio.scrivi('programmi', sceltePrg);
-  const v = p.id === 'casuale' ? profiloCasuale() : p.v;
+  const r = p.id === 'casuale' ? profiloCasuale() : null;
   const prog = {
-    nome: p.nome, min: s.min,
-    livelli: v.map(x => daScala(x, s.min, s.max)),
+    nome: p.nome, min: s.min, max: s.max,
+    livelloA: x => p.f(x, s.min, s.max, r),
     risc: s.risc ? FASE_RISC : 0, defat: s.defat ? FASE_DEFAT : 0,
     secondi: s.durata * 60
   };
@@ -631,13 +649,14 @@ $('btnAvviaProg').addEventListener('click', () => {
 });
 
 // Fase e livello del programma al secondo t
+// Riscaldamento e defaticamento: anche loro a gradini uguali di un livello.
 function pianoProgramma(p, t) {
-  const L = p.livelli, primo = L[0], ultimo = L[L.length - 1];
-  if (t < p.risc) return { fase: 'riscaldamento', livello: Math.round(p.min + (primo - p.min) * t / p.risc) };
+  const primo = p.livelloA(0), ultimo = p.livelloA(0.99999);
+  if (t < p.risc) return { fase: 'riscaldamento', livello: gradino(t / p.risc, p.min, Math.max(p.min, primo)) };
   t -= p.risc;
-  if (t < p.secondi) return { fase: 'programma', livello: L[Math.min(L.length - 1, Math.floor(t / (p.secondi / L.length)))] };
+  if (t < p.secondi) return { fase: 'programma', livello: p.livelloA(t / p.secondi) };
   t -= p.secondi;
-  if (t < p.defat) return { fase: 'defaticamento', livello: Math.round(ultimo + (p.min - ultimo) * t / p.defat) };
+  if (t < p.defat) return { fase: 'defaticamento', livello: ultimo - (gradino(t / p.defat, p.min, Math.max(p.min, ultimo)) - p.min) };
   return { fase: 'fine', livello: p.min };
 }
 
@@ -647,14 +666,11 @@ const FRASI_FASE = { riscaldamento: 'Inizio riscaldamento', programma: 'Inizio p
 function guidaProgramma(subito) {
   const piano = pianoProgramma(sessione.programma, sessione.secondi);
   const max = Math.min(imp.max, motore.livelloMax);
-  const prima = sessione.livello;
   if (piano.fase === 'fine' && sessione.fase !== 'fine') sessione.correzione = 0;
   sessione.livello = limita(piano.livello + sessione.correzione, motore.livelloMin, max);
   if (piano.fase !== sessione.fase) {
     sessione.fase = piano.fase;
-    parla(FRASI_FASE[piano.fase] + '. Livello ' + sessione.livello);
-  } else if (!subito && imp.voceLivello && sessione.livello !== prima) {
-    parla('Livello ' + sessione.livello);
+    parla(FRASI_FASE[piano.fase]);
   }
   inviaLivello(subito);
 }
@@ -742,20 +758,18 @@ function mostraStorico() {
 // ---------- Impostazioni ----------
 function mostraImpostazioni() {
   $('iMotore').value = imp.motore; $('iVeloce').checked = imp.veloce; $('iVoce').checked = imp.voce;
-  $('iVoceLiv').checked = imp.voceLivello;
   $('iMax').value = imp.max; $('iPianura').value = imp.pianura; $('iPerPct').value = imp.perPct;
 }
 function salvaImpostazioni() {
   const motorePrima = imp.motore, velocePrima = imp.veloce;
   imp.motore = $('iMotore').value; imp.veloce = $('iVeloce').checked; imp.voce = $('iVoce').checked;
-  imp.voceLivello = $('iVoceLiv').checked;
   imp.max = limita(parseInt($('iMax').value) || 20, 1, 32);
   imp.pianura = limita(parseInt($('iPianura').value) || 8, 1, 32);
   imp.perPct = limita(parseFloat(String($('iPerPct').value).replace(',', '.')) || 0, 0, 5);
   Archivio.scrivi('impostazioni', imp);
   if (imp.motore !== motorePrima || (imp.motore === 'sim' && imp.veloce !== velocePrima)) creaMotore();
 }
-['iMotore', 'iVeloce', 'iVoce', 'iVoceLiv', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
+['iMotore', 'iVeloce', 'iVoce', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
 $('btnProvaVoce').addEventListener('click', () =>
   parla('Chilometro 1. Velocità ' + numeroParlato(12.4) + ' chilometri orari. Tempo ' + tempoParlato(290) + '.'));
 

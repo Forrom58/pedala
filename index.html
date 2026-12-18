@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1514">
-<title>Pedala</title>
+<title>Zitto e pedala</title>
 <style>html,body{background:#0B1514;color:#B9CFCB}</style>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192-v2.png">
+<link rel="icon" href="icon-192-v3.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <img src="icon-192-v2.png" alt="" class="logo">
-  <h1>Pedala</h1>
+  <img src="icon-192-v3.png" alt="" class="logo">
+  <h1>Zitto e pedala</h1>
   <span id="versione" class="versione"></span>
 </header>
 
@@ -48,7 +48,7 @@
   <div class="piccoli">
     <div><span class="etichetta">min/km</span><b id="vPasso">–</b></div>
     <div><span class="etichetta">Calorie</span><b id="vKcal">–</b></div>
-    <div><span class="etichetta">Cadenza</span><b id="vCad">–</b></div>
+    <div><span class="etichetta">RPM</span><b id="vCad">–</b></div>
     <div><span class="etichetta">Watt</span><b id="vWatt">–</b></div>
   </div>
   <div id="contoRovescia" class="conto" hidden><span class="etichetta">Si parte tra</span><span class="anello"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="fondoAnello"/><circle cx="50" cy="50" r="44" class="pieno" id="anelloPieno"/></svg><b id="vConto">5</b><b class="via" id="vVia">Via!</b></span></div>
@@ -125,7 +125,6 @@
     </label>
     <label class="spunta"><input type="checkbox" id="iVeloce"> Simulatore veloce (×10)</label>
     <label class="spunta"><input type="checkbox" id="iVoce"> Voce a ogni km</label>
-    <label class="spunta"><input type="checkbox" id="iVoceLiv"> Voce cambio livello</label>
     <button class="tasto" id="btnProvaVoce">Prova voce</button>
   </div>
   <h2>Percorsi</h2>

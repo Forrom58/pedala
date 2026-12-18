@@ -1,6 +1,6 @@
-# Pedala – riassunto del progetto
+# Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.8.1** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -11,16 +11,17 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | File | Cosa contiene |
 |---|---|
 | app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
-| icon-192-v2.png, icon-512-v2.png, icon-maskable-512-v2.png | icona (maskable al 90%) |
+| icon-192-v3.png, icon-512-v3.png, icon-maskable-512-v3.png | icona (maskable al 76%, dentro la zona sicura rotonda) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
-| pedala_disegno.svg | disegno dell'icona (sorgente) |
+| pedala_disegno.svg | disegno dell'ellittica usato nell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
 | style.css | colori e impaginazione (tutto scuro) |
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
+- Numero di versione piccolo in alto a destra, allineato in basso (sulla linea di base) al titolo "Pedala".
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
 - I numeri si rimpiccioliscono sugli schermi stretti; distanza e tempo hanno sempre la stessa grandezza (più piccoli quando il tempo supera l'ora).
 - La schermata allenamento occupa esattamente lo schermo e **non scorre**: riquadri dei dati compatti in alto, tasti (livelli, + e −, Pausa e Fine) in fondo, lo spazio libero resta in mezzo. Provato e scartato: riquadri allungati (vengono enormi e vuoti).
@@ -43,11 +44,11 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 ## Programmi
 - Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 10 programmi, ognuno con il disegno a barre:
   Manuale, Progressivo, Piramide, Scala a gradini, Intervalli, Colline, Altopiano, Valle, Brucia grassi, Casuale (diverso ogni volta).
-- Ogni profilo ha 12 tratti uguali su una scala 1–10, adattata a **livello minimo** e **livello massimo** scelti; **durata** in minuti (5–180).
+- Ogni programma è una funzione (punto del programma da 0 a 1 → livello) tra **livello minimo** e **livello massimo** scelti; **durata** in minuti (5–180). Salite e discese sono **a gradini tutti uguali** di un livello (Piramide e Valle: 2·(max−min)+1 gradini, la punta dura come gli altri); anche riscaldamento e defaticamento. Scala a gradini: 4 gradini ripetuti 3 volte; Intervalli: 12 tratti; Colline e Brucia grassi: onde; Casuale: 12 tratti casuali. (Fino alla v0.8.2 i gradini erano disuguali per arrotondamenti: corretto.)
 - **Riscaldamento 5 min** (sale dal minimo al primo livello) e **Defaticamento 5 min** (scende dall'ultimo livello al minimo): caselle separate, durata fissa, si aggiungono alla durata del programma. Solo nei programmi.
 - L'app ricorda le ultime scelte di ogni programma. Il livello massimo di sicurezza vale sempre.
 - In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma resta al livello minimo e + e − tornano normali.
-- Voce: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento. Livello N", "Programma completato. Livello N"; i cambi di livello automatici seguono l'interruttore "Voce cambio livello".
+- Voce: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento", "Programma completato". I cambi di livello automatici non vengono detti.
 - Nello storico: "Programma: X".
 - Scartato: cambio livello a voce (bisognava comunque toccare lo schermo per attivare il microfono).
 
@@ -61,12 +62,13 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | Allenamento libero / Avvia percorso | "Allenamento iniziato" / "Percorso iniziato, N chilometri" |
 | Tasti di collegamento | "Ellittica collegata / non collegata / scollegata", "Cardio collegato / non collegato / scollegato", "Bluetooth non disponibile" |
 | Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
-| Percorso o programma, livello cambiato da solo | "Livello N" (interruttore "Voce cambio livello" in Impostazioni, acceso all'inizio) |
+
+Tolta (v0.8.2): la voce dei cambi di livello automatici su percorsi e programmi, e il suo interruttore.
 
 Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
 
 ## Funzioni
-- Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, cadenza, watt** ("–" se la macchina non li manda).
+- Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, RPM, watt** ("–" se la macchina non li manda).
 - Distanza: quella della macchina se la manda, altrimenti calcolata dalla velocità.
 - Voce (it-IT, velocità 1,15) a ogni km: "Chilometro N. Velocità X chilometri orari. Tempo M minuti e S secondi" (velocità e tempo del km appena finito).
 - Livello con + e − e con 4 **livelli preimpostati 5, 10, 15, 20** (il livello in uso ha il bordo arancio; **non compaiono sui percorsi**), mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
@@ -81,9 +83,11 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).
 - Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
 
-## Icona
-Standard comune (vedi `C:\Appoggio-Claude\ICONE\ICONE-DELLE-MIE-APP.md`), con un'eccezione: scritta **PEDALA** (6 lettere) a **106 px** invece di 132, linea di base y = 482, perché a 132 toccava gli angoli arrotondati.
-Sfondo #2B6A63, fascia #123A35, scritta arancio vivo #FF6A13, disegno ellittica #E2F1EE (manubrio a destra), linee 18 px.
+## Nome e icona
+- Nome completo e titolo nell'app: **Zitto e pedala**; nome sotto l'icona (short_name): **Pedala**; repository GitHub: **pedala** (indirizzo invariato).
+- Icona **diversa dallo standard delle altre app** (scelta voluta): niente fascia. Fondo **#123A35**; ellittica **bianca** (pedala_disegno.svg, manubrio a destra); sotto, su due righe, **ZITTO E** / **PEDALA** in arancio **#FF6A13**, Barlow Black **92 px** tutte e due.
+- La base dell'ellittica va esattamente dall'inizio della Z alla fine della E (x 100–412 su 512), staccata di **2 px** dalla cima delle lettere; righe distanti 10 px; tutto centrato in verticale (da y 54 a 458).
+- File v3 (i v2 con la fascia PEDALA sono superati).
 
 ## Da fare all'arrivo della macchina (10–15 gennaio)
 1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.
