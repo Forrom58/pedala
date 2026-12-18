@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.4** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.10.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -75,7 +75,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
   Sullo schermo del percorso: solo **km mancanti** (grandi, arancio) e il **profilo** (basso). Niente nome né pendenza: il livello basta (con 1 livello per 1%, ogni livello sopra la pianura ≈ 1% di salita).
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
-- Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
+- Storico (allenamenti oltre 50 m, con i tempi di ogni km): in alto i totali di sempre (allenamenti, km, tempo); sotto un tasto per ogni mese ("Dicembre 2026 · 85,3 km", solo km), dal più recente, solo i mesi con allenamenti più il mese in corso. Il tasto apre la pagina del mese: totali (allenamenti, km, tempo, media km/h, calorie) ed elenco degli allenamenti con Elimina. Divisione per anni: da fare più avanti.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
 - **Allenamento libero, percorsi e programmi**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio); parte solo quando la pagina dell'allenamento è già sullo schermo; la voce dice "Si parte tra" (col 5 fermo), alla fine della frase partono 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro (timer proprio), con un **anello arancio** intorno al numero che si riempie in 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Al Via la scritta **"Via!"** parte piccola, diventa subito grande e sparisce (0,9 s). Nei percorsi e programmi la voce dice "Via. Percorso/Programma … iniziato …"; il programma e la distanza partono dal Via.
 - Caselle delle impostazioni: fondo sempre scuro, segno di spunta chiaro quando sono attive.

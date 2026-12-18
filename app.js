@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.9.4';
+const VERSIONE = 'v0.10.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -37,6 +37,7 @@ function vai(id) {
   document.body.classList.toggle('allenamento', id === 'allenamento');
   if (id === 'percorsi') mostraPercorsi();
   if (id === 'storico') mostraStorico();
+  if (id === 'mese') mostraMese();
   if (id === 'programmi') mostraProgrammi();
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
@@ -726,18 +727,41 @@ function aggiornaSchermo() {
 }
 
 // ---------- Storico ----------
+const NOMI_MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio',
+  'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+const chiaveMese = d => d.getFullYear() * 12 + d.getMonth();
+const nomeMese = k => NOMI_MESI[k % 12] + ' ' + Math.floor(k / 12);
+const riga = (t, v) => '<div class="riga"><span>' + t + '</span><b>' + v + '</b></div>';
+
+// Pagina Storico: totali di sempre e un tasto per ogni mese (solo i km), dal più recente
 function mostraStorico() {
   const tot = storico.reduce((a, x) => (a.m += x.metri, a.s += x.secondi, a), { m: 0, s: 0 });
-  const ora = new Date();
-  const mese = storico.filter(x => { const d = new Date(x.data); return d.getMonth() === ora.getMonth() && d.getFullYear() === ora.getFullYear(); });
-  const kmMese = mese.reduce((a, x) => a + x.metri, 0);
-  $('totali').innerHTML =
-    '<div class="riga"><span>Allenamenti</span><b>' + storico.length + '</b></div>' +
-    '<div class="riga"><span>Km totali</span><b>' + virgola(tot.m / 1000, 1) + '</b></div>' +
-    '<div class="riga"><span>Tempo totale</span><b>' + durata(tot.s) + '</b></div>' +
-    '<div class="riga"><span>Km questo mese</span><b>' + virgola(kmMese / 1000, 1) + '</b></div>';
+  $('totali').innerHTML = riga('Allenamenti', storico.length) +
+    riga('Km totali', virgola(tot.m / 1000, 1)) + riga('Tempo totale', durata(tot.s));
+  const km = new Map([[chiaveMese(new Date()), 0]]);   // il mese in corso c'è sempre
+  for (const x of storico) { const k = chiaveMese(new Date(x.data)); km.set(k, (km.get(k) || 0) + x.metri); }
+  const el = $('elencoMesi'); el.innerHTML = '';
+  [...km.keys()].sort((a, b) => b - a).forEach(k => {
+    const b = document.createElement('button'); b.className = 'tasto';
+    b.textContent = nomeMese(k) + ' · ' + virgola(km.get(k) / 1000, 1) + ' km';
+    b.addEventListener('click', () => { meseAperto = k; vai('mese'); });
+    el.appendChild(b);
+  });
+}
+
+// Pagina del mese: totali del mese ed elenco dei suoi allenamenti
+let meseAperto = null;
+function mostraMese() {
+  const k = meseAperto;
+  const lista = storico.filter(x => chiaveMese(new Date(x.data)) === k);
+  const m = lista.reduce((a, x) => a + x.metri, 0), s = lista.reduce((a, x) => a + x.secondi, 0);
+  const conKcal = lista.filter(x => x.kcal !== null && x.kcal !== undefined);
+  $('titoloMese').textContent = nomeMese(k);
+  $('totaliMese').innerHTML = riga('Allenamenti', lista.length) + riga('Km', virgola(m / 1000, 1)) +
+    riga('Tempo', durata(s)) + riga('Media km/h', s ? virgola(m / s * 3.6, 1) : '–') +
+    riga('Calorie', conKcal.length ? Math.round(conKcal.reduce((a, x) => a + x.kcal, 0)) : '–');
   const el = $('elencoStorico'); el.innerHTML = '';
-  storico.forEach((x, idx) => {
+  lista.forEach(x => {
     const d = new Date(x.data);
     const media = x.secondi ? x.metri / x.secondi * 3.6 : 0;
     const box = document.createElement('div'); box.className = 'voce';
@@ -749,7 +773,9 @@ function mostraStorico() {
     if (x.percorso) box.querySelector('.percorso').textContent = 'Percorso: ' + x.percorso;
     if (x.programma) box.querySelector('.percorso').textContent = 'Programma: ' + x.programma;
     doppioTocco(box.querySelector('button'), 'Conferma', () => {
-      storico.splice(idx, 1); Archivio.scrivi('storico', storico); mostraStorico();
+      const idx = storico.indexOf(x);
+      if (idx >= 0) { storico.splice(idx, 1); Archivio.scrivi('storico', storico); }
+      mostraMese();
     });
     el.appendChild(box);
   });
