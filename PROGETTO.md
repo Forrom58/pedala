@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.3** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.4** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -11,7 +11,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | File | Cosa contiene |
 |---|---|
 | app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
-| icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v5.png | icona (maskable al **78%**: il Realme taglia i bordi, al 90% scritte ed ellittica toccavano il taglio) |
+| icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v6.png | icona (maskable all'**80%**: il Realme taglia i bordi, al 90% scritte ed ellittica toccavano il taglio; 78% sembrava piccola) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
@@ -87,7 +87,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Nome completo e titolo nell'app: **Zitto e pedala**; nome sotto l'icona (short_name): **Zitto e…** (la battuta la completa il disegno; nell'elenco app va sotto la Z); repository GitHub: **pedala** (indirizzo invariato).
 - Icona **diversa dallo standard delle altre app** (scelta voluta): niente fascia. Fondo **#123A35**; sotto, su due righe, **ZITTO E** / **PEDALA** in arancio **#FF6A13**, Barlow Black **120 px** tutte e due (PEDALA largo 449 px su 512), linea di base di PEDALA a y 472, righe distanti 10 px.
 - Ellittica **bianca** (pedala_disegno.svg, manubrio a destra) **solo sopra la parola ZITTO**: la base va dall'inizio della Z alla fine della O (x 52–367), staccata di **2 px** dalla cima delle lettere.
-- File v4 (maskable v5 al 78%). Storia: v3 al 76% con disegno piccolo sembrava minuscola; v4 al 90% con disegno grande toccava i bordi tagliati dal Realme; 78% è il compromesso scelto.
+- File v4 (maskable v6 all'80%). Storia: v3 al 76% con disegno piccolo sembrava minuscola; v4 al 90% con disegno grande toccava i bordi tagliati dal Realme; 78% troppo piccola; scelto 80%.
 
 ## Da fare all'arrivo della macchina (10–15 gennaio)
 1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.
