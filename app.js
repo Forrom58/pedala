@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.7.1';
+const VERSIONE = 'v0.7.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -223,12 +223,14 @@ async function iniziaSessione(percorso, programma, conRovescia) {
   $('btnPausa').textContent = 'Pausa';
   $('contoRovescia').hidden = !conRovescia;
   vai('allenamento');
-  if (sessione.inPausa = sessione.conto > 0) {     // conto alla rovescia: il tempo parte dopo
+  const frase = programma ? 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
+      (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : '')
+    : percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato';
+  if (sessione.conto > 0) {          // conto alla rovescia: il tempo parte dopo il Via
+    sessione.inPausa = true;
     $('vConto').textContent = sessione.conto;
-    parla('Si parte tra ' + sessione.conto);
-  } else if (programma) parla('Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
-    (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : ''));
-  else parla(percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato');
+    avviaConto(percorso || programma ? 'Via. ' + frase : 'Via');
+  } else parla(frase);
   bloccaSchermo();
   motore.avvia();
   if (!programma) inviaLivello(true);
@@ -238,18 +240,39 @@ async function iniziaSessione(percorso, programma, conRovescia) {
 
 $('btnLibero').addEventListener('click', () => iniziaSessione(null, null, true));
 
+// Conto alla rovescia: parte solo quando la pagina dell'allenamento è già sullo schermo.
+// Prima frase "Si parte tra 5" (si aspetta che finisca), poi 4, 3, 2, 1 ogni secondo, poi il Via.
+function avviaConto(fraseVia) {
+  const s = sessione;
+  const avanti = () => {
+    if (sessione !== s) return;                  // allenamento chiuso con Fine
+    s.timerConto = setInterval(() => {
+      if (sessione !== s) { clearInterval(s.timerConto); return; }
+      s.conto--;
+      if (s.conto > 0) { $('vConto').textContent = s.conto; speechSynthesis.cancel(); pronuncia(String(s.conto)); }
+      else {
+        clearInterval(s.timerConto);
+        $('contoRovescia').hidden = true;
+        s.inPausa = false; s.ultimoTick = Date.now();
+        speechSynthesis.cancel(); pronuncia(fraseVia);
+      }
+    }, 1000);
+  };
+  requestAnimationFrame(() => setTimeout(() => {
+    if (sessione !== s) return;
+    if (!('speechSynthesis' in window)) return avanti();
+    let fatto = false;
+    const poi = () => { if (!fatto) { fatto = true; avanti(); } };
+    pronuncia('Si parte tra 5', poi);            // in coda: un eventuale "Ellittica collegata" finisce prima
+    setTimeout(poi, 5000);                       // se la voce non avvisa della fine
+  }, 300));
+}
+
 // Il tempo scorre ogni secondo (anche se la macchina non manda dati)
 setInterval(() => {
   if (!sessione) return;
   const ora = Date.now();
-  if (sessione.conto > 0) {
-    sessione.conto--;
-    if (sessione.conto > 0) { $('vConto').textContent = sessione.conto; parla(String(sessione.conto)); }
-    else { $('contoRovescia').hidden = true; sessione.inPausa = false; parla('Via'); }
-    sessione.ultimoTick = ora;
-    aggiornaSchermo();
-    return;
-  }
+  if (sessione.conto > 0) { sessione.ultimoTick = ora; aggiornaSchermo(); return; }   // conto alla rovescia in corso
   if (!sessione.inPausa) sessione.secondi += (ora - sessione.ultimoTick) / 1000;
   sessione.ultimoTick = ora;
   if (sessione.programma && !sessione.inPausa) guidaProgramma(false);
