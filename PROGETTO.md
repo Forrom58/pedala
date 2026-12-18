@@ -1,6 +1,6 @@
 # Pedala – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.7.2** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.7.3** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -75,7 +75,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico: allenamenti oltre 50 m, con totali (numero, km, tempo, km del mese) e tempi di ogni km.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
-- **Allenamento libero**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio e voce "Si parte tra 5… 4, 3, 2, 1, Via"); parte solo quando la pagina dell'allenamento è già sullo schermo; "Si parte tra 5" viene detto per intero (si aspetta la fine della frase), poi 4, 3, 2, 1 con un timer proprio di 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Già pronto anche per percorsi e programmi (frase "Via. Percorso iniziato…"), da attivare se il libero va bene. Percorsi e programmi partono subito.
+- **Allenamento libero**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio); parte solo quando la pagina dell'allenamento è già sullo schermo; la voce dice "Si parte tra" (col 5 fermo), alla fine della frase partono 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro (timer proprio), con un **anello arancio** intorno al numero che si riempie in 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Già pronto anche per percorsi e programmi (frase "Via. Percorso iniziato…"), da attivare se il libero va bene. Percorsi e programmi partono subito.
 - Caselle delle impostazioni: fondo sempre scuro, segno di spunta chiaro quando sono attive.
 - Avvio (libero o percorso) con l'ellittica non collegata: la collega da solo; se non riesce torna alla pagina iniziale.
 - "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).

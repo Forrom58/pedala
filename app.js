@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.7.2';
+const VERSIONE = 'v0.7.3';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -241,15 +241,30 @@ async function iniziaSessione(percorso, programma, conRovescia) {
 $('btnLibero').addEventListener('click', () => iniziaSessione(null, null, true));
 
 // Conto alla rovescia: parte solo quando la pagina dell'allenamento è già sullo schermo.
-// Prima frase "Si parte tra 5" (si aspetta che finisca), poi 4, 3, 2, 1 ogni secondo, poi il Via.
+// La voce dice "Si parte tra" (col 5 fermo), poi 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro;
+// intorno al numero un anello arancio si riempie in un secondo e riparte vuoto.
+function riempiAnello() {
+  const a = $('anelloPieno');
+  a.style.transition = 'none'; a.style.strokeDashoffset = '276.5';
+  a.getBoundingClientRect();                     // fa ripartire l'animazione da vuoto
+  a.style.transition = 'stroke-dashoffset 1s linear'; a.style.strokeDashoffset = '0';
+}
+function svuotaAnello() { const a = $('anelloPieno'); a.style.transition = 'none'; a.style.strokeDashoffset = '276.5'; }
+
 function avviaConto(fraseVia) {
   const s = sessione;
+  const numero = () => {
+    $('vConto').textContent = s.conto;
+    riempiAnello();
+    speechSynthesis.cancel(); pronuncia(String(s.conto));
+  };
   const avanti = () => {
     if (sessione !== s) return;                  // allenamento chiuso con Fine
+    numero();
     s.timerConto = setInterval(() => {
       if (sessione !== s) { clearInterval(s.timerConto); return; }
       s.conto--;
-      if (s.conto > 0) { $('vConto').textContent = s.conto; speechSynthesis.cancel(); pronuncia(String(s.conto)); }
+      if (s.conto > 0) numero();
       else {
         clearInterval(s.timerConto);
         $('contoRovescia').hidden = true;
@@ -258,13 +273,14 @@ function avviaConto(fraseVia) {
       }
     }, 1000);
   };
+  svuotaAnello();
   requestAnimationFrame(() => setTimeout(() => {
     if (sessione !== s) return;
     if (!('speechSynthesis' in window)) return avanti();
     let fatto = false;
     const poi = () => { if (!fatto) { fatto = true; avanti(); } };
-    pronuncia('Si parte tra 5', poi);            // in coda: un eventuale "Ellittica collegata" finisce prima
-    setTimeout(poi, 5000);                       // se la voce non avvisa della fine
+    pronuncia('Si parte tra', poi);              // in coda: un eventuale "Ellittica collegata" finisce prima
+    setTimeout(poi, 4000);                       // se la voce non avvisa della fine
   }, 300));
 }
 
