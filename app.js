@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.7.0';
+const VERSIONE = 'v0.7.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -195,7 +195,7 @@ document.addEventListener('visibilitychange', () => {
   if (sessione && document.visibilityState === 'visible') bloccaSchermo();
 });
 
-async function iniziaSessione(percorso, programma) {
+async function iniziaSessione(percorso, programma, conRovescia) {
   // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
   // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
@@ -210,7 +210,8 @@ async function iniziaSessione(percorso, programma) {
     livello: imp.pianura, correzione: 0,
     km: [], ultimoKmTempo: 0,
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
-    programma: programma || null, fase: null
+    programma: programma || null, fase: null,
+    conto: conRovescia ? 5 : 0
   };
   $('pannelloPercorso').hidden = !percorso && !programma;
   $('unitaMancano').textContent = programma ? '' : 'km';
@@ -220,8 +221,12 @@ async function iniziaSessione(percorso, programma) {
     guidaProgramma(true);
   }
   $('btnPausa').textContent = 'Pausa';
+  $('contoRovescia').hidden = !conRovescia;
   vai('allenamento');
-  if (programma) parla('Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
+  if (sessione.inPausa = sessione.conto > 0) {     // conto alla rovescia: il tempo parte dopo
+    $('vConto').textContent = sessione.conto;
+    parla('Si parte tra ' + sessione.conto);
+  } else if (programma) parla('Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
     (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : ''));
   else parla(percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato');
   bloccaSchermo();
@@ -231,12 +236,20 @@ async function iniziaSessione(percorso, programma) {
   disegnaProfilo();
 }
 
-$('btnLibero').addEventListener('click', () => iniziaSessione(null));
+$('btnLibero').addEventListener('click', () => iniziaSessione(null, null, true));
 
 // Il tempo scorre ogni secondo (anche se la macchina non manda dati)
 setInterval(() => {
   if (!sessione) return;
   const ora = Date.now();
+  if (sessione.conto > 0) {
+    sessione.conto--;
+    if (sessione.conto > 0) { $('vConto').textContent = sessione.conto; parla(String(sessione.conto)); }
+    else { $('contoRovescia').hidden = true; sessione.inPausa = false; parla('Via'); }
+    sessione.ultimoTick = ora;
+    aggiornaSchermo();
+    return;
+  }
   if (!sessione.inPausa) sessione.secondi += (ora - sessione.ultimoTick) / 1000;
   sessione.ultimoTick = ora;
   if (sessione.programma && !sessione.inPausa) guidaProgramma(false);
@@ -335,7 +348,7 @@ $('btnMeno').addEventListener('click', () => cambiaLivello(-1));
 $('btnPiu').addEventListener('click', () => cambiaLivello(1));
 
 $('btnPausa').addEventListener('click', () => {
-  if (!sessione) return;
+  if (!sessione || sessione.conto > 0) return;
   sessione.inPausa = !sessione.inPausa;
   $('btnPausa').textContent = sessione.inPausa ? 'Riprendi' : 'Pausa';
   parla(sessione.inPausa ? 'In pausa' : 'Allenamento ripreso');
