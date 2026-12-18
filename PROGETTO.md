@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.0** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.9.2** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -11,7 +11,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | File | Cosa contiene |
 |---|---|
 | app.js | schermate, allenamento, voce, percorsi, storico, impostazioni |
-| icon-192-v3.png, icon-512-v3.png, icon-maskable-512-v3.png | icona (maskable al 76%, dentro la zona sicura rotonda) |
+| icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v4.png | icona (maskable al 90%, come le altre app) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
@@ -84,10 +84,10 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
 
 ## Nome e icona
-- Nome completo e titolo nell'app: **Zitto e pedala**; nome sotto l'icona (short_name): **Pedala**; repository GitHub: **pedala** (indirizzo invariato).
-- Icona **diversa dallo standard delle altre app** (scelta voluta): niente fascia. Fondo **#123A35**; ellittica **bianca** (pedala_disegno.svg, manubrio a destra); sotto, su due righe, **ZITTO E** / **PEDALA** in arancio **#FF6A13**, Barlow Black **92 px** tutte e due.
-- La base dell'ellittica va esattamente dall'inizio della Z alla fine della E (x 100–412 su 512), staccata di **2 px** dalla cima delle lettere; righe distanti 10 px; tutto centrato in verticale (da y 54 a 458).
-- File v3 (i v2 con la fascia PEDALA sono superati).
+- Nome completo e titolo nell'app: **Zitto e pedala**; nome sotto l'icona (short_name): **Zitto e…** (la battuta la completa il disegno; nell'elenco app va sotto la Z); repository GitHub: **pedala** (indirizzo invariato).
+- Icona **diversa dallo standard delle altre app** (scelta voluta): niente fascia. Fondo **#123A35**; sotto, su due righe, **ZITTO E** / **PEDALA** in arancio **#FF6A13**, Barlow Black **120 px** tutte e due (PEDALA largo 449 px su 512), linea di base di PEDALA a y 472, righe distanti 10 px.
+- Ellittica **bianca** (pedala_disegno.svg, manubrio a destra) **solo sopra la parola ZITTO**: la base va dall'inizio della Z alla fine della O (x 52–367), staccata di **2 px** dalla cima delle lettere.
+- File v4. Errore della v3 da non ripetere: maskable rimpicciolita al 76% → sul Realme l'icona sembrava piccola; usare il 90% come le altre app.
 
 ## Da fare all'arrivo della macchina (10–15 gennaio)
 1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.
