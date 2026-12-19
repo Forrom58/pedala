@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.2** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.4** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -21,6 +21,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
+- Niente rosso: tutto ciò che indica "non collegato" o "attenzione" (tasti di collegamento, seconda pressione di Fine/Elimina, avviso di ellittica scollegata durante l'allenamento) è arancio scuro #B4490C.
 - Numero di versione piccolo in alto a destra, allineato in basso (sulla linea di base) al titolo "Pedala".
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
 - I numeri si rimpiccioliscono sugli schermi stretti; distanza e tempo hanno sempre la stessa grandezza (più piccoli quando il tempo supera l'ora).
@@ -99,7 +100,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Allenamento libero, percorsi e programmi**: conto alla rovescia di 5 secondi prima di partire (numero grande in arancio); parte solo quando la pagina dell'allenamento è già sullo schermo; la voce dice "Si parte tra" (col 5 fermo), alla fine della frase partono 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro (timer proprio), con un **anello arancio** intorno al numero che si riempie in 1 secondo; il tempo parte dopo il Via, Pausa non funziona durante il conto. Al Via la scritta **"Via!"** parte piccola, diventa subito grande e sparisce (0,9 s). Nei percorsi e programmi la voce dice "Via. Percorso/Programma … iniziato …"; il programma e la distanza partono dal Via.
 - Caselle delle impostazioni: fondo sempre scuro, segno di spunta chiaro quando sono attive.
 - Avvio (libero o percorso) con l'ellittica non collegata: la collega da solo; se non riesce torna alla pagina iniziale.
-- "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi).
+- "Fine" ed "Elimina" vanno premuti due volte (entro 3 secondi); alla prima pressione il tasto diventa **arancio scuro** (#B4490C, prima era rosso).
 - Registro (Impostazioni → Registro) con tasto Copia, per la diagnostica.
 
 ## Nome e icona

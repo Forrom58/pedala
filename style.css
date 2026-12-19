@@ -9,7 +9,7 @@
   --tasto: #2B6A63;          /* stesso verde petrolio dell'icona */
   --tasto-testo: #D6EAE6;
   --bordo-tasto: #3A7E76;
-  --avviso: #6B2A2A;
+  --avviso: #B4490C;          /* arancio scuro: ellittica scollegata, come i tasti non collegati */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--sfondo); color: var(--testo);
@@ -35,7 +35,7 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
   border-radius: 10px; font-size: 18px; font-weight: 600; text-align: center; cursor: pointer; }
 .tasto:active { filter: brightness(1.25); }
 .tasto:disabled { opacity: .45; }
-.tasto.conferma { background: var(--avviso); }
+.tasto.conferma { background: #B4490C; border-color: #D0601A; color: #F4E3D6; }   /* seconda pressione (Fine, Elimina): arancio come i tasti non collegati */
 .info { color: var(--tenue); font-size: 16px; }
 /* conto alla rovescia prima dell'allenamento libero */
 .conto { text-align: center; margin-top: 10px; }
