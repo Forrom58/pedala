@@ -171,6 +171,23 @@ body.allenamento .tasto.livello { min-height: 58px; }
 #impostazioni .riquadro { padding: 6px 12px; }
 #impostazioni .modulo label { padding: 5px 0; }
 #impostazioni .tasto { margin: 6px 0; }
+#impostazioni .riquadro { padding: 6px 10px; }
+#impostazioni .modulo label { gap: 6px; }
+#impostazioni input[type=number] { min-width: 0; width: 48px; padding: 8px 2px; text-align: center; flex: none; }
+/* scelta del motore: la casella stessa si allunga a tre righe */
+.rigaMotore { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.tendina { position: relative; flex: 1; height: 44px; }
+.casella { position: absolute; left: 0; right: 0; top: 0; z-index: 5; background: var(--sfondo);
+  border: 1px solid var(--bordo); border-radius: 8px; overflow: hidden; }
+.casella button { display: none; width: 100%; height: 42px; text-align: left; font: inherit; font-size: 18px;
+  padding: 0 34px 0 10px; background: none; color: var(--testo); border: 0; cursor: pointer; }
+.casella button.attiva { display: block; position: relative; }
+.casella button.attiva::after { content: ''; position: absolute; right: 12px; top: 50%; width: 9px; height: 9px;
+  border: solid var(--testo); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); }
+.tendina.aperta .casella { border-color: #5FA79E; }
+.tendina.aperta .casella button { display: block; border-top: 1px solid var(--bordo); }
+.tendina.aperta .casella button.attiva { border-top: 0; background: var(--tasto); }
+.tendina.aperta .casella button.attiva::after { transform: translateY(-30%) rotate(225deg); }
 
 /* scheda del percorso */
 #profiloScheda { height: 110px; }

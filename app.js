@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.13.6';
+const VERSIONE = 'v0.13.7';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -927,19 +927,40 @@ function mostraMese() {
 
 // ---------- Impostazioni ----------
 function mostraImpostazioni() {
-  $('iMotore').value = imp.motore; $('iVeloce').checked = imp.veloce; $('iVoce').checked = imp.voce;
+  mostraMotore(); $('iVeloce').checked = imp.veloce; $('iVoce').checked = imp.voce;
   $('iMax').value = imp.max; $('iPianura').value = imp.pianura; $('iPerPct').value = imp.perPct;
 }
-function salvaImpostazioni() {
+function salvaImpostazioni(motoreNuovo) {
   const motorePrima = imp.motore, velocePrima = imp.veloce;
-  imp.motore = $('iMotore').value; imp.veloce = $('iVeloce').checked; imp.voce = $('iVoce').checked;
+  if (typeof motoreNuovo === 'string') imp.motore = motoreNuovo;
+  imp.veloce = $('iVeloce').checked; imp.voce = $('iVoce').checked;
   imp.max = limita(parseInt($('iMax').value) || 20, 1, 32);
   imp.pianura = limita(parseInt($('iPianura').value) || 8, 1, 32);
   imp.perPct = limita(parseFloat(String($('iPerPct').value).replace(',', '.')) || 0, 0, 5);
   Archivio.scrivi('impostazioni', imp);
   if (imp.motore !== motorePrima || (imp.motore === 'sim' && imp.veloce !== velocePrima)) creaMotore();
 }
-['iMotore', 'iVeloce', 'iVoce', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
+['iVeloce', 'iVoce', 'iMax', 'iPianura', 'iPerPct'].forEach(id => $(id).addEventListener('change', salvaImpostazioni));
+// tendina del motore: in alto quello scelto, sotto gli altri
+const ORDINE_MOTORI = ['sim', 'iconsole', 'ftms'];
+function mostraMotore() {
+  const casella = $('tendinaMotore').querySelector('.casella');
+  const tasti = [...casella.children];
+  ORDINE_MOTORI.slice().sort((x, y) => (y === imp.motore) - (x === imp.motore))
+    .forEach(v => casella.appendChild(tasti.find(t => t.dataset.valore === v)));
+  tasti.forEach(t => t.classList.toggle('attiva', t.dataset.valore === imp.motore));
+}
+$('tendinaMotore').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const tendina = $('tendinaMotore');
+  if (!tendina.classList.contains('aperta')) { tendina.classList.add('aperta'); return; }
+  tendina.classList.remove('aperta');
+  if (t.dataset.valore !== imp.motore) salvaImpostazioni(t.dataset.valore);
+  mostraMotore();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#tendinaMotore')) $('tendinaMotore').classList.remove('aperta');
+});
 $('btnProvaVoce').addEventListener('click', () =>
   parla('Chilometro 1. Velocità ' + numeroParlato(12.4) + ' chilometri orari. Tempo ' + tempoParlato(290) + '.'));
 
