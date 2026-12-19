@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.10.0';
+const VERSIONE = 'v0.10.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -67,11 +67,29 @@ if ('speechSynthesis' in window) { caricaVoci(); speechSynthesis.onvoiceschanged
 let kmInCorso = false;     // l'annuncio del km non va mai interrotto
 let frasePendente = null;  // frase di un tasto arrivata durante l'annuncio del km
 
-function pronuncia(testo, allaFine) {
-  if (!('speechSynthesis' in window)) return;
+// Protezione: la sintesi vocale di Chrome su Android a volte resta bloccata o in pausa.
+// Prima di ogni frase la "sveglia"; se una frase dura da troppo la sblocca; se una frase
+// non parte la riprova con la voce standard; gli errori vanno nel Registro.
+let inizioFrase = 0;
+function pronuncia(testo, allaFine, senzaVoceScelta) {
+  if (!('speechSynthesis' in window)) { if (allaFine) allaFine(); return; }
+  if (speechSynthesis.speaking && Date.now() - inizioFrase > 15000) {
+    Registro.scrivi('Voce: sintesi bloccata, la sblocco');
+    speechSynthesis.cancel();
+  }
+  speechSynthesis.resume();
   const u = new SpeechSynthesisUtterance(testo);
-  u.lang = 'it-IT'; u.rate = 1.15; if (voceIt) u.voice = voceIt;
-  if (allaFine) { u.onend = allaFine; u.onerror = allaFine; }
+  u.lang = 'it-IT'; u.rate = 1.15;
+  if (voceIt && !senzaVoceScelta) u.voice = voceIt;
+  u.onstart = () => { inizioFrase = Date.now(); };
+  u.onend = () => { if (allaFine) allaFine(); };
+  u.onerror = (e) => {
+    Registro.scrivi('Voce: errore "' + (e.error || '?') + '" su: ' + testo);
+    if (e.error === 'interrupted' || e.error === 'canceled') { if (allaFine) allaFine(); return; }
+    if (u.voice) pronuncia(testo, allaFine, true);          // riprova con la voce standard
+    else if (allaFine) allaFine();
+  };
+  inizioFrase = Date.now();
   speechSynthesis.speak(u);
 }
 // Frasi dei tasti: interrompono la frase precedente (se premi + tre volte dice solo l'ultimo livello)

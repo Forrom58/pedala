@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.10.0** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.10.1** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -39,7 +39,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 
 ## Pagina iniziale
 - Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
-  **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **rosso** "Collega ellittica" / "Collega cardio" (premuto: prova a collegare), **grigio** "Collegamento…" mentre si collega.
+  **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **arancio scuro** (#B4490C, scritta chiara) "Collega ellittica" / "Collega cardio" (premuto: prova a collegare; prima era rosso), **grigio** "Collegamento…" mentre si collega.
 
 ## Programmi
 - Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 10 programmi, ognuno con il disegno a barre:
@@ -64,6 +64,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
 
 Tolta (v0.8.2): la voce dei cambi di livello automatici su percorsi e programmi, e il suo interruttore.
+
+Protezione della voce (v0.10.1): prima di ogni frase `speechSynthesis.resume()`; se la sintesi risulta occupata da più di 15 s viene sbloccata con `cancel()`; se una frase dà errore viene ripetuta con la voce standard del telefono; gli errori della voce vanno nel Registro.
 
 Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
 
