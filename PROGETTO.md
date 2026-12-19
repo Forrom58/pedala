@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.11.2** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.12.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -44,6 +44,10 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 
 ## Scheda del percorso
 - Toccando il **nome** di un percorso (senza sottolineatura) si apre la sua scheda: grafico dell'altitudine con i km sotto (ultimo compreso), lunghezza, salita totale, discesa totale, pendenza max salita, pendenza max discesa, **livello più alto** previsto con le impostazioni attuali ("(limite)" se tocca il livello massimo di sicurezza); tasti Avvia e Indietro. Grafico alto 110 px e righe dei dati più strette, perché su un telefono con caratteri grandi la scheda non scorra.
+- **Grafici a barre** dei percorsi (v0.12.0): barre da **100 m** alte quanto il livello di quel tratto, in verticale da 1 al livello massimo di sicurezza; sopra, la **linea bianca** della forma del percorso (altitudine, scala minima 150 m).
+  - **Allenamento**: finestra che scorre, **500 m dietro e 2,5 km davanti**; barre percorse arancio, barra in corso arancio chiaro, barre da fare verdi; linea verticale = posizione. Ti anticipa salite e discese.
+  - **Scheda del percorso**: tutto il percorso, numeri 1 / pianura / massimo a sinistra, tratteggio sul livello di pianura.
+  - Scartati: solo altitudine (non dice la fatica), solo livelli a scalini (non si riconosce il percorso).
 - Grafici dei percorsi (scheda e allenamento) in **scala realistica**: l'altezza vale sempre almeno 150 m di dislivello (`DISLIVELLO_MIN_GRAFICO`), così una pianura resta piatta; prima ogni grafico si allargava a tutta altezza e 16 m sembravano montagne.
 - Quote minima e massima tolte apposta: non servono per l'allenamento.
 

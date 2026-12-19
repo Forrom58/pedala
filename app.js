@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.11.2';
+const VERSIONE = 'v0.12.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -545,6 +545,34 @@ function guidaPercorso(subito) {
   inviaLivello(subito);
 }
 
+// Grafico a barre di un percorso: ogni barra è un tratto di 100 m, alta quanto il livello di quel tratto
+// (da 1 al livello massimo di sicurezza); la linea bianca sopra è la forma del percorso (altitudine).
+// Le barre già percorse sono arancio, quella in corso arancio chiaro, quelle da fare verdi.
+const TRATTO_BARRE = 100;
+function disegnaBarre(g, p, x0, w, h, da, a, pos) {
+  const max = Math.min(imp.max, 32), tot = p.metri;
+  const Y = l => h - 2 - (l - 1) / Math.max(1, max - 1) * (h - 6);
+  const liv = m => limita(Math.round(imp.pianura + pendenzaA(p, m) * imp.perPct), 1, max);
+  const mx = m => x0 + (m - da) / (a - da) * w;
+  for (let m0 = Math.max(0, Math.floor(da / TRATTO_BARRE) * TRATTO_BARRE); m0 < Math.min(tot, a); m0 += TRATTO_BARRE) {
+    const xa = Math.max(x0, mx(m0)), xb = Math.min(x0 + w, mx(Math.min(tot, m0 + TRATTO_BARRE)));
+    if (xb <= xa) continue;
+    const y = Y(liv(m0 + TRATTO_BARRE / 2));
+    g.fillStyle = pos === null ? '#1F5A52' : m0 + TRATTO_BARRE <= pos ? '#FF6A13' : m0 <= pos ? '#FF9A5C' : '#1F5A52';
+    g.fillRect(xa + 0.5, y, Math.max(1, xb - xa - 1), h - y);
+  }
+  const q = p.quote, mnq = Math.min(...q), spq = Math.max(DISLIVELLO_MIN_GRAFICO, Math.max(...q) - mnq);
+  g.beginPath(); let primo = true;
+  for (let x = 0; x <= w; x++) {
+    const m = da + x / w * (a - da); if (m < 0 || m > tot) continue;
+    const y = h - 4 - (quotaA(p, m) - mnq) / spq * (h - 10);
+    primo ? g.moveTo(x0 + x, y) : g.lineTo(x0 + x, y); primo = false;
+  }
+  g.strokeStyle = '#E2F1EE'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+  return Y;
+}
+
+// Durante l'allenamento: finestra che scorre, 500 m dietro e 2,5 km davanti
 function disegnaProfilo() {
   if (sessione && sessione.programma) return disegnaPiano();
   if (!sessione || !sessione.percorso) return;
@@ -554,15 +582,10 @@ function disegnaProfilo() {
   if (c.height !== h) c.height = h;
   const g = c.getContext('2d');
   g.clearRect(0, 0, w, h);
-  const q = p.quote, min = Math.min(...q), max = Math.max(...q), span = Math.max(DISLIVELLO_MIN_GRAFICO, max - min);
-  const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - min) / span * (h - 14);
-  g.beginPath(); g.moveTo(0, h);
-  q.forEach((e, i) => g.lineTo(X(i), Y(e)));
-  g.lineTo(w, h); g.closePath(); g.fillStyle = '#173F3A'; g.fill();
-  g.beginPath(); q.forEach((e, i) => i ? g.lineTo(X(i), Y(e)) : g.moveTo(X(i), Y(e)));
-  g.strokeStyle = '#5FA89C'; g.lineWidth = 2; g.stroke();
-  const x = limita(sessione.distanza / p.metri, 0, 1) * w;
-  g.fillStyle = '#CFE3DF'; g.fillRect(x - 1.5, 0, 3, h);
+  const pos = sessione.distanza, da = pos - 500, a = pos + 2500;
+  disegnaBarre(g, p, 0, w, h, da, a, pos);
+  const xp = (pos - da) / (a - da) * w;
+  g.fillStyle = '#E2F1EE'; g.fillRect(xp - 1, 0, 2, h);
 }
 
 // ---------- Programmi ----------
@@ -739,14 +762,15 @@ function apriScheda(p) {
     riga('Salita totale', Math.round(sal) + ' m') + riga('Discesa totale', Math.round(dis) + ' m') +
     riga('Pendenza max salita', virgola(pMax, 1) + '%') + riga('Pendenza max discesa', virgola(-pMin, 1) + '%') +
     riga('Livello più alto', livMax + (livMax === max ? ' (limite)' : ''));
+  // tutto il percorso a barre, con i livelli 1, pianura e massimo a sinistra
   const c = $('profiloScheda'), w = c.clientWidth || 300, h = c.clientHeight || 110;
   c.width = w; c.height = h;
-  const g = c.getContext('2d'), mn = Math.min(...q), span = Math.max(DISLIVELLO_MIN_GRAFICO, Math.max(...q) - mn);
-  const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - mn) / span * (h - 16);
-  g.beginPath(); g.moveTo(0, h); q.forEach((e, i) => g.lineTo(X(i), Y(e))); g.lineTo(w, h); g.closePath();
-  g.fillStyle = '#173F3A'; g.fill();
-  g.beginPath(); q.forEach((e, i) => i ? g.lineTo(X(i), Y(e)) : g.moveTo(X(i), Y(e)));
-  g.strokeStyle = '#5FA89C'; g.lineWidth = 2; g.stroke();
+  const g = c.getContext('2d'), sx = 22;
+  const Y = disegnaBarre(g, p, sx, w - sx, h, 0, p.metri, null);
+  g.font = '12px system-ui'; g.fillStyle = '#7E9A95'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  [...new Set([1, imp.pianura, max])].forEach(l => g.fillText(String(l), sx - 4, Y(l)));
+  g.strokeStyle = '#7E9A95'; g.lineWidth = 1; g.setLineDash([4, 4]);
+  g.beginPath(); g.moveTo(sx, Y(imp.pianura)); g.lineTo(w, Y(imp.pianura)); g.stroke(); g.setLineDash([]);
   // km sotto il grafico, ultimo compreso
   const km = p.metri / 1000, fine = Math.round(km), passo = km <= 6 ? 1 : km <= 15 ? 2 : km <= 40 ? 5 : 10;
   const segni = [];

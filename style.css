@@ -161,7 +161,7 @@ body.allenamento .tasto.livello { min-height: 58px; }
 /* scheda del percorso */
 #profiloScheda { height: 110px; }
 #datiScheda .riga { padding: 4px 0; }
-.kmScheda { position: relative; height: 18px; font-size: 13px; color: var(--tenue); }
+.kmScheda { position: relative; height: 18px; font-size: 13px; color: var(--tenue); margin-left: 22px; }
 .kmScheda span { position: absolute; transform: translateX(-50%); }
 .kmScheda span:first-child { transform: none; }
 .kmScheda span.ultimo { transform: translateX(-100%); }
