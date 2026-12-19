@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.5** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.6** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -21,6 +21,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
+- Impostazioni compatte (entrano senza scorrere): riquadro con Motore, Simulatore veloce, Voce a ogni km, Prova voce; titolo **Livelli** con Livello massimo (di sicurezza), Livello pianura, Livelli per 1% (di pendenza); poi Registro (diagnostica) e Indietro, grandi uno sotto l'altro.
 - Niente rosso: tutto ciò che indica "non collegato" o "attenzione" (tasti di collegamento, seconda pressione di Fine/Elimina, avviso di ellittica scollegata durante l'allenamento) è arancio scuro #B4490C.
 - Numero di versione piccolo in alto a destra, allineato in basso (sulla linea di base) al titolo "Pedala".
 - Tutto scuro; numeri in **arancio vivo #FF6A13**, tasti verde petrolio **#2B6A63** (come lo sfondo dell'icona).
