@@ -28,7 +28,7 @@
     <button class="tasto" id="btnLibero">Allenamento libero</button>
     <button class="tasto" data-vai="percorsi">Percorsi</button>
     <button class="tasto" data-vai="programmi">Programmi</button>
-    <button class="tasto" data-vai="storico">Storico</button>
+    <button class="tasto staccato" data-vai="storico">Storico</button>
     <button class="tasto" data-vai="impostazioni">Impostazioni</button>
   </div>
 </section>
@@ -80,6 +80,15 @@
   <label class="tasto carica">Aggiungi file .gpx<input type="file" id="fileGpx" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>
   <div id="elencoPercorsi"></div>
   <button class="tasto indietro" data-vai="home">Indietro</button>
+</section>
+
+<!-- SCHEDA DI UN PERCORSO -->
+<section id="schedaPercorso" class="pagina">
+  <h2 id="nomeScheda"></h2>
+  <div class="riquadro"><canvas id="profiloScheda"></canvas><div id="kmScheda" class="kmScheda"></div></div>
+  <div class="riquadro" id="datiScheda"></div>
+  <button class="tasto" id="btnAvviaScheda">Avvia</button>
+  <button class="tasto indietro" data-vai="percorsi">Indietro</button>
 </section>
 
 <!-- PROGRAMMI -->

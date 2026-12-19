@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.10.1** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.11.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -38,8 +38,13 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
 
 ## Pagina iniziale
+- Tasti: Allenamento libero, Percorsi, Programmi; poi, staccati di 28 px, Storico e Impostazioni.
 - Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
   **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **arancio scuro** (#B4490C, scritta chiara) "Collega ellittica" / "Collega cardio" (premuto: prova a collegare; prima era rosso), **grigio** "Collegamento…" mentre si collega.
+
+## Scheda del percorso
+- Toccando il **nome** di un percorso (senza sottolineatura) si apre la sua scheda: grafico dell'altitudine con i km sotto (ultimo compreso), lunghezza, salita totale, discesa totale, pendenza max salita, pendenza max discesa, **livello più alto** previsto con le impostazioni attuali ("(limite)" se tocca il livello massimo di sicurezza); tasti Avvia e Indietro.
+- Quote minima e massima tolte apposta: non servono per l'allenamento.
 
 ## Programmi
 - Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 10 programmi, ognuno con il disegno a barre:

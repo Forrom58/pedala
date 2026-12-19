@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.10.1';
+const VERSIONE = 'v0.11.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -505,6 +505,8 @@ function mostraPercorsi() {
     box.innerHTML = '<div class="titolo"></div><div class="info">' + virgola(p.metri / 1000, 1) +
       ' km · salita ' + p.salita + ' m</div><div class="comandi"><button class="tasto">Avvia</button><button class="tasto">Elimina</button></div>';
     box.querySelector('.titolo').textContent = p.nome;
+    box.querySelector('.titolo').classList.add('toccabile');
+    box.querySelector('.titolo').addEventListener('click', () => apriScheda(p));
     const [avvia, elimina] = box.querySelectorAll('button');
     avvia.addEventListener('click', () => iniziaSessione(p, null, true));
     doppioTocco(elimina, 'Conferma', () => {
@@ -714,6 +716,44 @@ function disegnaPiano() {
   const pos = limita(sessione.secondi / p.totale, 0, 1) * w;
   g.fillStyle = '#CFE3DF'; g.fillRect(pos - 1.5, 0, 3, h);
 }
+
+// ---------- Scheda del percorso ----------
+// Si apre toccando il nome del percorso: grafico dell'altitudine con i km, dati e livello più alto previsto.
+let percorsoAperto = null;
+function apriScheda(p) {
+  percorsoAperto = p;
+  $('nomeScheda').textContent = p.nome;
+  vai('schedaPercorso');
+  const q = p.quote, tot = (q.length - 1) * p.passo;
+  let sal = 0, dis = 0;
+  for (let i = 1; i < q.length; i++) { const d = q[i] - q[i - 1]; if (d > 0) sal += d; else dis -= d; }
+  let pMax = 0, pMin = 0, livMax = 1;
+  const max = Math.min(imp.max, 32);
+  for (let m = 0; m <= tot; m += p.passo) {
+    const pe = pendenzaA(p, m); pMax = Math.max(pMax, pe); pMin = Math.min(pMin, pe);
+    livMax = Math.max(livMax, limita(Math.round(imp.pianura + pe * imp.perPct), 1, max));
+  }
+  $('datiScheda').innerHTML = riga('Lunghezza', virgola(p.metri / 1000, 1) + ' km') +
+    riga('Salita totale', Math.round(sal) + ' m') + riga('Discesa totale', Math.round(dis) + ' m') +
+    riga('Pendenza max salita', virgola(pMax, 1) + '%') + riga('Pendenza max discesa', virgola(-pMin, 1) + '%') +
+    riga('Livello più alto', livMax + (livMax === max ? ' (limite)' : ''));
+  const c = $('profiloScheda'), w = c.clientWidth || 300, h = c.clientHeight || 150;
+  c.width = w; c.height = h;
+  const g = c.getContext('2d'), mn = Math.min(...q), span = Math.max(10, Math.max(...q) - mn);
+  const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - mn) / span * (h - 16);
+  g.beginPath(); g.moveTo(0, h); q.forEach((e, i) => g.lineTo(X(i), Y(e))); g.lineTo(w, h); g.closePath();
+  g.fillStyle = '#173F3A'; g.fill();
+  g.beginPath(); q.forEach((e, i) => i ? g.lineTo(X(i), Y(e)) : g.moveTo(X(i), Y(e)));
+  g.strokeStyle = '#5FA89C'; g.lineWidth = 2; g.stroke();
+  // km sotto il grafico, ultimo compreso
+  const km = p.metri / 1000, fine = Math.round(km), passo = km <= 6 ? 1 : km <= 15 ? 2 : km <= 40 ? 5 : 10;
+  const segni = [];
+  for (let k = 0; k <= fine; k += passo) segni.push(k);
+  if (segni[segni.length - 1] !== fine && fine - segni[segni.length - 1] >= passo / 2) segni.push(fine);
+  $('kmScheda').innerHTML = segni.map((k, i) => '<span' + (i === segni.length - 1 ? ' class="ultimo"' : '') +
+    ' style="left:' + Math.min(100, k / km * 100) + '%">' + k + '</span>').join('');
+}
+$('btnAvviaScheda').addEventListener('click', () => { if (percorsoAperto) iniziaSessione(percorsoAperto, null, true); });
 
 // ---------- Schermo allenamento ----------
 function aggiornaSchermo() {

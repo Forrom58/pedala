@@ -54,6 +54,7 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
 .tasto.no { background: #B4490C; border-color: #D0601A; color: #F4E3D6; }   /* arancio scuro: non collegato */
 .tasto.attesa { background: #3A4442; border-color: #55605E; }
 .menu .tasto { min-height: 56px; }
+.menu .tasto.staccato { margin-top: 28px; }   /* Storico e Impostazioni staccati dagli allenamenti */
 label.tasto { line-height: 30px; }
 
 .comandi { display: flex; gap: 10px; }
@@ -156,6 +157,14 @@ body.allenamento .tasto.livello { min-height: 58px; }
   55%  { transform: scale(1.7); opacity: 1; }
   100% { transform: scale(2.3); opacity: 0; }
 }
+
+/* scheda del percorso */
+#profiloScheda { height: 150px; }
+.kmScheda { position: relative; height: 18px; font-size: 13px; color: var(--tenue); }
+.kmScheda span { position: absolute; transform: translateX(-50%); }
+.kmScheda span:first-child { transform: none; }
+.kmScheda span.ultimo { transform: translateX(-100%); }
+.voce .titolo.toccabile { cursor: pointer; }
 
 /* schermi bassi: anello del conto alla rovescia più piccolo, così i tasti restano visibili */
 @media (max-height: 640px) {
