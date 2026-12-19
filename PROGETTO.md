@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.12.0** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -42,10 +42,15 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
   **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **arancio scuro** (#B4490C, scritta chiara) "Collega ellittica" / "Collega cardio" (premuto: prova a collegare; prima era rosso), **grigio** "Collegamento…" mentre si collega.
 
+## Riepilogo a fine allenamento
+- Compare quando l'allenamento finisce: Fine premuto due volte, percorso completato o programma finito (anche il programma ora si chiude da solo).
+- Tipo (percorso / programma / allenamento libero) con data e ora; in grande distanza e tempo; poi media e max km/h, calorie, battito medio e max, min/km, livello medio e max, RPM e watt medi ("–" se mancano). Tasto "Pagina iniziale".
+- Medie calcolate un campione al secondo, solo fuori pausa; RPM e watt solo mentre si pedala. Gli stessi dati vengono salvati nello storico (allenamenti oltre 50 m).
+
 ## Scheda del percorso
 - Toccando il **nome** di un percorso (senza sottolineatura) si apre la sua scheda: grafico dell'altitudine con i km sotto (ultimo compreso), lunghezza, salita totale, discesa totale, pendenza max salita, pendenza max discesa, **livello più alto** previsto con le impostazioni attuali ("(limite)" se tocca il livello massimo di sicurezza); tasti Avvia e Indietro. Grafico alto 110 px e righe dei dati più strette, perché su un telefono con caratteri grandi la scheda non scorra.
 - **Grafici a barre** dei percorsi (v0.12.0): barre da **100 m** alte quanto il livello di quel tratto, in verticale da 1 al livello massimo di sicurezza; sopra, la **linea bianca** della forma del percorso (altitudine, scala minima 150 m).
-  - **Allenamento**: finestra che scorre, **500 m dietro e 2,5 km davanti**; barre percorse arancio, barra in corso arancio chiaro, barre da fare verdi; linea verticale = posizione. Ti anticipa salite e discese.
+  - **Allenamento**: finestra di 3 km che scorre, **500 m dietro e 2,5 km davanti**; nei primi 500 m e negli ultimi 2,5 km la finestra si ferma e si sposta la linea della posizione (fino in fondo a destra); barre percorse arancio, barra in corso arancio chiaro, barre da fare verdi; linea verticale = posizione. Ti anticipa salite e discese.
   - **Scheda del percorso**: tutto il percorso, numeri 1 / pianura / massimo a sinistra, tratteggio sul livello di pianura.
   - Scartati: solo altitudine (non dice la fatica), solo livelli a scalini (non si riconosce il percorso).
 - Grafici dei percorsi (scheda e allenamento) in **scala realistica**: l'altezza vale sempre almeno 150 m di dislivello (`DISLIVELLO_MIN_GRAFICO`), così una pianura resta piatta; prima ogni grafico si allargava a tutta altezza e 16 m sembravano montagne.
@@ -57,7 +62,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Ogni programma è una funzione (punto del programma da 0 a 1 → livello) tra **livello minimo** e **livello massimo** scelti; **durata** in minuti (5–180). Salite e discese sono **a gradini tutti uguali** di un livello (Piramide e Valle: 2·(max−min)+1 gradini, la punta dura come gli altri); anche riscaldamento e defaticamento. Scala a gradini: 4 gradini ripetuti 3 volte; Intervalli: 12 tratti; Colline e Brucia grassi: onde; Casuale: 12 tratti casuali. (Fino alla v0.8.2 i gradini erano disuguali per arrotondamenti: corretto.)
 - **Riscaldamento 5 min** (sale dal minimo al primo livello) e **Defaticamento 5 min** (scende dall'ultimo livello al minimo): caselle separate, durata fissa, si aggiungono alla durata del programma. Solo nei programmi.
 - L'app ricorda le ultime scelte di ogni programma. Il livello massimo di sicurezza vale sempre.
-- In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma resta al livello minimo e + e − tornano normali.
+- In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma l'allenamento si chiude da solo e compare il riepilogo.
 - Voce: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento", "Programma completato". I cambi di livello automatici non vengono detti.
 - Nello storico: "Programma: X".
 - Scartato: cambio livello a voce (bisognava comunque toccare lo schermo per attivare il microfono).
@@ -86,6 +91,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Livello con + e − e con 4 **livelli preimpostati 5, 10, 15, 20** (il livello in uso ha il bordo arancio; **non compaiono sui percorsi**), mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
 - Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
   Sullo schermo del percorso: solo **km mancanti** (grandi, arancio) e il **profilo** (basso). Niente nome né pendenza: il livello basta (con 1 livello per 1%, ogni livello sopra la pianura ≈ 1% di salita).
+  **Correzione con + e −** sui percorsi: dura finché il percorso non cambia livello da solo, poi torna a zero. **A fine percorso** l'allenamento si chiude da solo (voce "Percorso completato. X chilometri in Y") e compare il riepilogo.
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico (allenamenti oltre 50 m, con i tempi di ogni km): in alto i totali di sempre (allenamenti, km, tempo); sotto un tasto per ogni mese ("Dicembre 2026 · 85,3 km", solo km), dal più recente, solo i mesi con allenamenti più il mese in corso. Il tasto apre la pagina del mese: totali (allenamenti, km, tempo, media km/h, calorie) ed elenco degli allenamenti con Elimina. Divisione per anni: da fare più avanti.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.

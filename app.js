@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.12.0';
+const VERSIONE = 'v0.13.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -230,7 +230,9 @@ async function iniziaSessione(percorso, programma, conRovescia) {
     km: [], ultimoKmTempo: 0,
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
     programma: programma || null, fase: null,
-    conto: conRovescia ? 5 : 0
+    conto: conRovescia ? 5 : 0,
+    baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
+    stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0 }
   };
   $('pannelloPercorso').hidden = !percorso && !programma;
   $('unitaMancano').textContent = programma ? '' : 'km';
@@ -313,7 +315,16 @@ setInterval(() => {
   if (!sessione.inPausa) sessione.secondi += (ora - sessione.ultimoTick) / 1000;
   sessione.ultimoTick = ora;
   if (sessione.programma && !sessione.inPausa) guidaProgramma(false);
+  if (!sessione) return;                            // il programma può essere appena finito
   if (sessione.ultimoDato && ora - sessione.ultimoDato > 4000) sessione.velocita = 0;
+  if (!sessione.inPausa) {                          // dati per il riepilogo, un campione al secondo
+    const st = sessione.stat, s = sessione;
+    st.velMax = Math.max(st.velMax, s.velocita);
+    st.nLiv++; st.sLiv += s.livello; st.maxLiv = Math.max(st.maxLiv, s.livello);
+    if (s.battito) { st.nBatt++; st.sBatt += s.battito; st.maxBatt = Math.max(st.maxBatt, s.battito); }
+    if (s.cadenza !== null && s.velocita > 0) { st.nRpm++; st.sRpm += s.cadenza; }
+    if (s.potenza !== null && s.velocita > 0) { st.nWatt++; st.sWatt += s.potenza; }
+  }
   aggiornaSchermo();
 }, 1000);
 
@@ -383,10 +394,12 @@ function cambiaLivello(delta) {
   if (sessione.percorso && !sessione.percorsoFinito) {
     sessione.correzione += delta;
     guidaPercorso(true);
+    if (!sessione) return;
     if (delta && sessione.livello === prima) sessione.correzione -= delta;   // al limite: niente correzione nascosta
   } else if (sessione.programma && sessione.fase !== 'fine') {
     sessione.correzione += delta;
     guidaProgramma(true);
+    if (!sessione) return;
     if (delta && sessione.livello === prima) sessione.correzione -= delta;
   } else {
     sessione.livello = limita(sessione.livello + delta, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
@@ -414,26 +427,53 @@ $('btnPausa').addEventListener('click', () => {
   parla(sessione.inPausa ? 'In pausa' : 'Allenamento ripreso');
 });
 
-doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
+// Fine dell'allenamento (tasto Fine, percorso completato o programma finito): salva e mostra il riepilogo
+function terminaSessione(frase) {
   if (!sessione) return;
-  if (sessione.distanza >= 50) {
-    storico.unshift({
-      data: new Date(sessione.inizio).toISOString(),
-      secondi: Math.round(sessione.secondi),
-      metri: Math.round(sessione.distanza),
-      kcal: sessione.kcal,
-      percorso: sessione.percorso ? sessione.percorso.nome : null,
-      programma: sessione.programma ? sessione.programma.nome : null,
-      km: sessione.km
-    });
-    Archivio.scrivi('storico', storico);
-  }
-  parla('Allenamento finito. ' + numeroParlato(sessione.distanza / 1000) + ' chilometri in ' + durataParlata(sessione.secondi));
+  const s = sessione, st = s.stat, media = (n, t) => n ? Math.round(t / n) : null;
+  const rec = {
+    data: new Date(s.inizio).toISOString(),
+    secondi: Math.round(s.secondi),
+    metri: Math.round(s.distanza),
+    kcal: s.kcal,
+    percorso: s.percorso ? s.percorso.nome : null,
+    programma: s.programma ? s.programma.nome : null,
+    km: s.km,
+    velMax: Math.round(st.velMax * 10) / 10,
+    livMedio: media(st.nLiv, st.sLiv), livMax: st.maxLiv || null,
+    battMedio: media(st.nBatt, st.sBatt), battMax: st.maxBatt || null,
+    rpmMedio: media(st.nRpm, st.sRpm), wattMedio: media(st.nWatt, st.sWatt)
+  };
+  if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); }
+  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri in ' + durataParlata(s.secondi));
   motore.ferma();
+  clearInterval(s.timerConto);
   sessione = null;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  vai('home');
-}, () => parla('Premi ancora per finire'));
+  mostraRiepilogo(rec);
+}
+doppioTocco($('btnFine'), 'Premi ancora per finire', () => terminaSessione('Allenamento finito.'),
+  () => parla('Premi ancora per finire'));
+
+function mostraRiepilogo(r) {
+  const d = new Date(r.data);
+  const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : 'Allenamento libero') + ' · ' + quando;
+  const v = x => x === null || x === undefined ? '–' : x;
+  $('rpDist').textContent = virgola(r.metri / 1000, 2);
+  $('rpTempo').textContent = durata(r.secondi);
+  $('rpMedia').textContent = r.secondi ? virgola(r.metri / r.secondi * 3.6, 1) : '–';
+  $('rpMax').textContent = r.velMax ? virgola(r.velMax, 1) : '–';
+  $('rpKcal').textContent = r.kcal !== null && r.kcal !== undefined ? Math.round(r.kcal) : '–';
+  $('rpBatt').textContent = v(r.battMedio);
+  $('rpBattMax').textContent = v(r.battMax);
+  $('rpPasso').textContent = r.metri >= 50 ? durata(r.secondi / (r.metri / 1000)) : '–';
+  $('rpLiv').textContent = v(r.livMedio);
+  $('rpLivMax').textContent = v(r.livMax);
+  $('rpRpm').textContent = v(r.rpmMedio);
+  $('rpWatt').textContent = v(r.wattMedio);
+  vai('riepilogo');
+}
 
 // ---------- Percorsi .gpx ----------
 // I grafici dei percorsi valgono sempre almeno 150 m di dislivello in altezza: una pianura resta piatta.
@@ -533,14 +573,18 @@ function pendenzaA(p, m) {
 function guidaPercorso(subito) {
   const p = sessione.percorso;
   if (sessione.percorsoFinito) return;
-  if (sessione.distanza >= p.metri) {
+  if (sessione.distanza >= p.metri) {             // percorso finito: l'allenamento si chiude da solo
     sessione.percorsoFinito = true;
-    if (imp.voce) parla('Percorso completato.');
+    terminaSessione('Percorso completato.');
     return;
   }
   const pend = pendenzaA(p, sessione.distanza);
   const max = Math.min(imp.max, motore.livelloMax);
-  const voluto = Math.round(imp.pianura + pend * imp.perPct + sessione.correzione);
+  // la correzione di + e − dura finché il percorso non cambia livello da solo
+  const base = Math.round(imp.pianura + pend * imp.perPct);
+  if (sessione.baseUltima !== null && base !== sessione.baseUltima) sessione.correzione = 0;
+  sessione.baseUltima = base;
+  const voluto = base + sessione.correzione;
   sessione.livello = limita(voluto, motore.livelloMin, max);
   inviaLivello(subito);
 }
@@ -582,7 +626,9 @@ function disegnaProfilo() {
   if (c.height !== h) c.height = h;
   const g = c.getContext('2d');
   g.clearRect(0, 0, w, h);
-  const pos = sessione.distanza, da = pos - 500, a = pos + 2500;
+  // finestra di 3 km: 500 m dietro e 2,5 km davanti; ai bordi del percorso si ferma e si sposta la linea
+  const tot = p.metri, pos = Math.min(sessione.distanza, tot), L = Math.min(3000, tot);
+  const da = limita(pos - 500, 0, tot - L), a = da + L;
   disegnaBarre(g, p, 0, w, h, da, a, pos);
   const xp = (pos - da) / (a - da) * w;
   g.fillStyle = '#E2F1EE'; g.fillRect(xp - 1, 0, 2, h);
@@ -716,6 +762,7 @@ function guidaProgramma(subito) {
   sessione.livello = limita(piano.livello + sessione.correzione, motore.livelloMin, max);
   if (piano.fase !== sessione.fase) {
     sessione.fase = piano.fase;
+    if (piano.fase === 'fine') { terminaSessione('Programma completato.'); return; }
     parla(FRASI_FASE[piano.fase]);
   }
   inviaLivello(subito);

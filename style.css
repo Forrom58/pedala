@@ -158,6 +158,13 @@ body.allenamento .tasto.livello { min-height: 58px; }
   100% { transform: scale(2.3); opacity: 0; }
 }
 
+/* riepilogo a fine allenamento */
+.griglia3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.griglia3 div { background: var(--superficie); border: 1px solid var(--bordo); border-radius: 10px; padding: 4px 4px 6px;
+  display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.griglia3 .etichetta { font-size: 13px; }
+.griglia3 b { font-size: 22px; color: var(--numeri); font-variant-numeric: tabular-nums; }
+
 /* scheda del percorso */
 #profiloScheda { height: 110px; }
 #datiScheda .riga { padding: 4px 0; }
