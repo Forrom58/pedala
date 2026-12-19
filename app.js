@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.13.4';
+const VERSIONE = 'v0.13.5';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -655,7 +655,6 @@ function gradino(u, min, max) {                  // u da 0 a 1 → gradini ugual
 const punta = (x, min, max) => Math.min(2 * (max - min), Math.floor(limita(x, 0, 1) * (2 * (max - min) + 1)));
 const onda = (f, min, max) => Math.round(min + limita(f, 0, 1) * (max - min));
 const PROGRAMMI = [
-  { id: 'manuale', nome: 'Manuale', desc: 'Resta al livello minimo, lo cambi tu', f: (x, a, b) => a },
   { id: 'progressivo', nome: 'Progressivo', desc: 'Sale a gradini uguali fino alla fine', f: (x, a, b) => gradino(x, a, b) },
   { id: 'piramide', nome: 'Piramide', desc: 'Sale e poi scende a gradini uguali',
     f: (x, a, b) => { const k = punta(x, a, b); return a + (k <= b - a ? k : 2 * (b - a) - k); } },

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.4** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.5** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -58,14 +58,15 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Quote minima e massima tolte apposta: non servono per l'allenamento.
 
 ## Programmi
-- Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 10 programmi, ognuno con il disegno a barre:
-  Manuale, Progressivo, Piramide, Scala a gradini, Intervalli, Colline, Altopiano, Valle, Brucia grassi, Casuale (diverso ogni volta).
+- Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 9 programmi, ognuno con il disegno:
+  Progressivo, Piramide, Scala a gradini, Intervalli, Colline, Altopiano, Valle, Brucia grassi, Casuale (diverso ogni volta).
 - Ogni programma è una funzione (punto del programma da 0 a 1 → livello) tra **livello minimo** e **livello massimo** scelti; **durata** in minuti (5–180). Salite e discese sono **a gradini tutti uguali** di un livello (Piramide e Valle: 2·(max−min)+1 gradini, la punta dura come gli altri); anche riscaldamento e defaticamento. Scala a gradini: 4 gradini ripetuti 3 volte; Intervalli: 12 tratti; Colline e Brucia grassi: onde; Casuale: 12 tratti casuali. (Fino alla v0.8.2 i gradini erano disuguali per arrotondamenti: corretto.)
 - **Riscaldamento 5 min** (sale dal minimo al primo livello) e **Defaticamento 5 min** (scende dall'ultimo livello al minimo): caselle separate, durata fissa, si aggiungono alla durata del programma. Solo nei programmi.
 - L'app ricorda le ultime scelte di ogni programma. Il livello massimo di sicurezza vale sempre.
 - In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma l'allenamento si chiude da solo e compare il riepilogo.
 - Voce nei programmi: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento" (con ". Livello N" se il livello cambia insieme), **"Livello N" a ogni cambio di livello automatico** (riscaldamento e defaticamento compresi), "Programma completato. X chilometri." (senza tempo). **Niente voce dei km** nei programmi.
 - Nello storico: "Programma: X".
+- Scartato il Manuale (doppione dell'allenamento libero, con in più solo il limite di tempo).
 - Scartato: cambio livello a voce (bisognava comunque toccare lo schermo per attivare il microfono).
 
 ## Voce dei tasti
