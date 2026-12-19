@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.11.1';
+const VERSIONE = 'v0.11.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -436,6 +436,8 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => {
 }, () => parla('Premi ancora per finire'));
 
 // ---------- Percorsi .gpx ----------
+// I grafici dei percorsi valgono sempre almeno 150 m di dislivello in altezza: una pianura resta piatta.
+const DISLIVELLO_MIN_GRAFICO = 150;
 function distanzaGeo(a, b) {
   const R = 6371000, r = Math.PI / 180;
   const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
@@ -552,7 +554,7 @@ function disegnaProfilo() {
   if (c.height !== h) c.height = h;
   const g = c.getContext('2d');
   g.clearRect(0, 0, w, h);
-  const q = p.quote, min = Math.min(...q), max = Math.max(...q), span = Math.max(10, max - min);
+  const q = p.quote, min = Math.min(...q), max = Math.max(...q), span = Math.max(DISLIVELLO_MIN_GRAFICO, max - min);
   const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - min) / span * (h - 14);
   g.beginPath(); g.moveTo(0, h);
   q.forEach((e, i) => g.lineTo(X(i), Y(e)));
@@ -739,7 +741,7 @@ function apriScheda(p) {
     riga('Livello più alto', livMax + (livMax === max ? ' (limite)' : ''));
   const c = $('profiloScheda'), w = c.clientWidth || 300, h = c.clientHeight || 110;
   c.width = w; c.height = h;
-  const g = c.getContext('2d'), mn = Math.min(...q), span = Math.max(10, Math.max(...q) - mn);
+  const g = c.getContext('2d'), mn = Math.min(...q), span = Math.max(DISLIVELLO_MIN_GRAFICO, Math.max(...q) - mn);
   const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - mn) / span * (h - 16);
   g.beginPath(); g.moveTo(0, h); q.forEach((e, i) => g.lineTo(X(i), Y(e))); g.lineTo(w, h); g.closePath();
   g.fillStyle = '#173F3A'; g.fill();
