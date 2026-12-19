@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.1** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.2** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -63,7 +63,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **Riscaldamento 5 min** (sale dal minimo al primo livello) e **Defaticamento 5 min** (scende dall'ultimo livello al minimo): caselle separate, durata fissa, si aggiungono alla durata del programma. Solo nei programmi.
 - L'app ricorda le ultime scelte di ogni programma. Il livello massimo di sicurezza vale sempre.
 - In allenamento: "Mancano" mostra il tempo che resta (fasi comprese) e il grafico del programma con la posizione; niente livelli preimpostati; + e − fanno una correzione che resta fino al defaticamento. A fine programma l'allenamento si chiude da solo e compare il riepilogo.
-- Voce: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento", "Programma completato". I cambi di livello automatici non vengono detti.
+- Voce nei programmi: "Programma X iniziato, N minuti", "Inizio riscaldamento / programma / defaticamento" (con ". Livello N" se il livello cambia insieme), **"Livello N" a ogni cambio di livello automatico** (riscaldamento e defaticamento compresi), "Programma completato. X chilometri." (senza tempo). **Niente voce dei km** nei programmi.
 - Nello storico: "Programma: X".
 - Scartato: cambio livello a voce (bisognava comunque toccare lo schermo per attivare il microfono).
 

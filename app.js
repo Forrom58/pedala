@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.13.1';
+const VERSIONE = 'v0.13.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -378,7 +378,7 @@ function controllaKm() {
     const t = sessione.secondi - sessione.ultimoKmTempo;
     sessione.ultimoKmTempo = sessione.secondi;
     sessione.km.push(Math.round(t));
-    if (imp.voce) {
+    if (imp.voce && !sessione.programma) {         // nei programmi niente voce dei km
       const vel = t > 0 ? 3600 / t : 0;
       parlaKm('Chilometro ' + n + '. Velocità ' + numeroParlato(vel) + ' chilometri orari. Tempo ' + tempoParlato(t) + '.');
     }
@@ -769,11 +769,15 @@ function guidaProgramma(subito) {
   const piano = pianoProgramma(sessione.programma, sessione.secondi);
   const max = Math.min(imp.max, motore.livelloMax);
   if (piano.fase === 'fine' && sessione.fase !== 'fine') sessione.correzione = 0;
+  const prima = sessione.livello;
   sessione.livello = limita(piano.livello + sessione.correzione, motore.livelloMin, max);
+  const cambiato = sessione.livello !== prima;
   if (piano.fase !== sessione.fase) {
     sessione.fase = piano.fase;
     if (piano.fase === 'fine') { terminaSessione('Programma completato.', false); return; }
-    parla(FRASI_FASE[piano.fase]);
+    parla(FRASI_FASE[piano.fase] + (cambiato ? '. Livello ' + sessione.livello : ''));
+  } else if (!subito && cambiato) {
+    parla('Livello ' + sessione.livello);           // nei programmi: voce a ogni cambio di livello automatico
   }
   inviaLivello(subito);
 }
