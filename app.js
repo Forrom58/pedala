@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.11.0';
+const VERSIONE = 'v0.11.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -737,7 +737,7 @@ function apriScheda(p) {
     riga('Salita totale', Math.round(sal) + ' m') + riga('Discesa totale', Math.round(dis) + ' m') +
     riga('Pendenza max salita', virgola(pMax, 1) + '%') + riga('Pendenza max discesa', virgola(-pMin, 1) + '%') +
     riga('Livello più alto', livMax + (livMax === max ? ' (limite)' : ''));
-  const c = $('profiloScheda'), w = c.clientWidth || 300, h = c.clientHeight || 150;
+  const c = $('profiloScheda'), w = c.clientWidth || 300, h = c.clientHeight || 110;
   c.width = w; c.height = h;
   const g = c.getContext('2d'), mn = Math.min(...q), span = Math.max(10, Math.max(...q) - mn);
   const X = i => i / (q.length - 1) * w, Y = e => h - 6 - (e - mn) / span * (h - 16);
