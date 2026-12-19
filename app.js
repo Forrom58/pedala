@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.13.0';
+const VERSIONE = 'v0.13.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -124,6 +124,16 @@ function tempoParlato(s) {
   const px = x === 1 ? '1 secondo' : x + ' secondi';
   if (!m) return px;
   return x ? pm + ' e ' + px : pm;
+}
+// Tempo completo per la frase di fine: "45 minuti e 32 secondi", "1 ora, 5 minuti e 32 secondi"
+function tempoCompletoParlato(s) {
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  const parti = [];
+  if (h) parti.push(h === 1 ? '1 ora' : h + ' ore');
+  if (m) parti.push(m === 1 ? '1 minuto' : m + ' minuti');
+  if (x || !parti.length) parti.push(x === 1 ? '1 secondo' : x + ' secondi');
+  return parti.length > 1 ? parti.slice(0, -1).join(', ') + ' e ' + parti[parti.length - 1] : parti[0];
 }
 function durataParlata(s) {
   const min = Math.round(s / 60), h = Math.floor(min / 60), m = min % 60;
@@ -428,7 +438,7 @@ $('btnPausa').addEventListener('click', () => {
 });
 
 // Fine dell'allenamento (tasto Fine, percorso completato o programma finito): salva e mostra il riepilogo
-function terminaSessione(frase) {
+function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo non si dice: è già stabilito
   if (!sessione) return;
   const s = sessione, st = s.stat, media = (n, t) => n ? Math.round(t / n) : null;
   const rec = {
@@ -445,7 +455,7 @@ function terminaSessione(frase) {
     rpmMedio: media(st.nRpm, st.sRpm), wattMedio: media(st.nWatt, st.sWatt)
   };
   if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); }
-  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri in ' + durataParlata(s.secondi));
+  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri' + (conTempo ? ' in ' + tempoCompletoParlato(s.secondi) : '') + '.');
   motore.ferma();
   clearInterval(s.timerConto);
   sessione = null;
@@ -762,7 +772,7 @@ function guidaProgramma(subito) {
   sessione.livello = limita(piano.livello + sessione.correzione, motore.livelloMin, max);
   if (piano.fase !== sessione.fase) {
     sessione.fase = piano.fase;
-    if (piano.fase === 'fine') { terminaSessione('Programma completato.'); return; }
+    if (piano.fase === 'fine') { terminaSessione('Programma completato.', false); return; }
     parla(FRASI_FASE[piano.fase]);
   }
   inviaLivello(subito);

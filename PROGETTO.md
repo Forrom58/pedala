@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.0** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.1** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -73,7 +73,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | + / − | "Livello N"; al limite "Livello massimo N" / "Livello minimo N" |
 | 5 / 10 / 15 / 20 | "Livello N" (oltre il massimo: "Livello massimo N") |
 | Pausa / Riprendi | "In pausa" / "Allenamento ripreso" |
-| Fine (1ª / 2ª pressione) | "Premi ancora per finire" / "Allenamento finito. X chilometri in Y minuti" |
+| Fine (1ª / 2ª pressione) | "Premi ancora per finire" / "Allenamento finito. 10 virgola 2 chilometri in 45 minuti e 32 secondi." |
+| Fine percorso / programma | "Percorso completato. … chilometri in … minuti e … secondi." / "Programma completato. … chilometri." (nei programmi il tempo non si dice) |
 | Allenamento libero / Avvia percorso | "Allenamento iniziato" / "Percorso iniziato, N chilometri" |
 | Tasti di collegamento | "Ellittica collegata / non collegata / scollegata", "Cardio collegato / non collegato / scollegato", "Bluetooth non disponibile" |
 | Collegamento perso da solo | "Ellittica scollegata" (e "Ellittica collegata" se si ricollega) |
@@ -91,7 +92,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Livello con + e − e con 4 **livelli preimpostati 5, 10, 15, 20** (il livello in uso ha il bordo arancio; **non compaiono sui percorsi**), mai oltre il livello massimo di sicurezza (vale anche nell'allenamento libero). Schermo sempre acceso durante l'allenamento (Wake Lock).
 - Percorsi .gpx in elenco preferiti (salvati nel telefono, ricampionati ogni 25 m e smussati su 125 m). Pendenza calcolata su ±50 m, limitata a ±15%.
   Sullo schermo del percorso: solo **km mancanti** (grandi, arancio) e il **profilo** (basso). Niente nome né pendenza: il livello basta (con 1 livello per 1%, ogni livello sopra la pianura ≈ 1% di salita).
-  **Correzione con + e −** sui percorsi: dura finché il percorso non cambia livello da solo, poi torna a zero. **A fine percorso** l'allenamento si chiude da solo (voce "Percorso completato. X chilometri in Y") e compare il riepilogo.
+  **Correzione con + e −** sui percorsi: dura finché il percorso non cambia livello da solo, poi torna a zero. **A fine percorso** l'allenamento si chiude da solo (voce "Percorso completato. X chilometri in M minuti e S secondi") e compare il riepilogo.
   Livello = pianura + pendenza × livelli per 1% + correzione (+/−), poi limitato al **livello massimo di sicurezza**. A fine percorso dice "Percorso completato" e il livello resta fermo.
 - Storico (allenamenti oltre 50 m, con i tempi di ogni km): in alto i totali di sempre (allenamenti, km, tempo); sotto un tasto per ogni mese ("Dicembre 2026 · 85,3 km", solo km), dal più recente, solo i mesi con allenamenti più il mese in corso. Il tasto apre la pagina del mese: totali (allenamenti, km, tempo, media km/h, calorie) ed elenco degli allenamenti con Elimina. Divisione per anni: da fare più avanti.
 - Impostazioni (valori iniziali): motore Simulatore, voce sì, massimo 20, pianura 8, 1 livello per 1%.
