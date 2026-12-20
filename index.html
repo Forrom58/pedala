@@ -140,12 +140,10 @@
 <!-- PISTA: giri da 400 m e ripetute -->
 <section id="pista" class="pagina">
   <h2>Giri da 400 m</h2>
-  <div class="giri">
-    <button class="tasto" data-giri="1">1</button>
-    <button class="tasto" data-giri="5">5</button>
-    <button class="tasto" data-giri="10">10</button>
-    <button class="tasto" data-giri="25">25</button>
+  <div class="riquadro modulo">
+    <label>Quanti giri <input type="number" id="rGiri" min="1" max="100" inputmode="numeric"></label>
   </div>
+  <button class="tasto" id="btnAvviaGiri">Avvia</button>
   <h2>Ripetute</h2>
   <div class="riquadro modulo">
     <label>Quante ripetute <input type="number" id="rNum" min="1" max="30" inputmode="numeric"></label>
@@ -154,7 +152,7 @@
     <label>Livello ripetuta <input type="number" id="rLivR" min="1" max="32" inputmode="numeric"></label>
     <label>Livello recupero <input type="number" id="rLivRec" min="1" max="32" inputmode="numeric"></label>
   </div>
-  <button class="tasto" id="btnAvviaRip">Avvia ripetute</button>
+  <button class="tasto" id="btnAvviaRip">Avvia</button>
   <button class="tasto indietro" data-vai="home">Indietro</button>
 </section>
 

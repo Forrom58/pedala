@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.0** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.1** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -61,7 +61,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Quote minima e massima tolte apposta: non servono per l'allenamento.
 
 ## Pista (v0.14.0)
-- Tasto **Pista** nella pagina iniziale, sotto Programmi. Pagina con **Giri da 400 m** (tasti 1, 5, 10, 25: partono subito) e **Ripetute** (quante, metri ripetuta, metri recupero, livello ripetuta, livello recupero; ultime scelte salvate in `pedala.pista`; dopo l'ultima ripetuta niente recupero).
+- Tasto **Pista** nella pagina iniziale, sotto Programmi. Pagina con **Giri da 400 m** (casella "Quanti giri" e tasto Avvia) e **Ripetute** (quante, metri ripetuta, metri recupero, livello ripetuta, livello recupero, tasto Avvia; ultime scelte, giri compresi, salvate in `pedala.pista`; dopo l'ultima ripetuta niente recupero).
+- La pista **compare solo dopo il conto alla rovescia**, al posto del "Via!" (prima è nascosta), ed è disegnata subito alla misura giusta.
 - Durante l'allenamento: pista di atletica vera (rettilinei 84,39 m, curva interna 36,5 m, 6 corsie disegnate larghe 2,2 m), orizzontale, che occupa lo spazio libero; puntino arancio in senso antiorario sulla corsia 1, arrivo in basso a destra. Niente tasti 5/10/15/20.
 - Giri: sopra "Giro N di T", al centro il tempo del giro; arancio il giro già fatto. Livello libero con + e −. Voce a ogni giro "Giro N, [tempo]." (non all'ultimo), niente voce dei km; fine automatica "Pista completata. X chilometri in …".
 - Ripetute: sopra "Ripetuta N di T" / "Recupero N di T−1", al centro i metri che mancano alla fine della fase. **Colore**: davanti al puntino la fase in corso e le seguenti (arancio ripetuta #FF6A13, petrolio recupero #5FA79E), mai più di un giro; lineetta bianca alla fine della fase in corso quando cade entro il giro (ripetute da 500/800 m: corsia tutta colorata finché ne mancano più di 400). Livello automatico per fase; + e − correggono fino al cambio di fase. Voce: "Ripetute iniziate, N da M metri. Livello L", "Ripetuta N in [tempo]. Recupero. Livello L.", "Ripetuta N di T. Via! Livello L.", alla fine "Ripetuta T in [tempo]. Ripetute completate. X chilometri in …".

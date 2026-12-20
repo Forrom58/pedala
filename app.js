@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.14.0';
+const VERSIONE = 'v0.14.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -247,7 +247,8 @@ async function iniziaSessione(percorso, programma, conRovescia, pista) {
     baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
     stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0 }
   };
-  $('pannelloPercorso').hidden = !percorso && !programma && !pista;
+  // la pista compare solo dopo il conto alla rovescia, al posto del "Via!"
+  $('pannelloPercorso').hidden = !percorso && !programma && !(pista && !conRovescia);
   $('pannelloPercorso').classList.toggle('pista', !!pista);
   $('etiMancano').textContent = 'Mancano';
   $('unitaMancano').textContent = programma ? '' : 'km';
@@ -310,7 +311,10 @@ function avviaConto(fraseVia) {
         clearInterval(s.timerConto);
         const anello = document.querySelector('.anello');
         anello.classList.add('partito');                     // animazione del "Via!"
-        setTimeout(() => { $('contoRovescia').hidden = true; anello.classList.remove('partito'); }, 900);
+        setTimeout(() => {
+          $('contoRovescia').hidden = true; anello.classList.remove('partito');
+          if (sessione === s && s.pista) { $('pannelloPercorso').hidden = false; requestAnimationFrame(aggiornaSchermo); }
+        }, 900);
         s.inPausa = false; s.ultimoTick = Date.now();
         speechSynthesis.cancel(); pronuncia(fraseVia);
       }
@@ -935,21 +939,23 @@ function guidaPista(subito) {
   inviaLivello(subito);
 }
 
-document.querySelectorAll('[data-giri]').forEach(b => b.addEventListener('click', () => {
-  const giri = parseInt(b.dataset.giri);
-  iniziaSessione(null, null, true, { giri, metri: giri * GIRO, nome: 'Pista: ' + (giri === 1 ? '1 giro' : giri + ' giri') });
-}));
 function sceltePistaAttuali() {
-  return Object.assign({ num: 6, metriRip: 400, metriRec: 200, livR: Math.min(imp.max, imp.pianura + 6), livRec: imp.pianura },
+  return Object.assign({ giri: 10, num: 6, metriRip: 400, metriRec: 200, livR: Math.min(imp.max, imp.pianura + 6), livRec: imp.pianura },
     sceltePista || {});
 }
 function mostraPaginaPista() {
   const r = sceltePistaAttuali();
-  $('rNum').value = r.num; $('rMetri').value = r.metriRip; $('rRec').value = r.metriRec;
+  $('rGiri').value = r.giri; $('rNum').value = r.num; $('rMetri').value = r.metriRip; $('rRec').value = r.metriRec;
   $('rLivR').value = r.livR; $('rLivRec').value = r.livRec;
 }
+$('btnAvviaGiri').addEventListener('click', () => {
+  const giri = limita(parseInt($('rGiri').value) || 10, 1, 100);
+  sceltePista = Object.assign(sceltePistaAttuali(), { giri }); Archivio.scrivi('pista', sceltePista);
+  iniziaSessione(null, null, true, { giri, metri: giri * GIRO, nome: 'Pista: ' + (giri === 1 ? '1 giro' : giri + ' giri') });
+});
 $('btnAvviaRip').addEventListener('click', () => {
   const r = {
+    giri: sceltePistaAttuali().giri,
     num: limita(parseInt($('rNum').value) || 6, 1, 30),
     metriRip: limita(parseInt($('rMetri').value) || 400, 100, 5000),
     metriRec: limita(parseInt($('rRec').value) || 0, 0, 2000),
@@ -1029,7 +1035,7 @@ function aggiornaSchermo() {
     $('vMancano').textContent = durata(Math.max(0, s.programma.totale - s.secondi));
     disegnaProfilo();
   }
-  if (s.pista) mostraPista();
+  if (s.pista && !$('pannelloPercorso').hidden) mostraPista();
 }
 
 // ---------- Storico ----------
