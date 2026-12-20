@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.3** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.4** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -61,7 +61,8 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - Quote minima e massima tolte apposta: non servono per l'allenamento.
 
 ## Pista (v0.14.0)
-- Tasto **Pista** nella pagina iniziale, sotto Programmi. Pagina con **Giri da 400 m** (casella "Quanti giri" e tasto Avvia) e **Ripetute** (quante, metri ripetuta, metri recupero, livello ripetuta, livello recupero, tasto Avvia; ultime scelte, giri compresi, salvate in `pedala.pista`; dopo l'ultima ripetuta niente recupero).
+- Tasto **Pista** nella pagina iniziale, sotto Programmi. Pagina con **Giri da 400 m** (casella "Numero giri" e tasto Avvia) e **Ripetute** (Numero ripetute, metri ripetuta, metri recupero, livello ripetuta, livello recupero, tasto Avvia; ultime scelte, giri compresi, salvate in `pedala.pista`; dopo l'ultima ripetuta niente recupero).
+- Pagina Pista (v0.14.4): titoli più vicini alle loro voci (margine 18 px sopra, 4 sotto); numeri nelle caselle allineati a destra (anche nelle Impostazioni), senza frecce su/giù.
 - La pista **compare solo dopo il conto alla rovescia**, al posto del "Via!" (prima è nascosta), ed è disegnata subito alla misura giusta.
 - Durante l'allenamento: pista di atletica vera (rettilinei 84,39 m, curva interna 36,5 m, 6 corsie disegnate larghe 2,2 m), orizzontale, che occupa lo spazio libero; puntino arancio in senso antiorario sulla corsia 1, arrivo in basso a destra. Niente tasti 5/10/15/20.
 - Giri: sopra "Giro N di T", al centro il tempo del giro; arancio il giro già fatto. Livello libero con + e −. Voce a ogni giro "Giro N, [tempo]." (non all'ultimo), niente voce dei km; fine automatica "Pista completata. X chilometri in …".

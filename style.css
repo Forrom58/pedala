@@ -171,7 +171,7 @@ body.allenamento .tasto.livello { min-height: 58px; }
 .griglia3 b { font-size: 22px; color: var(--numeri); font-variant-numeric: tabular-nums; }
 
 /* pista: giri e ripetute */
-#pista h2 { margin: 12px 0 8px; }
+#pista h2 { margin: 18px 0 4px; }   /* titolo più vicino alle sue voci */
 #pista h2:first-child { margin-top: 4px; }
 #pista .riquadro { padding: 6px 10px; }
 #pista .modulo label { padding: 4px 0; gap: 6px; }
@@ -221,3 +221,7 @@ body.allenamento #pannelloPercorso.pista:not([hidden]) { flex: 1 1 auto; }
   .conto { margin-top: 2px; }
   .conto .etichetta { margin-bottom: 0; font-size: 13px; }
 }
+
+/* numeri sempre allineati a destra, senza le frecce su e giù */
+#pista input[type=number], #impostazioni input[type=number] { text-align: right; padding-right: 10px; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
