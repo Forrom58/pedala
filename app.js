@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.14.1';
+const VERSIONE = 'v0.14.3';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -828,7 +828,7 @@ function disegnaPiano() {
 // il puntino gira in senso antiorario sulla corsia 1 (400 m), l'arrivo è in basso a destra.
 // Nei giri: arancio il giro già fatto. Nelle ripetute: davanti al puntino si colora la fase in corso
 // (arancio ripetuta, petrolio recupero) e quelle dopo, mai più di un giro; la lineetta bianca segna
-// la fine della fase in corso quando cade entro il giro; al centro i metri che mancano davvero.
+// la fine della fase in corso quando cade entro il giro, ed è l'unica barra (l'arrivo c'è solo nei giri); al centro i metri che mancano davvero.
 const GIRO = 400;
 const RETT = 84.39, CURVA = 36.5, CORSIA = 2.2, CORSIE = 6;   // corsie disegnate più larghe del vero, per vederle
 const COLORE_RIP = '#FF6A13', COLORE_REC = '#5FA79E';
@@ -851,8 +851,10 @@ function disegnaPista(centro, sotto) {
     g.beginPath(); const n = Math.max(2, Math.ceil(Math.abs(f2 - f1) * 200));
     for (let i = 0; i <= n; i++) { const [x, y] = P(...puntoPista(f1 + (f2 - f1) * i / n, rr)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
   };
-  const traverso = (f, colore, spessore) => {
-    const [x1, y1] = P(...puntoPista(f, CURVA)), [x2, y2] = P(...puntoPista(f, RE));
+  const traverso = (f, colore, spessore) => {         // barra perpendicolare alle corsie, anche in curva
+    const r0 = CURVA + CORSIA / 2, [x, y] = puntoPista(f, r0);          // punto esatto sulla corsia 1
+    const cx = limita(x, -RETT / 2, RETT / 2), ux = (x - cx) / r0, uy = y / r0;   // direzione verso l'esterno
+    const [x1, y1] = P(cx + ux * CURVA, uy * CURVA), [x2, y2] = P(cx + ux * RE, uy * RE);
     g.strokeStyle = colore; g.lineWidth = spessore; g.lineCap = 'butt';
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
   };
@@ -861,19 +863,20 @@ function disegnaPista(centro, sotto) {
   g.lineWidth = CORSIE * CORSIA * sc; g.stroke();                                // pista
   g.strokeStyle = 'rgba(214,234,230,0.30)'; g.lineWidth = 1;
   for (let k = 0; k <= CORSIE; k++) { tratto(0, 1, CURVA + k * CORSIA); g.stroke(); }   // corsie
-  traverso(0, '#D6EAE6', 2);                                                     // arrivo
+  if (!p.segmenti) traverso(0, '#D6EAE6', 2);                                   // arrivo (solo nei giri: nelle ripetute una barra sola)
   const fr = s.distanza % GIRO / GIRO, rc = CURVA + CORSIA / 2, sp = Math.max(3, CORSIA * sc * 0.75);
   g.lineCap = 'round';
   if (p.segmenti) {
-    let pos = fr, resto = 1;
+    let pos = fr, resto = 1, fine = null;
     for (let i = s.segIdx; i < p.segmenti.length && resto > 0; i++) {
       const seg = p.segmenti[i], metri = i === s.segIdx ? seg.a - s.distanza : seg.a - seg.da;
       const q = Math.min(metri / GIRO, resto);
       if (q > 0) { tratto(pos, pos + q, rc); g.strokeStyle = seg.tipo === 'ripetuta' ? COLORE_RIP : COLORE_REC;
-        g.lineWidth = sp; g.lineCap = 'round'; g.stroke(); }
-      if (i === s.segIdx && metri / GIRO <= 1) traverso(pos + q, '#FFFFFF', 3);   // fine della fase in corso
+        g.lineWidth = sp; g.lineCap = 'butt'; g.stroke(); }
+      if (i === s.segIdx && metri / GIRO <= 1) fine = pos + q;   // fine della fase in corso
       pos += q; resto -= q;
     }
+    if (fine !== null) traverso(fine, '#FFFFFF', 2);                           // sopra i colori
   } else if (fr > 0) { tratto(0, fr, rc); g.strokeStyle = COLORE_RIP; g.lineWidth = sp; g.stroke(); }
   const [x, y] = P(...puntoPista(fr, rc));                                       // puntino
   g.beginPath(); g.arc(x, y, Math.max(6, sp * 1.5), 0, 2 * Math.PI); g.fillStyle = '#FF6A13'; g.fill();
