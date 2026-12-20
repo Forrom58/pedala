@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.14.6';
+const VERSIONE = 'v0.14.8';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -24,6 +24,7 @@ let sceltePrg = Archivio.leggi('programmi', {});   // ultime impostazioni di ogn
 let sceltePista = Archivio.leggi('pista', null);    // ultime impostazioni delle ripetute
 
 // ---------- Formati ----------
+const MANCA = '– –';   // dato mancante: due trattini (i valori hanno sempre almeno due cifre)
 const virgola = (n, dec) => n.toFixed(dec).replace('.', ',');
 function durata(s) {
   s = Math.floor(s);
@@ -199,16 +200,20 @@ let cardioCollegato = false;
 let ultimoCardio = 0;          // ora dell'ultimo dato arrivato dal braccialetto
 // Col braccialetto collegato conta solo il suo battito (null = tolto o senza segnale: trattino)
 cardio.suBattito = (b) => { battitoCardio = b; ultimoCardio = Date.now(); if (sessione) sessione.battito = b; aggiornaSchermo(); };
+// Riquadro del battito arancio scuro mentre il braccialetto si sta ricollegando
+function segnaCardio() { $('vBatt').parentElement.classList.toggle('scollegato', cardio.voluto && !cardioCollegato); }
 cardio.suStato = (t, ok) => {
-  statoTasto($('btnCardio'), ok ? 'ok' : 'no', TESTI_CARDIO);
+  // caduto da solo: grigio "Collegamento…" mentre riprova; scollegato dall'utente: arancio
+  statoTasto($('btnCardio'), ok ? 'ok' : cardio.voluto ? 'attesa' : 'no', TESTI_CARDIO);
   if (ok && !cardioCollegato) parla('Cardio collegato');
   if (!ok && cardioCollegato) parla('Cardio scollegato');
   cardioCollegato = ok;
+  segnaCardio();
   if (ok) ultimoCardio = Date.now();
   if (!ok) { battitoCardio = null; if (sessione) sessione.battito = null; aggiornaSchermo(); }
 };
 $('btnCardio').addEventListener('click', async () => {
-  if (cardioCollegato) { cardio.disconnetti(); return; }     // tasto verde: scollega
+  if (cardioCollegato || cardio.voluto) { cardio.disconnetti(); return; }   // verde: scollega; grigio mentre riprova: smette
   if (!navigator.bluetooth) { parla('Bluetooth non disponibile'); return; }
   statoTasto($('btnCardio'), 'attesa', TESTI_CARDIO);
   try { await cardio.connetti(); }
@@ -367,7 +372,7 @@ function riceviDati(d) {
   if (d.velocita !== undefined) sessione.velocita = d.velocita;
   if (d.cadenza !== undefined) sessione.cadenza = d.cadenza;
   if (d.potenza !== undefined) sessione.potenza = d.potenza;
-  if (d.battito !== undefined && !cardioCollegato) sessione.battito = d.battito;   // col braccialetto, solo il suo
+  if (d.battito !== undefined && !cardio.voluto) sessione.battito = d.battito;   // col braccialetto (anche mentre si ricollega) solo il suo
   if (d.kcal !== undefined) {
     if (sessione.kcalInizio === null) sessione.kcalInizio = d.kcal;
     sessione.kcal = Math.max(0, d.kcal - sessione.kcalInizio);
@@ -497,15 +502,15 @@ function mostraRiepilogo(r) {
   const d = new Date(r.data);
   const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
   $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : r.pista ? r.pista : 'Allenamento libero') + ' · ' + quando;
-  const v = x => x === null || x === undefined ? '–' : x;
+  const v = x => x === null || x === undefined ? MANCA : x;
   $('rpDist').textContent = virgola(r.metri / 1000, 2);
   $('rpTempo').textContent = durata(r.secondi);
-  $('rpMedia').textContent = r.secondi ? virgola(r.metri / r.secondi * 3.6, 1) : '–';
-  $('rpMax').textContent = r.velMax ? virgola(r.velMax, 1) : '–';
-  $('rpKcal').textContent = r.kcal !== null && r.kcal !== undefined ? Math.round(r.kcal) : '–';
+  $('rpMedia').textContent = r.secondi ? virgola(r.metri / r.secondi * 3.6, 1) : MANCA;
+  $('rpMax').textContent = r.velMax ? virgola(r.velMax, 1) : MANCA;
+  $('rpKcal').textContent = r.kcal !== null && r.kcal !== undefined ? Math.round(r.kcal) : MANCA;
   $('rpBatt').textContent = v(r.battMedio);
   $('rpBattMax').textContent = v(r.battMax);
-  $('rpPasso').textContent = r.metri >= 50 ? durata(r.secondi / (r.metri / 1000)) : '–';
+  $('rpPasso').textContent = r.metri >= 50 ? durata(r.secondi / (r.metri / 1000)) : MANCA;
   $('rpLiv').textContent = v(r.livMedio);
   $('rpLivMax').textContent = v(r.livMax);
   $('rpRpm').textContent = v(r.rpmMedio);
@@ -1032,11 +1037,12 @@ function aggiornaSchermo() {
   $('vLiv').textContent = s.livello;
   document.querySelectorAll('.preimpostati .tasto').forEach(b =>
     b.classList.toggle('scelto', parseInt(b.dataset.livello) === s.livello));
-  $('vBatt').textContent = s.battito ? s.battito : '–';
-  $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : '–';
-  $('vKcal').textContent = s.kcal !== null ? Math.round(s.kcal) : '–';
-  $('vCad').textContent = s.cadenza !== null ? Math.round(s.cadenza) : '–';
-  $('vWatt').textContent = s.potenza !== null ? s.potenza : '–';
+  $('vBatt').textContent = s.battito ? s.battito : MANCA;
+  segnaCardio();
+  $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : MANCA;
+  $('vKcal').textContent = s.kcal !== null ? Math.round(s.kcal) : MANCA;
+  $('vCad').textContent = s.cadenza !== null ? Math.round(s.cadenza) : MANCA;
+  $('vWatt').textContent = s.potenza !== null ? s.potenza : MANCA;
   if (s.percorso) {
     $('vMancano').textContent = virgola(Math.max(0, s.percorso.metri - s.distanza) / 1000, 2);
     disegnaProfilo();

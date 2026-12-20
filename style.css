@@ -87,6 +87,10 @@ label.tasto { line-height: 30px; }
 
 canvas { width: 100%; display: block; margin-top: 6px; }
 
+/* battito: braccialetto scollegato che si sta ricollegando (arancio scuro come i tasti non collegati) */
+.dato.scollegato { background: #B4490C; border-color: #D0601A; }
+.dato.scollegato .etichetta, .dato.scollegato .valore { color: #F4E3D6; }
+
 .avviso { background: var(--avviso); color: var(--tasto-testo); border-radius: 10px;
   padding: 10px; margin-bottom: 10px; text-align: center; font-weight: 600; }
 

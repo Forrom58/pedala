@@ -307,32 +307,67 @@ class MotoreSimulatore extends MotoreBase {
 
 // ---------- Fascia/braccialetto cardio (Heart Rate standard) ----------
 class Cardio {
-  constructor() { this.suBattito = null; this.suStato = null; this.device = null; }
+  // voluto = l'utente vuole il cardio collegato: se la connessione cade da sola si riprova ogni 3 secondi
+  // (stesso braccialetto, senza finestra di scelta) finché non torna o finché l'utente non preme il tasto.
+  constructor() {
+    this.suBattito = null; this.suStato = null; this.device = null;
+    this.voluto = false; this.timerRiprova = null; this.provando = false; this.tentativi = 0; this.ultimoDato = 0;
+    this.gestore = e => this.dato(e);
+  }
   async connetti() {
     this.device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
-    this.device.addEventListener('gattserverdisconnected', () => this.avvisa('scollegato', false));
+    this.device.addEventListener('gattserverdisconnected', () => this.persa());
+    this.voluto = true;
+    try { await this.apri(); } catch (e) { this.voluto = false; throw e; }
+  }
+  async apri() {
     const server = await this.device.gatt.connect();
     const s = await server.getPrimaryService('heart_rate');
     const c = await s.getCharacteristic('heart_rate_measurement');
-    // Battito valido solo se è più di 0 e, quando il braccialetto lo sa dire, se tocca la pelle;
-    // altrimenti null (sullo schermo il trattino). Nel registro i cambi tra valido e non valido.
     this.statoValido = null;
-    c.addEventListener('characteristicvaluechanged', e => {
-      const v = e.target.value, f = v.getUint8(0);
-      const bpm = (f & 1) ? v.getUint16(1, true) : v.getUint8(1);
-      const contattoNoto = !!(f & 4), contatto = !!(f & 2);
-      const motivo = !bpm ? 'valore 0' : contattoNoto && !contatto ? 'nessun contatto con la pelle' : null;
-      const valido = !motivo;
-      if (valido !== this.statoValido) {
-        Registro.scrivi('Cardio: ' + (valido ? 'battito valido (' + bpm + ')' : 'battito non valido: ' + motivo) +
-          ', flag 0x' + f.toString(16));
-        this.statoValido = valido;
-      }
-      if (this.suBattito) this.suBattito(valido ? bpm : null);
-    });
+    c.removeEventListener('characteristicvaluechanged', this.gestore);   // mai due volte lo stesso ascolto
+    c.addEventListener('characteristicvaluechanged', this.gestore);
     await c.startNotifications();
+    if (this.tentativi) Registro.scrivi('Cardio: ricollegato dopo ' + this.tentativi + (this.tentativi === 1 ? ' tentativo' : ' tentativi'));
+    this.tentativi = 0;
     this.avvisa('collegato: ' + (this.device.name || 'cardio'), true);
   }
+  // Battito valido solo se è più di 0 e, quando il braccialetto lo sa dire, se tocca la pelle;
+  // altrimenti null (sullo schermo il trattino). Nel registro i cambi tra valido e non valido.
+  dato(e) {
+    const v = e.target.value, f = v.getUint8(0);
+    const bpm = (f & 1) ? v.getUint16(1, true) : v.getUint8(1);
+    const contattoNoto = !!(f & 4), contatto = !!(f & 2);
+    const motivo = !bpm ? 'valore 0' : contattoNoto && !contatto ? 'nessun contatto con la pelle' : null;
+    const valido = !motivo;
+    this.ultimoDato = Date.now();
+    if (valido !== this.statoValido) {
+      Registro.scrivi('Cardio: ' + (valido ? 'battito valido (' + bpm + ')' : 'battito non valido: ' + motivo) +
+        ', flag 0x' + f.toString(16));
+      this.statoValido = valido;
+    }
+    if (this.suBattito) this.suBattito(valido ? bpm : null);
+  }
+  persa() {
+    const da = this.ultimoDato ? Math.round((Date.now() - this.ultimoDato) / 1000) : null;
+    this.avvisa('scollegato' + (da !== null ? ' (ultimo dato ' + da + ' s prima)' : ''), false);
+    if (this.voluto) { Registro.scrivi('Cardio: provo a ricollegarlo ogni 3 secondi'); this.riprova(); }
+  }
+  riprova() {
+    clearTimeout(this.timerRiprova);
+    this.timerRiprova = setTimeout(async () => {
+      if (!this.voluto || this.provando || (this.device && this.device.gatt.connected)) return;
+      this.provando = true; this.tentativi++;
+      try { await this.apri(); }
+      catch (e) { if (this.tentativi === 1) Registro.scrivi('Cardio: non ancora raggiungibile (' + e.message + ')'); this.riprova(); }
+      finally { this.provando = false; }
+    }, 3000);
+  }
   avvisa(t, ok) { Registro.scrivi('Cardio: ' + t); if (this.suStato) this.suStato(t, ok); }
-  disconnetti() { if (this.device && this.device.gatt.connected) this.device.gatt.disconnect(); }
+  disconnetti() {                                   // scelta dell'utente: niente nuovi tentativi
+    this.voluto = false; clearTimeout(this.timerRiprova); this.tentativi = 0;
+    if (this.device && this.device.gatt.connected) this.device.gatt.disconnect();
+    else this.avvisa('ricollegamento annullato', false);
+  }
 }
+

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.6** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.8** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -39,7 +39,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
 - **iConsole**: per ora **solo diagnostica**. Si collega, elenca servizi e caratteristiche e scrive nel Registro tutti i dati ricevuti. I comandi si aggiungono dopo la prova sulla macchina (serve il log Bluetooth di iConsole+).
 - **Simulatore**: velocità circa 13 km/h, cala salendo di livello. Opzione "veloce ×10" per sentire subito la voce dei km.
-- **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard (provato: braccialetto iFit). **Se collegato conta solo il suo battito** (quello della macchina o del simulatore è ignorato). **Trattino "–"** (v0.14.6) quando il braccialetto manda 0, segnala "nessun contatto con la pelle" (flag Heart Rate bit 2 = contatto noto, bit 1 = contatto) o non manda niente per 5 s; il numero torna da solo. I momenti col trattino non contano in media e massimo. Nel Registro: "Cardio: battito valido / non valido: motivo, flag 0x.." a ogni cambio, e "nessun dato da 5 secondi". Scollegato: battito della macchina, se c'è.
+- **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard (provato: braccialetto iFit). **Se collegato conta solo il suo battito** (quello della macchina o del simulatore è ignorato). **Trattino "–"** (v0.14.6) quando il braccialetto manda 0, segnala "nessun contatto con la pelle" (flag Heart Rate bit 2 = contatto noto, bit 1 = contatto) o non manda niente per 5 s; il numero torna da solo. I momenti col trattino non contano in media e massimo. Nel Registro: "Cardio: battito valido / non valido: motivo, flag 0x.." a ogni cambio, e "nessun dato da 5 secondi". **Ricollegamento automatico** (v0.14.7): se il braccialetto si scollega da solo (l'iFit si scollega quando lo si toglie dal braccio), l'app riprova ogni 3 s con lo stesso braccialetto, senza finestra di scelta; intanto battito "–" e tasto grigio "Collegamento…"; quando torna, voce "Cardio collegato" e tasto verde. Durante l'allenamento il **riquadro Battito diventa arancio scuro** (#B4490C, scritte chiare) finché il braccialetto non torna (v0.14.8): non serve premere niente. Premere il tasto grigio nella pagina iniziale ferma i tentativi (tasto arancio). Registro: "scollegato (ultimo dato N s prima)", "provo a ricollegarlo", "non ancora raggiungibile (…)", "ricollegato dopo N tentativi". Scollegato dall'utente: battito della macchina, se c'è.
 
 ## Pagina iniziale
 - Tasti: Allenamento libero, Percorsi, Programmi, Pista; poi, staccati di 28 px, Storico e Impostazioni (pagina compattata in v0.14.0 per entrare senza scorrere: margini dei tasti 6 px).
@@ -126,3 +126,5 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 1. Scansione con nRF Connect: se c'è "Fitness Machine" (0x1826) → motore FTMS.
 2. Se no: motore iConsole, copiare il Registro e il log Bluetooth di iConsole+ ("HCI snoop log") per decifrare i comandi.
 3. Tarare pianura e livelli per 1% sulla macchina vera.
+
+- **Dati mancanti** (v0.14.8): sempre "– –" (due trattini) per battito, min/km, calorie, RPM, watt nella schermata dell'allenamento e nel riepilogo.
