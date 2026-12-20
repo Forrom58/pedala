@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.15.0** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.15.1** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -131,3 +131,21 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Simulatore senza battito** (v0.14.9): il battito non si inventa; senza braccialetto "– –" (resta quello dell'ellittica vera, se lo manda).
 - **Prova iFit** (v0.14.9, controllo poi tolto in v0.15.0): tolto e appoggiato manda dopo pochi secondi "0, flag 0x4" (nessun contatto) → "– –"; tenuto in mano misura davvero (giusto così); spento e riacceso si ricollega da solo.
 - **Batteria del braccialetto** (v0.15.0): servizio standard Battery 0x180F (optionalServices in requestDevice), letta al collegamento e aggiornata se notificata. Percentuale sul tasto verde "Cardio collegato 85%" (arancio sotto il 30%). Nessun avviso all'accensione. **A fine allenamento**, se sotto il 30% (BATTERIA_AVVISO): voce dopo la frase finale "Batteria del braccialetto al N per cento, ricaricalo prima del prossimo allenamento" e riquadro arancio nel riepilogo. Durante l'allenamento un solo avviso a voce al 10% (BATTERIA_CRITICA). Registro: "batteria N%" a ogni cambio, "batteria a fine allenamento N% (all'inizio M%)" per misurare il consumo; "batteria non disponibile" se il braccialetto non la fornisce.
+
+## Copia di sicurezza (v0.15.1)
+- Nello **Storico**, sezione "Copia di sicurezza": **Salva copia** crea `zitto-e-pedala-copia-AAAA-MM-GG.txt` (JSON: impostazioni, percorsi, storico, programmi, pista) e apre la condivisione di Android (Drive, WhatsApp, File…); se la condivisione non c'è, lo scarica. Estensione .txt perché Chrome non condivide i .json.
+- **Carica copia** (accetta .txt e .json): aggiunge gli allenamenti che mancano (confronto per data) e i percorsi che mancano (nome + metri), non cancella niente; prende dal file livello massimo, pianura, livelli per 1% e voce; motore e simulatore restano quelli dell'apparecchio. Voce: "Copia caricata. Aggiunti N allenamenti e M percorsi."
+
+## Percorsi pronti (v0.15.1)
+- Cartella `percorsi/` nel sito: 10 file .gpx inventati (anello vicino a 42,10 N 12,45 E, quote morbide) + `elenco.json`. Generati con uno script: tratti (metri, pendenza %) raccordati su 120 m.
+- Tasto **Aggiungi percorsi pronti** nella pagina Percorsi: scarica l'elenco e aggiunge quelli non presenti (per nome); serve la connessione.
+- Elenco (km · salita · pendenza max · livello max con pianura 4): Lago tranquillo 4,0 · 8 m · 1% · 5; Colline dolci 6,0 · 57 m · 4% · 8; Salita del castello 5,0 · 107 m · 6% · 10; Su e giù 5,8 · 103 m · 7,7% · 12; Il passo 10,0 · 224 m · 7% · 11; Giro della valle 8,0 · 90 m · 4% · 8; Muro finale 4,7 · 77 m · 11% · 15; Discesa e risalita 6,0 · 110 m · 5% · 9; La scalinata 9,0 · 221 m · 9% · 13; Lungo tranquillo 10,0 · 72 m · 3% · 7.
+
+## Scaletta per il giorno dell'arrivo della ERX-3500
+1. Accendere l'ellittica, Bluetooth del telefono attivo; con **nRF Connect** fare la scansione e annotare nome e servizi annunciati (0x1826 = FTMS; servizi strani = probabile iConsole). Mandare a Claude gli screenshot.
+2. Nell'app, Impostazioni → Motore **FTMS** → Collega ellittica. Se si collega: allenamento libero di 2-3 minuti, provare + e − e i tasti 5/10/15/20, poi mandare il Registro (diagnostica).
+3. Se FTMS non va: Motore **iConsole (diagnostica)**, collegare, pedalare un minuto cambiando livello dalla console, mandare il Registro: da lì si scrivono i comandi.
+4. Verificare il **livello massimo vero** della macchina (dal Registro: intervallo di resistenza 0x2AD6) e controllare che i livelli dell'app corrispondano a quelli della console.
+5. **Taratura**: su "Lago tranquillo" scegliere il livello di pianura giusto (Impostazioni → Livello pianura); su "Salita del castello" valutare se 1 livello per 1% di pendenza è troppo o poco.
+6. Controllare velocità, distanza, RPM, watt e calorie rispetto alla console; battito dalle maniglie, se la macchina lo manda.
+7. Fare una **Salva copia** dello storico appena tutto funziona.

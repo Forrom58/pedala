@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.15.0';
+const VERSIONE = 'v0.15.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -609,6 +609,28 @@ $('fileGpx').addEventListener('change', async (e) => {
   mostraPercorsi();
 });
 
+// Percorsi pronti: stanno nella cartella percorsi/ del sito (elenco.json); si aggiungono quelli non ancora presenti
+$('btnPronti').addEventListener('click', async () => {
+  const btn = $('btnPronti'); btn.disabled = true;
+  let aggiunti = 0;
+  try {
+    const elenco = await (await fetch('percorsi/elenco.json', { cache: 'no-cache' })).json();
+    for (const f of elenco) {
+      const p = leggiGpx(await (await fetch('percorsi/' + f, { cache: 'no-cache' })).text(), f);
+      if (percorsi.some(x => x.nome === p.nome)) continue;
+      p.id = Date.now() + aggiunti; percorsi.push(p); aggiunti++;
+    }
+    Archivio.scrivi('percorsi', percorsi);
+    Registro.scrivi('Percorsi pronti: aggiunti ' + aggiunti);
+    parla(aggiunti ? (aggiunti === 1 ? '1 percorso aggiunto' : aggiunti + ' percorsi aggiunti') : 'I percorsi pronti ci sono già tutti');
+  } catch (e) {
+    Registro.scrivi('Percorsi pronti: errore ' + e.message);
+    parla('Percorsi pronti non disponibili, serve la connessione');
+  }
+  btn.disabled = false;
+  mostraPercorsi();
+});
+
 function mostraPercorsi() {
   const el = $('elencoPercorsi'); el.innerHTML = '';
   if (!percorsi.length) { el.innerHTML = '<p>Nessun percorso. Aggiungi un file .gpx.</p>'; return; }
@@ -1089,6 +1111,54 @@ const nomeMese = k => NOMI_MESI[k % 12] + ' ' + Math.floor(k / 12);
 const riga = (t, v) => '<div class="riga"><span>' + t + '</span><b>' + v + '</b></div>';
 
 // Pagina Storico: totali di sempre e un tasto per ogni mese (solo i km), dal più recente
+// ---------- Copia di sicurezza ----------
+// Un file di testo con tutto: impostazioni, percorsi, storico, programmi, pista.
+// Salva: si apre la condivisione di Android (Drive, WhatsApp, File…); se non c'è, si scarica.
+// Carica: aggiunge allenamenti e percorsi che mancano (non cancella niente) e riprende livelli e voce del file.
+function oggiPerNome() {
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+}
+$('btnSalvaCopia').addEventListener('click', async () => {
+  const dati = { app: 'Zitto e pedala', versione: VERSIONE, data: new Date().toISOString(),
+    impostazioni: imp, percorsi, storico, programmi: sceltePrg, pista: sceltePista };
+  const nome = 'zitto-e-pedala-copia-' + oggiPerNome() + '.txt';
+  const file = new File([JSON.stringify(dati)], nome, { type: 'text/plain' });
+  Registro.scrivi('Copia: ' + storico.length + ' allenamenti, ' + percorsi.length + ' percorsi');
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Copia di Zitto e pedala' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; Registro.scrivi('Copia: condivisione non riuscita, la scarico'); }
+  }
+  const url = URL.createObjectURL(file), link = document.createElement('a');
+  link.href = url; link.download = nome; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  parla('Copia salvata nei download');
+});
+$('fileCopia').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'Zitto e pedala') throw new Error('non è una copia di Zitto e pedala');
+    let nuoviAll = 0, nuoviPerc = 0;
+    const date = new Set(storico.map(x => x.data));
+    for (const x of d.storico || []) if (!date.has(x.data)) { storico.push(x); nuoviAll++; }
+    storico.sort((x, y) => y.data.localeCompare(x.data));
+    for (const p of d.percorsi || []) if (!percorsi.some(x => x.nome === p.nome && x.metri === p.metri)) { percorsi.push(p); nuoviPerc++; }
+    if (d.impostazioni) {   // livelli e voce dal file; motore e simulatore restano quelli di questo apparecchio
+      for (const k of ['voce', 'max', 'pianura', 'perPct']) if (d.impostazioni[k] !== undefined) imp[k] = d.impostazioni[k];
+      Archivio.scrivi('impostazioni', imp);
+    }
+    if (d.programmi) { sceltePrg = d.programmi; Archivio.scrivi('programmi', sceltePrg); }
+    if (d.pista) { sceltePista = d.pista; Archivio.scrivi('pista', sceltePista); }
+    Archivio.scrivi('storico', storico); Archivio.scrivi('percorsi', percorsi);
+    Registro.scrivi('Copia caricata: ' + nuoviAll + ' allenamenti e ' + nuoviPerc + ' percorsi aggiunti');
+    const conta = (n, uno, tanti) => n === 1 ? '1 ' + uno : n + ' ' + tanti;
+    parla('Copia caricata. Aggiunti ' + conta(nuoviAll, 'allenamento', 'allenamenti') + ' e ' + conta(nuoviPerc, 'percorso', 'percorsi') + '.');
+    mostraStorico();
+  } catch (err) { Registro.scrivi('Copia: ' + err.message); alert('Impossibile caricare la copia: ' + err.message); }
+});
+
 function mostraStorico() {
   const tot = storico.reduce((a, x) => (a.m += x.metri, a.s += x.secondi, a), { m: 0, s: 0 });
   $('totali').innerHTML = riga('Allenamenti', storico.length) +
