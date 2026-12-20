@@ -314,10 +314,21 @@ class Cardio {
     const server = await this.device.gatt.connect();
     const s = await server.getPrimaryService('heart_rate');
     const c = await s.getCharacteristic('heart_rate_measurement');
+    // Battito valido solo se è più di 0 e, quando il braccialetto lo sa dire, se tocca la pelle;
+    // altrimenti null (sullo schermo il trattino). Nel registro i cambi tra valido e non valido.
+    this.statoValido = null;
     c.addEventListener('characteristicvaluechanged', e => {
-      const v = e.target.value;
-      const bpm = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1);
-      if (this.suBattito && bpm) this.suBattito(bpm);
+      const v = e.target.value, f = v.getUint8(0);
+      const bpm = (f & 1) ? v.getUint16(1, true) : v.getUint8(1);
+      const contattoNoto = !!(f & 4), contatto = !!(f & 2);
+      const motivo = !bpm ? 'valore 0' : contattoNoto && !contatto ? 'nessun contatto con la pelle' : null;
+      const valido = !motivo;
+      if (valido !== this.statoValido) {
+        Registro.scrivi('Cardio: ' + (valido ? 'battito valido (' + bpm + ')' : 'battito non valido: ' + motivo) +
+          ', flag 0x' + f.toString(16));
+        this.statoValido = valido;
+      }
+      if (this.suBattito) this.suBattito(valido ? bpm : null);
     });
     await c.startNotifications();
     this.avvisa('collegato: ' + (this.device.name || 'cardio'), true);

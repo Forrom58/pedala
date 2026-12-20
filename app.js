@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.14.5';
+const VERSIONE = 'v0.14.6';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -196,13 +196,16 @@ $('btnCollega').addEventListener('click', () => {
 
 let battitoCardio = null;
 let cardioCollegato = false;
-cardio.suBattito = (b) => { battitoCardio = b; if (sessione) sessione.battito = b; aggiornaSchermo(); };
+let ultimoCardio = 0;          // ora dell'ultimo dato arrivato dal braccialetto
+// Col braccialetto collegato conta solo il suo battito (null = tolto o senza segnale: trattino)
+cardio.suBattito = (b) => { battitoCardio = b; ultimoCardio = Date.now(); if (sessione) sessione.battito = b; aggiornaSchermo(); };
 cardio.suStato = (t, ok) => {
   statoTasto($('btnCardio'), ok ? 'ok' : 'no', TESTI_CARDIO);
   if (ok && !cardioCollegato) parla('Cardio collegato');
   if (!ok && cardioCollegato) parla('Cardio scollegato');
   cardioCollegato = ok;
-  if (!ok) battitoCardio = null;
+  if (ok) ultimoCardio = Date.now();
+  if (!ok) { battitoCardio = null; if (sessione) sessione.battito = null; aggiornaSchermo(); }
 };
 $('btnCardio').addEventListener('click', async () => {
   if (cardioCollegato) { cardio.disconnetti(); return; }     // tasto verde: scollega
@@ -341,6 +344,10 @@ setInterval(() => {
   if (sessione.programma && !sessione.inPausa) guidaProgramma(false);
   if (!sessione) return;                            // il programma può essere appena finito
   if (sessione.ultimoDato && ora - sessione.ultimoDato > 4000) sessione.velocita = 0;
+  if (cardioCollegato && battitoCardio !== null && ora - ultimoCardio > 5000) {   // braccialetto muto da 5 s
+    Registro.scrivi('Cardio: nessun dato da 5 secondi');
+    battitoCardio = null; sessione.battito = null;
+  }
   if (!sessione.inPausa) {                          // dati per il riepilogo, un campione al secondo
     const st = sessione.stat, s = sessione;
     st.velMax = Math.max(st.velMax, s.velocita);
@@ -360,7 +367,7 @@ function riceviDati(d) {
   if (d.velocita !== undefined) sessione.velocita = d.velocita;
   if (d.cadenza !== undefined) sessione.cadenza = d.cadenza;
   if (d.potenza !== undefined) sessione.potenza = d.potenza;
-  if (d.battito !== undefined && !battitoCardio) sessione.battito = d.battito;
+  if (d.battito !== undefined && !cardioCollegato) sessione.battito = d.battito;   // col braccialetto, solo il suo
   if (d.kcal !== undefined) {
     if (sessione.kcalInizio === null) sessione.kcalInizio = d.kcal;
     sessione.kcal = Math.max(0, d.kcal - sessione.kcalInizio);

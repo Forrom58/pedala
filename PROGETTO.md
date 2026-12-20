@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.5** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.6** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -39,7 +39,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **FTMS** (standard Bluetooth 0x1826): legge Cross Trainer Data (0x2ACE) o Indoor Bike Data (0x2AD2); cambia livello col punto di controllo (0x2AD9, comando 0x04). Legge l'intervallo livelli (0x2AD6): se il massimo è ≥100, la macchina usa i decimi. Prova il parametro a 2 byte, se rifiutato passa a 1 byte. Riprova 5 volte se il collegamento cade.
 - **iConsole**: per ora **solo diagnostica**. Si collega, elenca servizi e caratteristiche e scrive nel Registro tutti i dati ricevuti. I comandi si aggiungono dopo la prova sulla macchina (serve il log Bluetooth di iConsole+).
 - **Simulatore**: velocità circa 13 km/h, cala salendo di livello. Opzione "veloce ×10" per sentire subito la voce dei km.
-- **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
+- **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard (provato: braccialetto iFit). **Se collegato conta solo il suo battito** (quello della macchina o del simulatore è ignorato). **Trattino "–"** (v0.14.6) quando il braccialetto manda 0, segnala "nessun contatto con la pelle" (flag Heart Rate bit 2 = contatto noto, bit 1 = contatto) o non manda niente per 5 s; il numero torna da solo. I momenti col trattino non contano in media e massimo. Nel Registro: "Cardio: battito valido / non valido: motivo, flag 0x.." a ogni cambio, e "nessun dato da 5 secondi". Scollegato: battito della macchina, se c'è.
 
 ## Pagina iniziale
 - Tasti: Allenamento libero, Percorsi, Programmi, Pista; poi, staccati di 28 px, Storico e Impostazioni (pagina compattata in v0.14.0 per entrare senza scorrere: margini dei tasti 6 px).
