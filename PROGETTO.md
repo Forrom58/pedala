@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.13.7** (18/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.0** (18/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -22,6 +22,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 
 ## Aspetto
 - Impostazioni compatte (entrano senza scorrere): riquadro con Motore, Simulatore veloce, Voce a ogni km, Prova voce; titolo **Livelli** con Livello massimo (di sicurezza), Livello pianura, Livelli per 1% di pendenza; poi Registro (diagnostica) e Indietro, grandi uno sotto l'altro.
+- Grafico dei percorsi: scala verticale da 0 a livello massimo (lo 0 non è scritto), così la barra del livello 1 è visibile; scritte 1, pianura, massimo.
 - Scelta del motore senza finestra del sistema: la casella stessa (Simulatore / iConsole / FTMS) si allunga a tre righe al tocco, la scelta resta in alto evidenziata; caselle dei numeri strette (2 cifre).
 - Niente rosso: tutto ciò che indica "non collegato" o "attenzione" (tasti di collegamento, seconda pressione di Fine/Elimina, avviso di ellittica scollegata durante l'allenamento) è arancio scuro #B4490C.
 - Numero di versione piccolo in alto a destra, allineato in basso (sulla linea di base) al titolo "Pedala".
@@ -41,7 +42,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - **Cardio**: qualsiasi fascia o braccialetto con servizio Heart Rate standard. Se collegato, il suo battito ha la precedenza su quello della macchina.
 
 ## Pagina iniziale
-- Tasti: Allenamento libero, Percorsi, Programmi; poi, staccati di 28 px, Storico e Impostazioni.
+- Tasti: Allenamento libero, Percorsi, Programmi, Pista; poi, staccati di 28 px, Storico e Impostazioni (pagina compattata in v0.14.0 per entrare senza scorrere: margini dei tasti 6 px).
 - Riquadro con **Motore** e due tasti di collegamento (niente righe di stato):
   **verde** "Ellittica collegata" / "Cardio collegato" (premuto: scollega), **arancio scuro** (#B4490C, scritta chiara) "Collega ellittica" / "Collega cardio" (premuto: prova a collegare; prima era rosso), **grigio** "Collegamento…" mentre si collega.
 
@@ -58,6 +59,13 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
   - Scartati: solo altitudine (non dice la fatica), solo livelli a scalini (non si riconosce il percorso).
 - Grafici dei percorsi (scheda e allenamento) in **scala realistica**: l'altezza vale sempre almeno 150 m di dislivello (`DISLIVELLO_MIN_GRAFICO`), così una pianura resta piatta; prima ogni grafico si allargava a tutta altezza e 16 m sembravano montagne.
 - Quote minima e massima tolte apposta: non servono per l'allenamento.
+
+## Pista (v0.14.0)
+- Tasto **Pista** nella pagina iniziale, sotto Programmi. Pagina con **Giri da 400 m** (tasti 1, 5, 10, 25: partono subito) e **Ripetute** (quante, metri ripetuta, metri recupero, livello ripetuta, livello recupero; ultime scelte salvate in `pedala.pista`; dopo l'ultima ripetuta niente recupero).
+- Durante l'allenamento: pista di atletica vera (rettilinei 84,39 m, curva interna 36,5 m, 6 corsie disegnate larghe 2,2 m), orizzontale, che occupa lo spazio libero; puntino arancio in senso antiorario sulla corsia 1, arrivo in basso a destra. Niente tasti 5/10/15/20.
+- Giri: sopra "Giro N di T", al centro il tempo del giro; arancio il giro già fatto. Livello libero con + e −. Voce a ogni giro "Giro N, [tempo]." (non all'ultimo), niente voce dei km; fine automatica "Pista completata. X chilometri in …".
+- Ripetute: sopra "Ripetuta N di T" / "Recupero N di T−1", al centro i metri che mancano alla fine della fase. **Colore**: davanti al puntino la fase in corso e le seguenti (arancio ripetuta #FF6A13, petrolio recupero #5FA79E), mai più di un giro; lineetta bianca alla fine della fase in corso quando cade entro il giro (ripetute da 500/800 m: corsia tutta colorata finché ne mancano più di 400). Livello automatico per fase; + e − correggono fino al cambio di fase. Voce: "Ripetute iniziate, N da M metri. Livello L", "Ripetuta N in [tempo]. Recupero. Livello L.", "Ripetuta N di T. Via! Livello L.", alla fine "Ripetuta T in [tempo]. Ripetute completate. X chilometri in …".
+- Storico e riepilogo: "Pista: N giri" o "Ripetute: N × M m".
 
 ## Programmi
 - Tasto **Programmi** nella pagina iniziale, tra Percorsi e Storico. 9 programmi, ognuno con il disegno:

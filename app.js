@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.13.7';
+const VERSIONE = 'v0.14.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -21,6 +21,7 @@ let imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}
 let percorsi = Archivio.leggi('percorsi', []);
 let storico = Archivio.leggi('storico', []);
 let sceltePrg = Archivio.leggi('programmi', {});   // ultime impostazioni di ogni programma
+let sceltePista = Archivio.leggi('pista', null);    // ultime impostazioni delle ripetute
 
 // ---------- Formati ----------
 const virgola = (n, dec) => n.toFixed(dec).replace('.', ',');
@@ -39,6 +40,7 @@ function vai(id) {
   if (id === 'storico') mostraStorico();
   if (id === 'mese') mostraMese();
   if (id === 'programmi') mostraProgrammi();
+  if (id === 'pista') mostraPaginaPista();
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
   window.scrollTo(0, 0);
@@ -224,7 +226,7 @@ document.addEventListener('visibilitychange', () => {
   if (sessione && document.visibilityState === 'visible') bloccaSchermo();
 });
 
-async function iniziaSessione(percorso, programma, conRovescia) {
+async function iniziaSessione(percorso, programma, conRovescia, pista) {
   // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
   // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
@@ -240,13 +242,18 @@ async function iniziaSessione(percorso, programma, conRovescia) {
     km: [], ultimoKmTempo: 0,
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
     programma: programma || null, fase: null,
+    pista: pista || null, pistaFinita: false, giriFatti: 0, giroInizio: 0, segIdx: 0, segInizio: 0,
     conto: conRovescia ? 5 : 0,
     baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
     stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0 }
   };
-  $('pannelloPercorso').hidden = !percorso && !programma;
+  $('pannelloPercorso').hidden = !percorso && !programma && !pista;
+  $('pannelloPercorso').classList.toggle('pista', !!pista);
+  $('etiMancano').textContent = 'Mancano';
   $('unitaMancano').textContent = programma ? '' : 'km';
-  document.querySelector('.preimpostati').hidden = !!(percorso || programma);   // sui percorsi e programmi niente livelli preimpostati
+  // sui percorsi, programmi e pista niente livelli preimpostati
+  document.querySelector('.preimpostati').hidden = !!(percorso || programma || pista);
+  if (pista && pista.segmenti) sessione.livello = limita(pista.segmenti[0].livello, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
   if (programma) {
     sessione.fase = pianoProgramma(programma, 0).fase;
     guidaProgramma(true);
@@ -256,11 +263,14 @@ async function iniziaSessione(percorso, programma, conRovescia) {
   vai('allenamento');
   const frase = programma ? 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
       (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : '')
-    : percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri' : 'Allenamento iniziato';
+    : percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri'
+    : pista ? (pista.segmenti ? 'Ripetute iniziate, ' + pista.num + ' da ' + pista.metriRip + ' metri. Livello ' + sessione.livello
+                              : 'Pista iniziata, ' + (pista.giri === 1 ? '1 giro' : pista.giri + ' giri'))
+    : 'Allenamento iniziato';
   if (sessione.conto > 0) {          // conto alla rovescia: il tempo parte dopo il Via
     sessione.inPausa = true;
     $('vConto').textContent = sessione.conto;
-    avviaConto(percorso || programma ? 'Via. ' + frase : 'Via');
+    avviaConto(percorso || programma || pista ? 'Via. ' + frase : 'Via');
   } else parla(frase);
   bloccaSchermo();
   motore.avvia();
@@ -368,6 +378,7 @@ function riceviDati(d) {
 
   controllaKm();
   if (sessione.percorso) guidaPercorso();
+  if (sessione && sessione.pista) guidaPista();
   aggiornaSchermo();
 }
 
@@ -378,7 +389,7 @@ function controllaKm() {
     const t = sessione.secondi - sessione.ultimoKmTempo;
     sessione.ultimoKmTempo = sessione.secondi;
     sessione.km.push(Math.round(t));
-    if (imp.voce && !sessione.programma) {         // nei programmi niente voce dei km
+    if (imp.voce && !sessione.programma && !sessione.pista) {   // nei programmi e in pista niente voce dei km
       const vel = t > 0 ? 3600 / t : 0;
       parlaKm('Chilometro ' + n + '. Velocità ' + numeroParlato(vel) + ' chilometri orari. Tempo ' + tempoParlato(t) + '.');
     }
@@ -406,6 +417,11 @@ function cambiaLivello(delta) {
     guidaPercorso(true);
     if (!sessione) return;
     if (delta && sessione.livello === prima) sessione.correzione -= delta;   // al limite: niente correzione nascosta
+  } else if (sessione.pista && sessione.pista.segmenti && !sessione.pistaFinita) {
+    sessione.correzione += delta;
+    guidaPista(true);
+    if (!sessione) return;
+    if (delta && sessione.livello === prima) sessione.correzione -= delta;
   } else if (sessione.programma && sessione.fase !== 'fine') {
     sessione.correzione += delta;
     guidaProgramma(true);
@@ -448,6 +464,7 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
     kcal: s.kcal,
     percorso: s.percorso ? s.percorso.nome : null,
     programma: s.programma ? s.programma.nome : null,
+    pista: s.pista ? s.pista.nome : null,
     km: s.km,
     velMax: Math.round(st.velMax * 10) / 10,
     livMedio: media(st.nLiv, st.sLiv), livMax: st.maxLiv || null,
@@ -468,7 +485,7 @@ doppioTocco($('btnFine'), 'Premi ancora per finire', () => terminaSessione('Alle
 function mostraRiepilogo(r) {
   const d = new Date(r.data);
   const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-  $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : 'Allenamento libero') + ' · ' + quando;
+  $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : r.pista ? r.pista : 'Allenamento libero') + ' · ' + quando;
   const v = x => x === null || x === undefined ? '–' : x;
   $('rpDist').textContent = virgola(r.metri / 1000, 2);
   $('rpTempo').textContent = durata(r.secondi);
@@ -605,7 +622,7 @@ function guidaPercorso(subito) {
 const TRATTO_BARRE = 100;
 function disegnaBarre(g, p, x0, w, h, da, a, pos) {
   const max = Math.min(imp.max, 32), tot = p.metri;
-  const Y = l => h - 2 - (l - 1) / Math.max(1, max - 1) * (h - 6);
+  const Y = l => h - 2 - l / max * (h - 6);   // scala da 0, così anche il livello 1 si vede
   const liv = m => limita(Math.round(imp.pianura + pendenzaA(p, m) * imp.perPct), 1, max);
   const mx = m => x0 + (m - da) / (a - da) * w;
   for (let m0 = Math.max(0, Math.floor(da / TRATTO_BARRE) * TRATTO_BARRE); m0 < Math.min(tot, a); m0 += TRATTO_BARRE) {
@@ -802,6 +819,150 @@ function disegnaPiano() {
   g.fillStyle = '#CFE3DF'; g.fillRect(pos - 1.5, 0, 3, h);
 }
 
+// ---------- Pista: giri da 400 m e ripetute ----------
+// Pista di atletica vera (rettilinei 84,39 m, curva interna 36,5 m, 6 corsie) disegnata in orizzontale;
+// il puntino gira in senso antiorario sulla corsia 1 (400 m), l'arrivo è in basso a destra.
+// Nei giri: arancio il giro già fatto. Nelle ripetute: davanti al puntino si colora la fase in corso
+// (arancio ripetuta, petrolio recupero) e quelle dopo, mai più di un giro; la lineetta bianca segna
+// la fine della fase in corso quando cade entro il giro; al centro i metri che mancano davvero.
+const GIRO = 400;
+const RETT = 84.39, CURVA = 36.5, CORSIA = 2.2, CORSIE = 6;   // corsie disegnate più larghe del vero, per vederle
+const COLORE_RIP = '#FF6A13', COLORE_REC = '#5FA79E';
+function puntoPista(f, rr) {                          // f = frazione del giro sulla linea di raggio rr
+  const Lc = Math.PI * rr, L = 2 * RETT + 2 * Lc; let d = ((f % 1) + 1) % 1 * L;
+  if (d < Lc) { const a = Math.PI / 2 - d / rr; return [RETT / 2 + rr * Math.cos(a), rr * Math.sin(a)]; }
+  d -= Lc; if (d < RETT) return [RETT / 2 - d, -rr];
+  d -= RETT; if (d < Lc) { const a = -Math.PI / 2 - d / rr; return [-RETT / 2 + rr * Math.cos(a), rr * Math.sin(a)]; }
+  d -= Lc; return [-RETT / 2 + d, rr];
+}
+function disegnaPista(centro, sotto) {
+  const cv = $('profilo'), s = sessione, p = s.pista;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300, H = cv.clientHeight || 120;
+  if (cv.width !== Math.round(W * dpr)) cv.width = Math.round(W * dpr);
+  if (cv.height !== Math.round(H * dpr)) cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const RE = CURVA + CORSIE * CORSIA, sc = Math.min((W - 6) / (RETT + 2 * RE), (H - 6) / (2 * RE));
+  const P = (x, y) => [W / 2 + x * sc, H / 2 + y * sc];
+  const tratto = (f1, f2, rr) => {
+    g.beginPath(); const n = Math.max(2, Math.ceil(Math.abs(f2 - f1) * 200));
+    for (let i = 0; i <= n; i++) { const [x, y] = P(...puntoPista(f1 + (f2 - f1) * i / n, rr)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  };
+  const traverso = (f, colore, spessore) => {
+    const [x1, y1] = P(...puntoPista(f, CURVA)), [x2, y2] = P(...puntoPista(f, RE));
+    g.strokeStyle = colore; g.lineWidth = spessore; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  };
+  tratto(0, 1, CURVA); g.fillStyle = '#123327'; g.fill();                        // prato
+  tratto(0, 1, CURVA + CORSIE * CORSIA / 2); g.strokeStyle = '#4E261D';
+  g.lineWidth = CORSIE * CORSIA * sc; g.stroke();                                // pista
+  g.strokeStyle = 'rgba(214,234,230,0.30)'; g.lineWidth = 1;
+  for (let k = 0; k <= CORSIE; k++) { tratto(0, 1, CURVA + k * CORSIA); g.stroke(); }   // corsie
+  traverso(0, '#D6EAE6', 2);                                                     // arrivo
+  const fr = s.distanza % GIRO / GIRO, rc = CURVA + CORSIA / 2, sp = Math.max(3, CORSIA * sc * 0.75);
+  g.lineCap = 'round';
+  if (p.segmenti) {
+    let pos = fr, resto = 1;
+    for (let i = s.segIdx; i < p.segmenti.length && resto > 0; i++) {
+      const seg = p.segmenti[i], metri = i === s.segIdx ? seg.a - s.distanza : seg.a - seg.da;
+      const q = Math.min(metri / GIRO, resto);
+      if (q > 0) { tratto(pos, pos + q, rc); g.strokeStyle = seg.tipo === 'ripetuta' ? COLORE_RIP : COLORE_REC;
+        g.lineWidth = sp; g.lineCap = 'round'; g.stroke(); }
+      if (i === s.segIdx && metri / GIRO <= 1) traverso(pos + q, '#FFFFFF', 3);   // fine della fase in corso
+      pos += q; resto -= q;
+    }
+  } else if (fr > 0) { tratto(0, fr, rc); g.strokeStyle = COLORE_RIP; g.lineWidth = sp; g.stroke(); }
+  const [x, y] = P(...puntoPista(fr, rc));                                       // puntino
+  g.beginPath(); g.arc(x, y, Math.max(6, sp * 1.5), 0, 2 * Math.PI); g.fillStyle = '#FF6A13'; g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = '#0B1514'; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#FF6A13';                               // scritta al centro
+  g.font = '700 ' + Math.round(CURVA * sc * 0.62) + 'px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
+  g.fillText(centro, W / 2, H / 2 + CURVA * sc * 0.12);
+  g.fillStyle = '#9FB9B4'; g.font = Math.round(CURVA * sc * 0.32) + 'px system-ui, sans-serif'; g.textBaseline = 'top';
+  g.fillText(sotto, W / 2, H / 2 + CURVA * sc * 0.24);
+}
+// Scritte sopra la pista ("Giro 3 di 10", "Ripetuta 2 di 6", "Recupero 2 di 5") e disegno
+function mostraPista() {
+  const s = sessione, p = s.pista;
+  if (!p.segmenti) {
+    $('etiMancano').textContent = 'Giro'; $('vMancano').textContent = Math.min(s.giriFatti + 1, p.giri);
+    $('unitaMancano').textContent = 'di ' + p.giri;
+    disegnaPista(durata(s.secondi - s.giroInizio), 'tempo giro');
+    return;
+  }
+  const seg = p.segmenti[Math.min(s.segIdx, p.segmenti.length - 1)], rip = seg.tipo === 'ripetuta';
+  $('etiMancano').textContent = rip ? 'Ripetuta' : 'Recupero'; $('vMancano').textContent = seg.n;
+  $('unitaMancano').textContent = 'di ' + (rip ? p.num : p.num - 1);
+  disegnaPista(Math.max(0, Math.ceil(seg.a - s.distanza)) + ' m', rip ? 'alla fine' : 'recupero');
+}
+// Fasi delle ripetute in metri: ripetuta, recupero, ripetuta… (dopo l'ultima ripetuta niente recupero)
+function segmentiRipetute(r) {
+  const seg = []; let m = 0;
+  for (let i = 1; i <= r.num; i++) {
+    seg.push({ tipo: 'ripetuta', n: i, da: m, a: m + r.metriRip, livello: r.livR }); m += r.metriRip;
+    if (i < r.num && r.metriRec > 0) { seg.push({ tipo: 'recupero', n: i, da: m, a: m + r.metriRec, livello: r.livRec }); m += r.metriRec; }
+  }
+  return seg;
+}
+// Durante l'allenamento: giri contati con la voce, fasi delle ripetute, fine automatica
+function guidaPista(subito) {
+  const s = sessione, p = s.pista;
+  if (s.pistaFinita) return;
+  while (s.giriFatti < Math.floor(s.distanza / GIRO)) {             // giro completato
+    s.giriFatti++;
+    const t = s.secondi - s.giroInizio; s.giroInizio = s.secondi;
+    if (imp.voce && !p.segmenti && s.giriFatti < p.giri) parlaKm('Giro ' + s.giriFatti + ', ' + tempoParlato(t) + '.');
+  }
+  if (!p.segmenti) {
+    if (s.distanza >= p.metri) { s.pistaFinita = true; terminaSessione('Pista completata.'); }
+    return;
+  }
+  const max = Math.min(imp.max, motore.livelloMax);
+  let i = p.segmenti.findIndex(g => s.distanza < g.a);
+  if (i < 0) i = p.segmenti.length;                                // tutte le fasi fatte
+  if (i !== s.segIdx) {                                            // cambio di fase: la correzione di + e − si azzera
+    const fatta = p.segmenti[s.segIdx];
+    let frase = fatta && fatta.tipo === 'ripetuta' ? 'Ripetuta ' + fatta.n + ' in ' + tempoParlato(s.secondi - s.segInizio) + '. ' : '';
+    s.segIdx = i; s.segInizio = s.secondi; s.correzione = 0;
+    if (i >= p.segmenti.length) { s.pistaFinita = true; terminaSessione(frase + 'Ripetute completate.'); return; }
+    const ora = p.segmenti[i];
+    s.livello = limita(ora.livello, motore.livelloMin, max);
+    frase += (ora.tipo === 'ripetuta' ? 'Ripetuta ' + ora.n + ' di ' + p.num + '. Via!' : 'Recupero.') + ' Livello ' + s.livello + '.';
+    parlaKm(frase);                                                // frase importante: non si interrompe
+    inviaLivello(true);
+    return;
+  }
+  s.livello = limita(p.segmenti[i].livello + s.correzione, motore.livelloMin, max);
+  inviaLivello(subito);
+}
+
+document.querySelectorAll('[data-giri]').forEach(b => b.addEventListener('click', () => {
+  const giri = parseInt(b.dataset.giri);
+  iniziaSessione(null, null, true, { giri, metri: giri * GIRO, nome: 'Pista: ' + (giri === 1 ? '1 giro' : giri + ' giri') });
+}));
+function sceltePistaAttuali() {
+  return Object.assign({ num: 6, metriRip: 400, metriRec: 200, livR: Math.min(imp.max, imp.pianura + 6), livRec: imp.pianura },
+    sceltePista || {});
+}
+function mostraPaginaPista() {
+  const r = sceltePistaAttuali();
+  $('rNum').value = r.num; $('rMetri').value = r.metriRip; $('rRec').value = r.metriRec;
+  $('rLivR').value = r.livR; $('rLivRec').value = r.livRec;
+}
+$('btnAvviaRip').addEventListener('click', () => {
+  const r = {
+    num: limita(parseInt($('rNum').value) || 6, 1, 30),
+    metriRip: limita(parseInt($('rMetri').value) || 400, 100, 5000),
+    metriRec: limita(parseInt($('rRec').value) || 0, 0, 2000),
+    livR: limita(parseInt($('rLivR').value) || imp.pianura, 1, 32),
+    livRec: limita(parseInt($('rLivRec').value) || imp.pianura, 1, 32)
+  };
+  sceltePista = r; Archivio.scrivi('pista', r);
+  const segmenti = segmentiRipetute(r);
+  iniziaSessione(null, null, true, Object.assign({}, r, {
+    segmenti, metri: segmenti[segmenti.length - 1].a, nome: 'Ripetute: ' + r.num + ' × ' + r.metriRip + ' m'
+  }));
+});
+
 // ---------- Scheda del percorso ----------
 // Si apre toccando il nome del percorso: grafico dell'altitudine con i km, dati e livello più alto previsto.
 let percorsoAperto = null;
@@ -868,6 +1029,7 @@ function aggiornaSchermo() {
     $('vMancano').textContent = durata(Math.max(0, s.programma.totale - s.secondi));
     disegnaProfilo();
   }
+  if (s.pista) mostraPista();
 }
 
 // ---------- Storico ----------
@@ -916,6 +1078,7 @@ function mostraMese() {
       '</div><div class="info percorso"></div><div class="comandi"><button class="tasto">Elimina</button></div>';
     if (x.percorso) box.querySelector('.percorso').textContent = 'Percorso: ' + x.percorso;
     if (x.programma) box.querySelector('.percorso').textContent = 'Programma: ' + x.programma;
+    if (x.pista) box.querySelector('.percorso').textContent = x.pista;
     doppioTocco(box.querySelector('button'), 'Conferma', () => {
       const idx = storico.indexOf(x);
       if (idx >= 0) { storico.splice(idx, 1); Archivio.scrivi('storico', storico); }

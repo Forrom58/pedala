@@ -55,6 +55,11 @@ h2 { font-size: 20px; margin: 18px 0 10px; }
 .tasto.attesa { background: #3A4442; border-color: #55605E; }
 .menu .tasto { min-height: 56px; }
 .menu .tasto.staccato { margin-top: 28px; }   /* Storico e Impostazioni staccati dagli allenamenti */
+/* pagina iniziale un po' più compatta, così entra senza scorrere anche col tasto Pista */
+#home .riquadro { padding-top: 4px; padding-bottom: 4px; }
+#home .riquadro .tasto { margin: 6px 0; }
+.menu .tasto { margin: 6px 0; }
+.menu .tasto.staccato { margin-top: 28px; }
 label.tasto { line-height: 30px; }
 
 .comandi { display: flex; gap: 10px; }
@@ -164,6 +169,20 @@ body.allenamento .tasto.livello { min-height: 58px; }
   display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .griglia3 .etichetta { font-size: 13px; }
 .griglia3 b { font-size: 22px; color: var(--numeri); font-variant-numeric: tabular-nums; }
+
+/* pista: giri e ripetute */
+.giri { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.giri .tasto { margin: 0; font-size: 22px; }
+#pista h2 { margin: 12px 0 8px; }
+#pista h2:first-child { margin-top: 4px; }
+#pista .riquadro { padding: 6px 10px; }
+#pista .modulo label { padding: 4px 0; gap: 6px; }
+#pista input[type=number] { min-width: 0; width: 70px; padding: 7px 2px; text-align: center; flex: none; }
+#pista .tasto { margin: 6px 0; }
+#pista .giri .tasto { margin: 0; }
+/* durante l'allenamento in pista il disegno prende tutto lo spazio libero */
+body.allenamento #pannelloPercorso.pista:not([hidden]) { flex: 1 1 auto; }
+#pannelloPercorso.pista #profilo { flex: 1 1 0; height: auto; min-height: 60px; }
 
 /* impostazioni: più compatte, così entrano senza scorrere */
 #impostazioni h2 { margin: 12px 0 8px; }
