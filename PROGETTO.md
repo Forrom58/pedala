@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.9** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.15.0** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -128,4 +128,6 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 3. Tarare pianura e livelli per 1% sulla macchina vera.
 
 - **Dati mancanti** (v0.14.8): sempre "– –" (due trattini) per battito, min/km, calorie, RPM, watt nella schermata dell'allenamento e nel riepilogo.
-- **Simulatore senza battito** (v0.14.9): il battito non si inventa; senza braccialetto "– –" (resta quello dell'ellittica vera, se lo manda). **Controllo temporaneo** nel Registro: "Cardio (controllo): battito, flag 0x.." ogni 5 s, per capire cosa manda l'iFit quando è tolto ma acceso (da togliere dopo la prova).
+- **Simulatore senza battito** (v0.14.9): il battito non si inventa; senza braccialetto "– –" (resta quello dell'ellittica vera, se lo manda).
+- **Prova iFit** (v0.14.9, controllo poi tolto in v0.15.0): tolto e appoggiato manda dopo pochi secondi "0, flag 0x4" (nessun contatto) → "– –"; tenuto in mano misura davvero (giusto così); spento e riacceso si ricollega da solo.
+- **Batteria del braccialetto** (v0.15.0): servizio standard Battery 0x180F (optionalServices in requestDevice), letta al collegamento e aggiornata se notificata. Percentuale sul tasto verde "Cardio collegato 85%" (arancio sotto il 30%). Nessun avviso all'accensione. **A fine allenamento**, se sotto il 30% (BATTERIA_AVVISO): voce dopo la frase finale "Batteria del braccialetto al N per cento, ricaricalo prima del prossimo allenamento" e riquadro arancio nel riepilogo. Durante l'allenamento un solo avviso a voce al 10% (BATTERIA_CRITICA). Registro: "batteria N%" a ogni cambio, "batteria a fine allenamento N% (all'inizio M%)" per misurare il consumo; "batteria non disponibile" se il braccialetto non la fornisce.

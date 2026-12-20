@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.14.9';
+const VERSIONE = 'v0.15.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -153,6 +153,7 @@ function statoTasto(btn, stato, testi) {
 }
 const TESTI_ELLITTICA = { ok: 'Ellittica collegata', no: 'Collega ellittica', attesa: 'Collegamento…' };
 const TESTI_CARDIO = { ok: 'Cardio collegato', no: 'Collega cardio', attesa: 'Collegamento…' };
+const BATTERIA_AVVISO = 30, BATTERIA_CRITICA = 10;   // % del braccialetto: avviso a fine allenamento / durante
 
 // ---------- Motore e cardio ----------
 let motore = null;
@@ -202,9 +203,24 @@ let ultimoCardio = 0;          // ora dell'ultimo dato arrivato dal braccialetto
 cardio.suBattito = (b) => { battitoCardio = b; ultimoCardio = Date.now(); if (sessione) sessione.battito = b; aggiornaSchermo(); };
 // Riquadro del battito arancio scuro mentre il braccialetto si sta ricollegando
 function segnaCardio() { $('vBatt').parentElement.classList.toggle('scollegato', cardio.voluto && !cardioCollegato); }
+// Percentuale della batteria sul tasto verde (arancio sotto la soglia)
+function mostraBatteriaCardio() {
+  const btn = $('btnCardio');
+  if (!btn.classList.contains('ok') || cardio.batteria === null) return;
+  btn.innerHTML = 'Cardio collegato <span class="batt' + (cardio.batteria < BATTERIA_AVVISO ? ' bassa' : '') + '">' +
+    cardio.batteria + '%</span>';
+}
+cardio.suBatteria = (b) => {
+  mostraBatteriaCardio();
+  if (sessione && b !== null && b <= BATTERIA_CRITICA && !sessione.avvisoBatteria) {   // una volta sola
+    sessione.avvisoBatteria = true;
+    parla('Batteria del braccialetto al ' + b + ' per cento.');
+  }
+};
 cardio.suStato = (t, ok) => {
   // caduto da solo: grigio "Collegamento…" mentre riprova; scollegato dall'utente: arancio
   statoTasto($('btnCardio'), ok ? 'ok' : cardio.voluto ? 'attesa' : 'no', TESTI_CARDIO);
+  mostraBatteriaCardio();
   if (ok && !cardioCollegato) parla('Cardio collegato');
   if (!ok && cardioCollegato) parla('Cardio scollegato');
   cardioCollegato = ok;
@@ -250,6 +266,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista) {
     km: [], ultimoKmTempo: 0,
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
     programma: programma || null, fase: null,
+    battInizio: cardioCollegato ? cardio.batteria : null,
     pista: pista || null, pistaFinita: false, giriFatti: 0, giroInizio: 0, segIdx: 0, segInizio: 0,
     conto: conRovescia ? 5 : 0,
     baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
@@ -488,17 +505,27 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
     rpmMedio: media(st.nRpm, st.sRpm), wattMedio: media(st.nWatt, st.sWatt)
   };
   if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); }
-  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri' + (conTempo ? ' in ' + tempoCompletoParlato(s.secondi) : '') + '.');
+  // batteria del braccialetto: nel registro il consumo; sotto la soglia avviso per il prossimo allenamento
+  let avvisoBatt = null;
+  if (cardioCollegato && cardio.batteria !== null) {
+    Registro.scrivi('Cardio: batteria a fine allenamento ' + cardio.batteria + '%' +
+      (s.battInizio !== null ? ' (all\'inizio ' + s.battInizio + '%)' : ''));
+    if (cardio.batteria < BATTERIA_AVVISO) avvisoBatt = cardio.batteria;
+  }
+  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri' + (conTempo ? ' in ' + tempoCompletoParlato(s.secondi) : '') + '.' +
+    (avvisoBatt !== null ? ' Batteria del braccialetto al ' + avvisoBatt + ' per cento, ricaricalo prima del prossimo allenamento.' : ''));
   motore.ferma();
   clearInterval(s.timerConto);
   sessione = null;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  mostraRiepilogo(rec);
+  mostraRiepilogo(rec, avvisoBatt);
 }
 doppioTocco($('btnFine'), 'Premi ancora per finire', () => terminaSessione('Allenamento finito.'),
   () => parla('Premi ancora per finire'));
 
-function mostraRiepilogo(r) {
+function mostraRiepilogo(r, avvisoBatt) {
+  $('rpBatteria').hidden = avvisoBatt === null || avvisoBatt === undefined;
+  if (!$('rpBatteria').hidden) $('rpBatteria').textContent = 'Braccialetto al ' + avvisoBatt + '%: ricaricalo prima del prossimo allenamento';
   const d = new Date(r.data);
   const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
   $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : r.pista ? r.pista : 'Allenamento libero') + ' · ' + quando;

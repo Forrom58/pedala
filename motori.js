@@ -310,10 +310,13 @@ class Cardio {
   constructor() {
     this.suBattito = null; this.suStato = null; this.device = null;
     this.voluto = false; this.timerRiprova = null; this.provando = false; this.tentativi = 0; this.ultimoDato = 0;
+    this.batteria = null; this.suBatteria = null;
+    this.gestoreBatt = e => this.batteriaLetta(e.target.value.getUint8(0));
     this.gestore = e => this.dato(e);
   }
   async connetti() {
-    this.device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    this.device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }],
+      optionalServices: ['battery_service'] });   // la batteria, se il braccialetto la fornisce
     this.device.addEventListener('gattserverdisconnected', () => this.persa());
     this.voluto = true;
     try { await this.apri(); } catch (e) { this.voluto = false; throw e; }
@@ -326,9 +329,33 @@ class Cardio {
     c.removeEventListener('characteristicvaluechanged', this.gestore);   // mai due volte lo stesso ascolto
     c.addEventListener('characteristicvaluechanged', this.gestore);
     await c.startNotifications();
+    this.leggiBatteria(server);
     if (this.tentativi) Registro.scrivi('Cardio: ricollegato dopo ' + this.tentativi + (this.tentativi === 1 ? ' tentativo' : ' tentativi'));
     this.tentativi = 0;
     this.avvisa('collegato: ' + (this.device.name || 'cardio'), true);
+  }
+  // Batteria (servizio standard 0x180F): letta al collegamento e poi aggiornata se il braccialetto la notifica
+  async leggiBatteria(server) {
+    try {
+      const s = await server.getPrimaryService('battery_service');
+      const c = await s.getCharacteristic('battery_level');
+      this.batteriaLetta((await c.readValue()).getUint8(0));
+      try {
+        c.removeEventListener('characteristicvaluechanged', this.gestoreBatt);
+        c.addEventListener('characteristicvaluechanged', this.gestoreBatt);
+        await c.startNotifications();
+      } catch (e) { /* senza notifiche: basta la lettura al collegamento */ }
+    } catch (e) {
+      this.batteria = null;
+      Registro.scrivi('Cardio: batteria non disponibile (' + e.message + ')');
+      if (this.suBatteria) this.suBatteria(null);
+    }
+  }
+  batteriaLetta(b) {
+    if (b === this.batteria) return;
+    this.batteria = b;
+    Registro.scrivi('Cardio: batteria ' + b + '%');
+    if (this.suBatteria) this.suBatteria(b);
   }
   // Battito valido solo se è più di 0 e, quando il braccialetto lo sa dire, se tocca la pelle;
   // altrimenti null (sullo schermo il trattino). Nel registro i cambi tra valido e non valido.
@@ -339,11 +366,6 @@ class Cardio {
     const motivo = !bpm ? 'valore 0' : contattoNoto && !contatto ? 'nessun contatto con la pelle' : null;
     const valido = !motivo;
     this.ultimoDato = Date.now();
-    // CONTROLLO TEMPORANEO: una riga ogni 5 s con quello che manda il braccialetto (per capire quando è tolto)
-    if (!this.ultimoControllo || this.ultimoDato - this.ultimoControllo >= 5000) {
-      this.ultimoControllo = this.ultimoDato;
-      Registro.scrivi('Cardio (controllo): ' + bpm + ', flag 0x' + f.toString(16));
-    }
     if (valido !== this.statoValido) {
       Registro.scrivi('Cardio: ' + (valido ? 'battito valido (' + bpm + ')' : 'battito non valido: ' + motivo) +
         ', flag 0x' + f.toString(16));
