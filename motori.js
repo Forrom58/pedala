@@ -276,7 +276,7 @@ class MotoreSimulatore extends MotoreBase {
     this.nome = 'Simulatore';
     this.veloce = veloce;   // velocità ×10 per provare in fretta
     this.livello = 8;
-    this.dist = 0; this.kcal = 0; this.battito = 95;
+    this.dist = 0; this.kcal = 0;   // il battito non si inventa: viene solo dal braccialetto o dall'ellittica vera
     this.timer = null;
   }
   async connetti() {
@@ -291,14 +291,12 @@ class MotoreSimulatore extends MotoreBase {
     const potenza = Math.round(40 + this.livello * 6 + vb * 3);
     this.dist += v / 3.6;
     this.kcal += potenza / 1000;
-    this.battito += ((95 + this.livello * 1.5 + vb * 2) - this.battito) * 0.1;
     this.emetti({
       velocita: v,
       distanza: Math.round(this.dist),
       cadenza: Math.round(vb * 4.5),
       potenza,
-      kcal: Math.round(this.kcal),
-      battito: Math.round(this.battito)
+      kcal: Math.round(this.kcal)
     });
   }
   async impostaLivello(n) { this.livello = n; Registro.scrivi('Simulatore: livello ' + n); }
@@ -341,6 +339,11 @@ class Cardio {
     const motivo = !bpm ? 'valore 0' : contattoNoto && !contatto ? 'nessun contatto con la pelle' : null;
     const valido = !motivo;
     this.ultimoDato = Date.now();
+    // CONTROLLO TEMPORANEO: una riga ogni 5 s con quello che manda il braccialetto (per capire quando è tolto)
+    if (!this.ultimoControllo || this.ultimoDato - this.ultimoControllo >= 5000) {
+      this.ultimoControllo = this.ultimoDato;
+      Registro.scrivi('Cardio (controllo): ' + bpm + ', flag 0x' + f.toString(16));
+    }
     if (valido !== this.statoValido) {
       Registro.scrivi('Cardio: ' + (valido ? 'battito valido (' + bpm + ')' : 'battito non valido: ' + motivo) +
         ', flag 0x' + f.toString(16));

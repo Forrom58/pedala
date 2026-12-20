@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.8** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.14.9** (20/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -128,3 +128,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 3. Tarare pianura e livelli per 1% sulla macchina vera.
 
 - **Dati mancanti** (v0.14.8): sempre "– –" (due trattini) per battito, min/km, calorie, RPM, watt nella schermata dell'allenamento e nel riepilogo.
+- **Simulatore senza battito** (v0.14.9): il battito non si inventa; senza braccialetto "– –" (resta quello dell'ellittica vera, se lo manda). **Controllo temporaneo** nel Registro: "Cardio (controllo): battito, flag 0x.." ogni 5 s, per capire cosa manda l'iFit quando è tolto ma acceso (da togliere dopo la prova).
