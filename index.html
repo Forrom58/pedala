@@ -25,6 +25,7 @@
     <button id="btnCardio" class="tasto no">Collega cardio</button>
   </div>
   <div class="menu">
+    <button class="tasto" data-vai="piano">Piano</button>
     <button class="tasto" id="btnLibero">Allenamento libero</button>
     <button class="tasto" data-vai="percorsi">Percorsi</button>
     <button class="tasto" data-vai="programmi">Programmi</button>
@@ -32,6 +33,25 @@
     <button class="tasto staccato" data-vai="storico">Storico</button>
     <button class="tasto" data-vai="impostazioni">Impostazioni</button>
   </div>
+</section>
+
+<!-- PIANO: la prossima seduta -->
+<section id="piano" class="pagina">
+  <h2 id="pianoTitolo">Piano</h2>
+  <div class="riquadro">
+    <div class="titolo" id="pnSeduta"></div>
+    <div class="info" id="pnDesc"></div>
+    <div class="info" id="pnFc"></div>
+    <div class="info" id="pnNota"></div>
+  </div>
+  <div class="riquadro modulo">
+    <label>Pressione massima <input type="number" id="pnMax" min="60" max="260" inputmode="numeric"></label>
+    <label>Pressione minima <input type="number" id="pnMin" min="30" max="160" inputmode="numeric"></label>
+  </div>
+  <button class="tasto" id="btnAvviaPiano">Avvia</button>
+  <button class="tasto" id="btnAltPiano" hidden>Alternativa</button>
+  <button class="tasto" id="btnRipetiSett">Ripeti settimana</button>
+  <button class="tasto indietro" data-vai="home">Indietro</button>
 </section>
 
 <!-- ALLENAMENTO -->
@@ -97,6 +117,7 @@
 <section id="riepilogo" class="pagina">
   <h2>Riepilogo</h2>
   <div class="info" id="rpTipo"></div>
+  <div class="info" id="rpPiano" hidden></div>
   <div class="grandi" style="margin-top:8px">
     <div class="dato"><span class="etichetta">Distanza km</span><span class="valore" id="rpDist"></span></div>
     <div class="dato"><span class="etichetta">Tempo</span><span class="valore" id="rpTempo"></span></div>
@@ -168,6 +189,7 @@
     <button class="tasto" id="btnSalvaCopia">Salva copia</button>
     <label class="tasto carica">Carica copia<input type="file" id="fileCopia" accept=".txt,.json,text/plain,application/json" hidden></label>
   </div>
+  <button class="tasto" id="btnEsporta">Esporta per Excel</button>
   <button class="tasto indietro" data-vai="home">Indietro</button>
 </section>
 
@@ -217,5 +239,6 @@
 
 <script src="motori.js"></script>
 <script src="app.js"></script>
+<script src="piano.js"></script>
 </body>
 </html>

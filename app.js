@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.15.1';
+const VERSIONE = 'v0.16.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -44,6 +44,7 @@ function vai(id) {
   if (id === 'pista') mostraPaginaPista();
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
+  if (id === 'piano') mostraPiano();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', () => vai(b.dataset.vai)));
@@ -250,7 +251,7 @@ document.addEventListener('visibilitychange', () => {
   if (sessione && document.visibilityState === 'visible') bloccaSchermo();
 });
 
-async function iniziaSessione(percorso, programma, conRovescia, pista) {
+async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
   // Se l'ellittica non è collegata (per esempio dopo aver riaperto l'app) la collega adesso;
   // se non ci riesce torna alla pagina iniziale, dove si vede lo stato.
   if (!motore.collegato) {
@@ -267,10 +268,11 @@ async function iniziaSessione(percorso, programma, conRovescia, pista) {
     percorso: percorso || null, percorsoFinito: false, ultimoInvio: 0, livelloInviato: null,
     programma: programma || null, fase: null,
     battInizio: cardioCollegato ? cardio.batteria : null,
+    piano: piano || null,                           // seduta del piano (piano.js), se partita da lì
     pista: pista || null, pistaFinita: false, giriFatti: 0, giroInizio: 0, segIdx: 0, segInizio: 0,
     conto: conRovescia ? 5 : 0,
     baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
-    stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0 }
+    stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0, nFc: 0, inZona: 0 }
   };
   // la pista compare solo dopo il conto alla rovescia, al posto del "Via!"
   $('pannelloPercorso').hidden = !percorso && !programma && !(pista && !conRovescia);
@@ -280,6 +282,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista) {
   // sui percorsi, programmi e pista niente livelli preimpostati
   document.querySelector('.preimpostati').hidden = !!(percorso || programma || pista);
   if (pista && pista.segmenti) sessione.livello = limita(pista.segmenti[0].livello, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
+  else if (pista && pista.livello) sessione.livello = limita(pista.livello, motore.livelloMin, Math.min(imp.max, motore.livelloMax));
   if (programma) {
     sessione.fase = pianoProgramma(programma, 0).fase;
     guidaProgramma(true);
@@ -287,7 +290,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista) {
   $('btnPausa').textContent = 'Pausa';
   $('contoRovescia').hidden = !conRovescia;
   vai('allenamento');
-  const frase = programma ? 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
+  const frase = programma ? programma.frase || 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
       (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : '')
     : percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri'
     : pista ? (pista.segmenti ? 'Ripetute iniziate, ' + pista.num + ' da ' + pista.metriRip + ' metri. Livello ' + sessione.livello
@@ -377,6 +380,10 @@ setInterval(() => {
     if (s.battito) { st.nBatt++; st.sBatt += s.battito; st.maxBatt = Math.max(st.maxBatt, s.battito); }
     if (s.cadenza !== null && s.velocita > 0) { st.nRpm++; st.sRpm += s.cadenza; }
     if (s.potenza !== null && s.velocita > 0) { st.nWatt++; st.sWatt += s.potenza; }
+    if (s.piano && s.battito) {                     // minuti con il battito nella zona della seduta del piano
+      const [lo, hi] = s.piano.fc; st.nFc++;
+      if ((lo === null || s.battito >= lo) && s.battito <= hi) st.inZona++;
+    }
   }
   aggiornaSchermo();
 }, 1000);
@@ -504,7 +511,12 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
     battMedio: media(st.nBatt, st.sBatt), battMax: st.maxBatt || null,
     rpmMedio: media(st.nRpm, st.sRpm), wattMedio: media(st.nWatt, st.sWatt)
   };
+  if (s.piano) {
+    rec.piano = s.piano;
+    rec.zona = st.nFc ? { inZona: st.inZona, conBattito: st.nFc } : null;
+  }
   if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); }
+  const frasePiano = s.piano && s.distanza >= 50 ? frasePianoFine(rec) : '';   // la seduta del piano conta come fatta
   // batteria del braccialetto: nel registro il consumo; sotto la soglia avviso per il prossimo allenamento
   let avvisoBatt = null;
   if (cardioCollegato && cardio.batteria !== null) {
@@ -512,7 +524,7 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
       (s.battInizio !== null ? ' (all\'inizio ' + s.battInizio + '%)' : ''));
     if (cardio.batteria < BATTERIA_AVVISO) avvisoBatt = cardio.batteria;
   }
-  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri' + (conTempo ? ' in ' + tempoCompletoParlato(s.secondi) : '') + '.' +
+  parla(frase + ' ' + numeroParlato(s.distanza / 1000) + ' chilometri' + (conTempo ? ' in ' + tempoCompletoParlato(s.secondi) : '') + '.' + frasePiano +
     (avvisoBatt !== null ? ' Batteria del braccialetto al ' + avvisoBatt + ' per cento, ricaricalo prima del prossimo allenamento.' : ''));
   motore.ferma();
   clearInterval(s.timerConto);
@@ -528,6 +540,8 @@ function mostraRiepilogo(r, avvisoBatt) {
   if (!$('rpBatteria').hidden) $('rpBatteria').textContent = 'Braccialetto al ' + avvisoBatt + '%: ricaricalo prima del prossimo allenamento';
   const d = new Date(r.data);
   const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  $('rpPiano').textContent = testoPianoRiepilogo(r);
+  $('rpPiano').hidden = !r.piano;
   $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : r.pista ? r.pista : 'Allenamento libero') + ' · ' + quando;
   const v = x => x === null || x === undefined ? MANCA : x;
   $('rpDist').textContent = virgola(r.metri / 1000, 2);
@@ -1121,7 +1135,7 @@ function oggiPerNome() {
 }
 $('btnSalvaCopia').addEventListener('click', async () => {
   const dati = { app: 'Zitto e pedala', versione: VERSIONE, data: new Date().toISOString(),
-    impostazioni: imp, percorsi, storico, programmi: sceltePrg, pista: sceltePista };
+    impostazioni: imp, percorsi, storico, programmi: sceltePrg, pista: sceltePista, piano: statoPiano };
   const nome = 'zitto-e-pedala-copia-' + oggiPerNome() + '.txt';
   const file = new File([JSON.stringify(dati)], nome, { type: 'text/plain' });
   Registro.scrivi('Copia: ' + storico.length + ' allenamenti, ' + percorsi.length + ' percorsi');
@@ -1151,6 +1165,9 @@ $('fileCopia').addEventListener('change', async (e) => {
     }
     if (d.programmi) { sceltePrg = d.programmi; Archivio.scrivi('programmi', sceltePrg); }
     if (d.pista) { sceltePista = d.pista; Archivio.scrivi('pista', sceltePista); }
+    if (d.piano && d.piano.id === statoPiano.id && d.piano.indice > statoPiano.indice) {   // il piano va solo avanti
+      statoPiano.indice = d.piano.indice; salvaPiano();
+    }
     Archivio.scrivi('storico', storico); Archivio.scrivi('percorsi', percorsi);
     Registro.scrivi('Copia caricata: ' + nuoviAll + ' allenamenti e ' + nuoviPerc + ' percorsi aggiunti');
     const conta = (n, uno, tanti) => n === 1 ? '1 ' + uno : n + ' ' + tanti;
@@ -1198,6 +1215,7 @@ function mostraMese() {
     if (x.percorso) box.querySelector('.percorso').textContent = 'Percorso: ' + x.percorso;
     if (x.programma) box.querySelector('.percorso').textContent = 'Programma: ' + x.programma;
     if (x.pista) box.querySelector('.percorso').textContent = x.pista;
+    if (x.piano) box.querySelector('.percorso').textContent = 'Sett. ' + x.piano.sett + ' ' + x.piano.seduta + ' · ' + box.querySelector('.percorso').textContent;
     doppioTocco(box.querySelector('button'), 'Conferma', () => {
       const idx = storico.indexOf(x);
       if (idx >= 0) { storico.splice(idx, 1); Archivio.scrivi('storico', storico); }

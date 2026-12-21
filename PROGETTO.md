@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.15.1** (20/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.16.0** (21/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -14,6 +14,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v6.png | icona (maskable all'**80%**: il Realme taglia i bordi, al 90% scritte ed ellittica toccavano il taglio; 78% sembrava piccola) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
+| piano.js | piano di allenamento (sedute), pagina Piano, fine seduta, Esporta per Excel |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
 | pedala_disegno.svg | disegno dell'ellittica usato nell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
@@ -149,3 +150,16 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 5. **Taratura**: su "Lago tranquillo" scegliere il livello di pianura giusto (Impostazioni → Livello pianura); su "Salita del castello" valutare se 1 livello per 1% di pendenza è troppo o poco.
 6. Controllare velocità, distanza, RPM, watt e calorie rispetto alla console; battito dalle maniglie, se la macchina lo manda.
 7. Fare una **Salva copia** dello storico appena tutto funziona.
+
+## Piano di allenamento (v0.16.0)
+- File **piano.js**, caricato dopo app.js. `PIANO` = periodo "Ripresa 2027" (id `ripresa-2027`), 33 sedute in 12 settimane, dal documento "Piano ellittica – ripresa". Ogni seduta: settimana `s`, lettera `k`, tipo `t` (libero, programma, giri, ripetute, percorso), livelli, durata, zona del battito `fc` [min, max] (min null = "sotto max"), `nota`, `alt` (alternativa: le ripetute delle settimane 9 e 11, se il medico non dà il via → Colline 4-6, 35 min).
+- Tasto **Piano** in cima alla pagina iniziale. Pagina Piano: periodo, "Settimana N, seduta X", descrizione, battito, nota (tutto anche a voce all'apertura); caselle facoltative **Pressione massima / minima** (salvate con la seduta, valori fuori 60–260 / 30–160 ignorati); tasti **Avvia**, **Alternativa** (solo se c'è), **Ripeti settimana** (doppio tocco: si riparte dalla seduta A della settimana dell'ultima seduta fatta), Indietro.
+- Avvio: *libero* = programma a livello costante con riscaldamento/defaticamento da 5 min che parte dal livello 2 (durata del piano = totale); *programma* = uno dei 9 programmi con risc./defat.; *giri* = Pista con livello di partenza (`pista.livello`, nuovo); *ripetute* = come la pagina Pista; *percorso* = percorso per nome (se manca: voce "aggiungilo con Aggiungi percorsi pronti").
+- Stato in `pedala.piano` {id, indice}: la seduta conta come fatta quando l'allenamento viene salvato (oltre 50 m), anche se finito prima. Compreso nella Copia di sicurezza (al caricamento l'indice va solo avanti).
+- Durante la seduta: secondi con il battito nella zona (`stat.inZona` su `stat.nFc`). Nello storico il record ha `piano` {periodo, sett, seduta, desc, fc, pressione, alternativa} e `zona` {inZona, conBattito}.
+- Fine seduta: dopo la frase finale la voce dice "Battito medio N, in zona per M minuti. Prossima seduta: settimana N, seduta X." (o "Piano completato."). Riepilogo: riga con periodo, settimana e seduta, minuti in zona, pressione. Nel mese dello storico: "Sett. N X · …".
+- Differenze dal documento (percorsi pronti disponibili): sett. 7 C = Pista 13 giri; 9 C = Colline dolci; 10 C = Discesa e risalita; 11 C = Pista 18 giri.
+- Allenamenti fuori dal piano (pagina iniziale) si registrano come sempre, senza dati del piano.
+
+## Esporta per Excel (v0.16.0)
+- Storico → **Esporta per Excel**: file `zitto-e-pedala-registro-AAAA-MM-GG.csv` (punto e virgola, virgola dei decimali, BOM UTF-8), una riga per allenamento dal più vecchio: Data, Ora, Periodo, Settimana, Seduta, Tipo, Km, Tempo, Media km/h, Battito medio e max, Minuti in zona, Livello medio e max, Pressione max e min, Calorie, RPM, Watt. Condivisione di Android come la copia; se non c'è, download.
