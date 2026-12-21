@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.16.0';
+const VERSIONE = 'v0.16.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -45,6 +45,7 @@ function vai(id) {
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
   if (id === 'piano') mostraPiano();
+  if (id === 'home') aggiornaTastoPiano();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', () => vai(b.dataset.vai)));

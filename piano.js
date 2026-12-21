@@ -70,7 +70,16 @@ function descrizioneSeduta(x) {
   return '';
 }
 const testoBattito = fc => fc[0] === null ? 'Battito sotto ' + fc[1] : 'Battito tra ' + fc[0] + ' e ' + fc[1];
-const nomeSeduta = e => 'Settimana ' + e.s + ', seduta ' + e.k;
+// "2ª seduta della 3ª settimana" sul tasto e nella pagina; a voce "seconda seduta della terza settimana"
+const ORDINALI = ['prima', 'seconda', 'terza', 'quarta', 'quinta', 'sesta', 'settima', 'ottava', 'nona',
+  'decima', 'undicesima', 'dodicesima'];
+const numSeduta = e => e.k.charCodeAt(0) - 64;          // A → 1, B → 2, C → 3
+const nomeSeduta = e => numSeduta(e) + 'ª seduta della ' + e.s + 'ª settimana';
+const nomeSedutaParlato = e => (ORDINALI[numSeduta(e) - 1] || numSeduta(e)) + ' seduta della ' + (ORDINALI[e.s - 1] || e.s) + ' settimana';
+function aggiornaTastoPiano() {
+  const e = sedutaAttuale();
+  $('btnPiano').textContent = e ? nomeSeduta(e) : 'Piano completato';
+}
 
 // ---------- Pagina del piano ----------
 function mostraPiano() {
@@ -90,7 +99,8 @@ function mostraPiano() {
   $('pnFc').textContent = testoBattito(e.fc);
   $('pnNota').textContent = e.nota || '';
   $('pnMax').value = ''; $('pnMin').value = '';
-  parla(nomeSeduta(e) + '. ' + descrizioneSeduta(e) + '. ' + testoBattito(e.fc) + '.' + (e.nota ? ' ' + e.nota + '.' : ''));
+  const n = nomeSedutaParlato(e);
+  parla(n.charAt(0).toUpperCase() + n.slice(1) + '. ' + descrizioneSeduta(e) + '. ' + testoBattito(e.fc) + '.' + (e.nota ? ' ' + e.nota + '.' : ''));
 }
 
 function leggiPressione() {
@@ -131,6 +141,7 @@ function avviaSeduta(alternativa) {
     iniziaSessione(p, null, true, null, tag);
   }
 }
+aggiornaTastoPiano();
 $('btnAvviaPiano').addEventListener('click', () => avviaSeduta(false));
 $('btnAltPiano').addEventListener('click', () => avviaSeduta(true));
 
@@ -140,7 +151,7 @@ doppioTocco($('btnRipetiSett'), 'Premi ancora per ripetere', () => {
   const sett = PIANO.sedute[statoPiano.indice - 1].s;
   statoPiano.indice = PIANO.sedute.findIndex(q => q.s === sett);
   salvaPiano();
-  parla('Si riparte dalla settimana ' + sett + ', seduta A');
+  parla('Si riparte dalla ' + nomeSedutaParlato(PIANO.sedute[statoPiano.indice]));
   setTimeout(mostraPiano, 2500);
 }, () => parla('Premi ancora per ripetere la settimana'));
 
@@ -153,7 +164,7 @@ function frasePianoFine(rec) {
   statoPiano.indice++;
   salvaPiano();
   const e = sedutaAttuale();
-  return f + (e ? ' Prossima seduta: settimana ' + e.s + ', seduta ' + e.k + '.' : ' Piano completato.');
+  return f + (e ? ' Prossima seduta: ' + nomeSedutaParlato(e) + '.' : ' Piano completato.');
 }
 
 function testoPianoRiepilogo(r) {

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.16.0** (21/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.16.1** (21/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -153,7 +153,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 
 ## Piano di allenamento (v0.16.0)
 - File **piano.js**, caricato dopo app.js. `PIANO` = periodo "Ripresa 2027" (id `ripresa-2027`), 33 sedute in 12 settimane, dal documento "Piano ellittica – ripresa". Ogni seduta: settimana `s`, lettera `k`, tipo `t` (libero, programma, giri, ripetute, percorso), livelli, durata, zona del battito `fc` [min, max] (min null = "sotto max"), `nota`, `alt` (alternativa: le ripetute delle settimane 9 e 11, se il medico non dà il via → Colline 4-6, 35 min).
-- Tasto **Piano** in cima alla pagina iniziale. Pagina Piano: periodo, "Settimana N, seduta X", descrizione, battito, nota (tutto anche a voce all'apertura); caselle facoltative **Pressione massima / minima** (salvate con la seduta, valori fuori 60–260 / 30–160 ignorati); tasti **Avvia**, **Alternativa** (solo se c'è), **Ripeti settimana** (doppio tocco: si riparte dalla seduta A della settimana dell'ultima seduta fatta), Indietro.
+- Tasto del piano in cima alla pagina iniziale (v0.16.1): scrive la prossima seduta, "2ª seduta della 3ª settimana" (A/B/C → 1ª/2ª/3ª), alla fine "Piano completato"; aggiornato tornando alla pagina iniziale. A voce: "seconda seduta della terza settimana" (pagina Piano, fine seduta, Ripeti settimana). Pagina Piano: periodo, "Settimana N, seduta X", descrizione, battito, nota (tutto anche a voce all'apertura); caselle facoltative **Pressione massima / minima** (salvate con la seduta, valori fuori 60–260 / 30–160 ignorati); tasti **Avvia**, **Alternativa** (solo se c'è), **Ripeti settimana** (doppio tocco: si riparte dalla seduta A della settimana dell'ultima seduta fatta), Indietro.
 - Avvio: *libero* = programma a livello costante con riscaldamento/defaticamento da 5 min che parte dal livello 2 (durata del piano = totale); *programma* = uno dei 9 programmi con risc./defat.; *giri* = Pista con livello di partenza (`pista.livello`, nuovo); *ripetute* = come la pagina Pista; *percorso* = percorso per nome (se manca: voce "aggiungilo con Aggiungi percorsi pronti").
 - Stato in `pedala.piano` {id, indice}: la seduta conta come fatta quando l'allenamento viene salvato (oltre 50 m), anche se finito prima. Compreso nella Copia di sicurezza (al caricamento l'indice va solo avanti).
 - Durante la seduta: secondi con il battito nella zona (`stat.inZona` su `stat.nFc`). Nello storico il record ha `piano` {periodo, sett, seduta, desc, fc, pressione, alternativa} e `zona` {inZona, conBattito}.
