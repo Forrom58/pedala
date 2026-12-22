@@ -42,6 +42,9 @@ function figura(u, classe) {
   s.textContent = (u.nome || '?').charAt(0).toUpperCase(); return s;
 }
 
+// "zitto e pedala!" per gli uomini, "zitta e pedala!" per le donne
+const fraseUtente = u => u.sesso === 'F' ? 'zitta e pedala!' : 'zitto e pedala!';
+
 // ---------- Intestazione ----------
 // Pagina "Chi fatica oggi?": icona dell'app e "Zitto e pedala". Altrove: foto dell'utente, sopra "Romeo…", sotto "zitto e pedala!".
 function mostraIntestazione(pagina) {
@@ -56,7 +59,7 @@ function mostraIntestazione(pagina) {
   box.appendChild(figura(u, 'logo tondo'));
   // "Romeo…" sopra, "zitto e pedala!" sotto; la versione va in fondo alla seconda riga, allineata alla sua base
   $('titolo').innerHTML = '<span class="riga1"></span><span class="riga2"><span class="frase"></span><span class="ver"></span></span>';
-  $('titolo').querySelector('.frase').textContent = u.sesso === 'F' ? 'zitta e pedala!' : 'zitto e pedala!';   // al femminile per le donne
+  $('titolo').querySelector('.frase').textContent = fraseUtente(u);
   $('titolo').querySelector('.riga1').textContent = u.nome + '…';
   $('titolo').querySelector('.ver').textContent = VERSIONE;
   $('btnProfilo').textContent = 'Profilo di ' + u.nome;
@@ -75,7 +78,7 @@ function mostraUtenti() {
     const b = document.createElement('button'); b.className = 'utente';
     b.appendChild(figura(u, 'foto'));
     const n = document.createElement('span'); n.className = 'nome'; n.textContent = u.nome; b.appendChild(n);
-    b.addEventListener('click', () => { caricaUtente(u.id); parla(u.nome); vai('home'); });
+    b.addEventListener('click', () => { caricaUtente(u.id); parla(u.nome + ', ' + fraseUtente(u).replace('!', '')); vai('home'); });   // "Romeo, zitto e pedala"
     el.appendChild(b);
   }
   const b = document.createElement('button'); b.className = 'utente nuovo';

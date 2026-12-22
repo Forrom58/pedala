@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.17.3** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.17.4** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -166,7 +166,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Storico → **Esporta per Excel**: file `zitto-e-pedala-registro-AAAA-MM-GG.csv` (punto e virgola, virgola dei decimali, BOM UTF-8), una riga per allenamento dal più vecchio: Data, Ora, Periodo, Settimana, Seduta, Tipo, Km, Tempo, Media km/h, Battito medio e max, Minuti in zona, Livello medio e max, Pressione max e min, Calorie, RPM, Watt. Condivisione di Android come la copia; se non c'è, download.
 
 ## Utenti (v0.17.0)
-- Si apre sempre su **«Chi fatica oggi?»**: riquadri su due colonne con foto tonda (o iniziale su cerchio petrolio) e nome; ultimo riquadro **+ Nuovo** (crea "Nuovo utente" e apre il profilo). Toccando un utente: voce col nome e pagina iniziale.
+- Si apre sempre su **«Chi fatica oggi?»**: riquadri su due colonne con foto tonda (o iniziale su cerchio petrolio) e nome; ultimo riquadro **+ Nuovo** (crea "Nuovo utente" e apre il profilo). Toccando un utente: voce con la frase intera, "Romeo, zitto e pedala" / "Rosita, zitta e pedala" (v0.17.4), e pagina iniziale.
 - Utenti iniziali: Romeo (piano Ripresa 2027), Rosita, Daniel, Noemi. Si aggiungono ed eliminano.
 - **Intestazione** (v0.17.1): su «Chi fatica oggi?» icona dell'app e "Zitto e pedala" (versione come prima); altrove foto dell'utente (52 px, tonda) e su due righe **"Romeo…"** (20 px, grassetto) e **"zitto e pedala!"** (22 px, semigrassetto), tutte e due in bianco tenue #D6EAE6 (scelta C tra tre varianti); nome lungo tagliato con i puntini; numero di versione a destra sulla seconda riga, allineato alla sua base. Misure (v0.17.3, proposta 1): nome 22 px, frase 20 px, interlinea 1,05 (righe più vicine). Al femminile (v0.17.2): per le donne (sesso F nel profilo) **"zitta e pedala!"**; cambia subito se si cambia il sesso nel profilo dell'utente attivo. Toccando foto o nome si torna a «Chi fatica oggi?» (non durante l'allenamento).
 - **Archivio**: per utente `pedala.u.<id>.storico / programmi / pista / piano / impostazioni` (voce, livello massimo, pianura, livelli per 1%); in comune `pedala.percorsi`, `pedala.utenti`, `pedala.utenteAttivo`, `pedala.dispositivo` (motore, simulatore veloce). `Archivio.leggi/scrivi` scelgono da soli la chiave dell'utente attivo; `caricaUtente(id)` ricarica imp, storico, scelte e piano senza toccare i collegamenti Bluetooth.
