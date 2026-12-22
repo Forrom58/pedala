@@ -78,7 +78,7 @@ function mostraUtenti() {
     const b = document.createElement('button'); b.className = 'utente';
     b.appendChild(figura(u, 'foto'));
     const n = document.createElement('span'); n.className = 'nome'; n.textContent = u.nome; b.appendChild(n);
-    b.addEventListener('click', () => { caricaUtente(u.id); parlaConPausa(u.nome, fraseUtente(u).replace('!', ''), 600); vai('home'); });   // "Romeo" … 0,6 s … "zitto e pedala"
+    b.addEventListener('click', () => { caricaUtente(u.id); parlaConPausa(u.nome, fraseUtente(u).replace('!', ''), 500); vai('home'); });   // "Romeo" … 0,5 s … "zitto e pedala"
     el.appendChild(b);
   }
   // "Nuovo utente": tasto piccolo tratteggiato sotto i riquadri (si userà di rado)

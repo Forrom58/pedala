@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.17.6';
+const VERSIONE = 'v0.17.7';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -166,7 +166,7 @@ function parla(testo) {
   clearTimeout(timerFrase);   // pressioni rapide: parte solo l'ultima frase
   timerFrase = setTimeout(() => { if (kmInCorso) frasePendente = testo; else pronuncia(testo); }, 250);
 }
-// Due frasi con una pausa precisa in mezzo ("Romeo" … 0,6 s … "Zitto e pedala"): il punto non basta
+// Due frasi con una pausa precisa in mezzo ("Romeo" … 0,5 s … "zitto e pedala"): il punto non basta
 function parlaConPausa(prima, dopo, ms) {
   if (!('speechSynthesis' in window)) return;
   const turno = ++turnoVoce;
