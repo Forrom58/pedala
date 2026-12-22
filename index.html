@@ -12,13 +12,59 @@
 </head>
 <body>
 <header>
-  <img src="icon-192-v4.png" alt="" class="logo">
-  <h1>Zitto e pedala</h1>
+  <span id="logoBox" class="logoBox"><img src="icon-192-v4.png" alt="" class="logo"></span>
+  <h1 id="titolo">Zitto e pedala</h1>
   <span id="versione" class="versione"></span>
 </header>
 
+<!-- CHI FATICA OGGI? -->
+<section id="utenti" class="pagina attiva">
+  <h2>Chi fatica oggi?</h2>
+  <div id="elencoUtenti" class="elencoUtenti"></div>
+</section>
+
+<!-- PROFILO DI UN UTENTE -->
+<section id="profiloUtente" class="pagina">
+  <h2 id="prTitolo">Profilo</h2>
+  <div class="riquadro rigaFoto">
+    <span id="prFoto"></span>
+    <span class="tastiFoto">
+      <label class="tasto carica">Scegli foto<input type="file" id="fileFoto" accept="image/*" hidden></label>
+      <button class="tasto" id="btnTogliFoto">Togli foto</button>
+    </span>
+  </div>
+  <div class="riquadro modulo">
+    <label>Nome <input type="text" id="prNome" maxlength="20" autocomplete="off"></label>
+    <div class="comandi" id="prSesso">
+      <button class="tasto" data-sesso="M">Uomo</button>
+      <button class="tasto" data-sesso="F">Donna</button>
+    </div>
+    <label>Data di nascita <input type="date" id="prNascita"></label>
+    <div class="riga"><span>Età</span><b id="prEta"></b></div>
+    <label>Altezza (cm) <input type="number" id="prAltezza" min="80" max="250" inputmode="numeric"></label>
+    <label>Peso (kg) <input type="number" id="prPeso" min="20" max="300" step="0.1" inputmode="decimal"></label>
+  </div>
+  <h2>Battito</h2>
+  <div class="riquadro modulo">
+    <label>Battito a riposo <input type="number" id="prRiposo" min="30" max="120" inputmode="numeric"></label>
+    <label>Battito massimo <input type="number" id="prMax" min="100" max="230" inputmode="numeric"></label>
+    <div class="info" id="prMaxInfo"></div>
+  </div>
+  <h2>Zone del battito</h2>
+  <div class="riquadro modulo">
+    <label>Z2 facile da <input type="number" id="prZ2" min="40" max="230" inputmode="numeric"></label>
+    <label>Z3 medio da <input type="number" id="prZ3" min="40" max="230" inputmode="numeric"></label>
+    <label>Z4 impegnativo da <input type="number" id="prZ4" min="40" max="230" inputmode="numeric"></label>
+    <label>Z5 massimo da <input type="number" id="prZ5" min="40" max="230" inputmode="numeric"></label>
+    <div class="info" id="prZoneInfo"></div>
+    <button class="tasto" id="btnRicalcolaZone">Ricalcola zone</button>
+  </div>
+  <button class="tasto" id="btnEliminaUtente">Elimina utente</button>
+  <button class="tasto indietro" id="btnIndietroProfilo">Indietro</button>
+</section>
+
 <!-- HOME -->
-<section id="home" class="pagina attiva">
+<section id="home" class="pagina">
   <div class="riquadro">
     <div class="riga"><span>Motore</span><b id="nomeMotore"></b></div>
     <button id="btnCollega" class="tasto no">Collega ellittica</button>
@@ -222,6 +268,7 @@
     <label>Livello pianura <input type="number" id="iPianura" min="1" max="32" inputmode="numeric"></label>
     <label>Livelli per 1% di pendenza <input type="number" id="iPerPct" min="0" max="5" step="0.5" inputmode="decimal"></label>
   </div>
+  <button class="tasto" id="btnProfilo">Profilo</button>
   <button class="tasto" data-vai="registro">Registro (diagnostica)</button>
   <button class="tasto indietro" data-vai="home">Indietro</button>
 </section>
@@ -240,5 +287,6 @@
 <script src="motori.js"></script>
 <script src="app.js"></script>
 <script src="piano.js"></script>
+<script src="utenti.js"></script>
 </body>
 </html>

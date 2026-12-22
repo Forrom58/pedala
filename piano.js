@@ -48,8 +48,14 @@ const PIANO = {
   ]
 };
 
-let statoPiano = Archivio.leggi('piano', null);
-if (!statoPiano || statoPiano.id !== PIANO.id) statoPiano = { id: PIANO.id, indice: 0 };
+// Stato del piano dell'utente attivo (ognuno il suo); il piano c'è solo per chi ha utente.piano = PIANO.id
+let statoPiano = null;
+function caricaStatoPiano() {
+  statoPiano = Archivio.leggi('piano', null);
+  if (!statoPiano || statoPiano.id !== PIANO.id) statoPiano = { id: PIANO.id, indice: 0 };
+}
+caricaStatoPiano();
+const haPiano = () => utenteAttivo().piano === PIANO.id;
 const salvaPiano = () => Archivio.scrivi('piano', statoPiano);
 const sedutaAttuale = () => PIANO.sedute[statoPiano.indice] || null;
 
@@ -78,6 +84,7 @@ const nomeSeduta = e => numSeduta(e) + 'ª seduta della ' + e.s + 'ª settimana'
 const nomeSedutaParlato = e => (ORDINALI[numSeduta(e) - 1] || numSeduta(e)) + ' seduta della ' + (ORDINALI[e.s - 1] || e.s) + ' settimana';
 function aggiornaTastoPiano() {
   const e = sedutaAttuale();
+  $('btnPiano').hidden = !haPiano();
   $('btnPiano').textContent = e ? nomeSeduta(e) : 'Piano completato';
 }
 
@@ -197,11 +204,11 @@ $('btnEsporta').addEventListener('click', async () => {
     ]);
   }
   const testo = '\uFEFF' + righe.map(r => r.map(c => String(c).replace(/;/g, ',')).join(';')).join('\r\n');
-  const nome = 'zitto-e-pedala-registro-' + oggiPerNome() + '.csv';
+  const nome = 'zitto-e-pedala-registro-' + utenteAttivo().nome.toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, '-') + '-' + oggiPerNome() + '.csv';
   const file = new File([testo], nome, { type: 'text/csv' });
   Registro.scrivi('Esporta per Excel: ' + storico.length + ' allenamenti');
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Registro di Zitto e pedala' }); return; }
+    try { await navigator.share({ files: [file], title: 'Registro di ' + utenteAttivo().nome }); return; }
     catch (e) { if (e.name === 'AbortError') return; Registro.scrivi('Esporta: condivisione non riuscita, lo scarico'); }
   }
   const url = URL.createObjectURL(file), link = document.createElement('a');

@@ -1,20 +1,65 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.16.1';
+const VERSIONE = 'v0.17.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
+// Ogni utente ha i suoi dati: pedala.u.<id>.storico / programmi / pista / piano / impostazioni.
+// In comune: percorsi, utenti, utenteAttivo e le impostazioni dell'apparecchio (motore, simulatore veloce).
+const CHIAVI_UTENTE = ['storico', 'programmi', 'pista', 'piano'];
+const IMP_DISPOSITIVO = ['motore', 'veloce'];
+let utenteId = null;
 const Archivio = {
-  leggi(chiave, predefinito) {
+  leggiGrezzo(chiave, predefinito) {
     try { const v = localStorage.getItem('pedala.' + chiave); return v ? JSON.parse(v) : predefinito; }
     catch (e) { return predefinito; }
   },
-  scrivi(chiave, valore) {
+  scriviGrezzo(chiave, valore) {
     try { localStorage.setItem('pedala.' + chiave, JSON.stringify(valore)); return true; }
     catch (e) { alert('Memoria piena: impossibile salvare.'); return false; }
+  },
+  leggi(chiave, predefinito) {
+    if (chiave === 'impostazioni')
+      return Object.assign({}, this.leggiGrezzo('u.' + utenteId + '.impostazioni', {}), this.leggiGrezzo('dispositivo', {}));
+    return this.leggiGrezzo(CHIAVI_UTENTE.includes(chiave) ? 'u.' + utenteId + '.' + chiave : chiave, predefinito);
+  },
+  scrivi(chiave, valore) {
+    if (chiave === 'impostazioni') {
+      const disp = {}, ut = {};
+      for (const k in valore) (IMP_DISPOSITIVO.includes(k) ? disp : ut)[k] = valore[k];
+      return this.scriviGrezzo('dispositivo', disp) && this.scriviGrezzo('u.' + utenteId + '.impostazioni', ut);
+    }
+    return this.scriviGrezzo(CHIAVI_UTENTE.includes(chiave) ? 'u.' + utenteId + '.' + chiave : chiave, valore);
   }
 };
+
+// ---------- Utenti ----------
+// Alla prima apertura di questa versione: 4 utenti; i dati di prima (un solo utente) passano a Romeo.
+// Le vecchie chiavi (pedala.storico ecc.) restano dove sono, come riserva.
+const nuovoUtente = (id, nome, sesso) => ({ id, nome, foto: null, sesso: sesso || null, nascita: '', altezza: null,
+  peso: null, fcRiposo: null, fcMax: null, zone: null, piano: null });
+let utenti = Archivio.leggiGrezzo('utenti', null);
+if (!utenti) {
+  utenti = [nuovoUtente('romeo', 'Romeo', 'M'), nuovoUtente('rosita', 'Rosita', 'F'),
+            nuovoUtente('daniel', 'Daniel', 'M'), nuovoUtente('noemi', 'Noemi', 'F')];
+  utenti[0].piano = 'ripresa-2027';
+  for (const k of CHIAVI_UTENTE) {
+    const v = localStorage.getItem('pedala.' + k);
+    if (v !== null) localStorage.setItem('pedala.u.romeo.' + k, v);
+  }
+  const vecchie = Archivio.leggiGrezzo('impostazioni', null);
+  if (vecchie) {
+    const disp = {}, ut = {};
+    for (const k in vecchie) (IMP_DISPOSITIVO.includes(k) ? disp : ut)[k] = vecchie[k];
+    Archivio.scriviGrezzo('dispositivo', disp); Archivio.scriviGrezzo('u.romeo.impostazioni', ut);
+  }
+  Archivio.scriviGrezzo('utenti', utenti);
+}
+utenteId = Archivio.leggiGrezzo('utenteAttivo', null);
+if (!utenti.some(u => u.id === utenteId)) utenteId = utenti[0] ? utenti[0].id : 'romeo';
+const utenteAttivo = () => utenti.find(u => u.id === utenteId) || utenti[0];
+const salvaUtenti = () => Archivio.scriviGrezzo('utenti', utenti);
 
 const IMPOSTAZIONI_BASE = { motore: 'sim', veloce: false, voce: true, max: 20, pianura: 8, perPct: 1 };
 let imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}));
@@ -22,6 +67,16 @@ let percorsi = Archivio.leggi('percorsi', []);
 let storico = Archivio.leggi('storico', []);
 let sceltePrg = Archivio.leggi('programmi', {});   // ultime impostazioni di ogni programma
 let sceltePista = Archivio.leggi('pista', null);    // ultime impostazioni delle ripetute
+
+// Cambio utente: si ricaricano i suoi dati (il collegamento all'ellittica e al cardio resta)
+function caricaUtente(id) {
+  utenteId = id; Archivio.scriviGrezzo('utenteAttivo', id);
+  imp = Object.assign({}, IMPOSTAZIONI_BASE, Archivio.leggi('impostazioni', {}));
+  storico = Archivio.leggi('storico', []);
+  sceltePrg = Archivio.leggi('programmi', {});
+  sceltePista = Archivio.leggi('pista', null);
+  if (typeof caricaStatoPiano === 'function') caricaStatoPiano();
+}
 
 // ---------- Formati ----------
 const MANCA = '– –';   // dato mancante: due trattini (i valori hanno sempre almeno due cifre)
@@ -45,7 +100,10 @@ function vai(id) {
   if (id === 'impostazioni') mostraImpostazioni();
   if (id === 'registro') mostraRegistro();
   if (id === 'piano') mostraPiano();
-  if (id === 'home') aggiornaTastoPiano();
+  if (id === 'home') { aggiornaTastoPiano(); }
+  if (id === 'utenti') mostraUtenti();
+  if (id === 'profiloUtente') mostraProfilo();
+  mostraIntestazione(id);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('[data-vai]').forEach(b => b.addEventListener('click', () => vai(b.dataset.vai)));
@@ -381,6 +439,10 @@ setInterval(() => {
     if (s.battito) { st.nBatt++; st.sBatt += s.battito; st.maxBatt = Math.max(st.maxBatt, s.battito); }
     if (s.cadenza !== null && s.velocita > 0) { st.nRpm++; st.sRpm += s.cadenza; }
     if (s.potenza !== null && s.velocita > 0) { st.nWatt++; st.sWatt += s.potenza; }
+    if (s.battito && !s.kcalMacchina) {             // calorie stimate dal battito, se la macchina non le manda
+      const k = stimaKcalMinuto(s.battito);
+      if (k > 0) s.kcal = (s.kcal || 0) + k / 60;
+    }
     if (s.piano && s.battito) {                     // minuti con il battito nella zona della seduta del piano
       const [lo, hi] = s.piano.fc; st.nFc++;
       if ((lo === null || s.battito >= lo) && s.battito <= hi) st.inZona++;
@@ -399,6 +461,7 @@ function riceviDati(d) {
   if (d.potenza !== undefined) sessione.potenza = d.potenza;
   if (d.battito !== undefined && !cardio.voluto) sessione.battito = d.battito;   // col braccialetto (anche mentre si ricollega) solo il suo
   if (d.kcal !== undefined) {
+    if (!sessione.kcalMacchina) { sessione.kcalMacchina = true; sessione.kcalInizio = null; }   // la macchina le manda: niente stima
     if (sessione.kcalInizio === null) sessione.kcalInizio = d.kcal;
     sessione.kcal = Math.max(0, d.kcal - sessione.kcalInizio);
   }
@@ -1134,12 +1197,18 @@ function oggiPerNome() {
   const d = new Date(), z = n => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
 }
+// Formato 2 (v0.17.0): tutti gli utenti, ognuno con i suoi dati; i percorsi in comune.
+function datiDi(id) {
+  const g = k => Archivio.leggiGrezzo('u.' + id + '.' + k, null);
+  return { impostazioni: g('impostazioni'), storico: g('storico') || [], programmi: g('programmi'), pista: g('pista'), piano: g('piano') };
+}
 $('btnSalvaCopia').addEventListener('click', async () => {
-  const dati = { app: 'Zitto e pedala', versione: VERSIONE, data: new Date().toISOString(),
-    impostazioni: imp, percorsi, storico, programmi: sceltePrg, pista: sceltePista, piano: statoPiano };
+  const dati = { app: 'Zitto e pedala', versione: VERSIONE, formato: 2, data: new Date().toISOString(),
+    dispositivo: Archivio.leggiGrezzo('dispositivo', {}), percorsi,
+    utenti: utenti.map(u => Object.assign({}, u, { dati: datiDi(u.id) })) };
   const nome = 'zitto-e-pedala-copia-' + oggiPerNome() + '.txt';
   const file = new File([JSON.stringify(dati)], nome, { type: 'text/plain' });
-  Registro.scrivi('Copia: ' + storico.length + ' allenamenti, ' + percorsi.length + ' percorsi');
+  Registro.scrivi('Copia: ' + utenti.length + ' utenti, ' + percorsi.length + ' percorsi');
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Copia di Zitto e pedala' }); return; }
     catch (e) { if (e.name === 'AbortError') return; Registro.scrivi('Copia: condivisione non riuscita, la scarico'); }
@@ -1149,30 +1218,52 @@ $('btnSalvaCopia').addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   parla('Copia salvata nei download');
 });
+// Unisce i dati di un utente letti dal file a quelli già presenti (aggiunge, non cancella)
+function unisciDati(id, d) {
+  const g = k => Archivio.leggiGrezzo('u.' + id + '.' + k, null), w = (k, v) => Archivio.scriviGrezzo('u.' + id + '.' + k, v);
+  const st = g('storico') || [], date = new Set(st.map(x => x.data));
+  let nuovi = 0;
+  for (const x of d.storico || []) if (!date.has(x.data)) { st.push(x); nuovi++; }
+  st.sort((x, y) => y.data.localeCompare(x.data)); w('storico', st);
+  if (d.impostazioni) w('impostazioni', Object.assign(g('impostazioni') || {}, d.impostazioni));
+  if (d.programmi) w('programmi', d.programmi);
+  if (d.pista) w('pista', d.pista);
+  const pi = g('piano');
+  if (d.piano && (!pi || (pi.id === d.piano.id && d.piano.indice > pi.indice) || pi.id !== d.piano.id)) w('piano', d.piano);
+  return nuovi;
+}
 $('fileCopia').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
     if (d.app !== 'Zitto e pedala') throw new Error('non è una copia di Zitto e pedala');
-    let nuoviAll = 0, nuoviPerc = 0;
-    const date = new Set(storico.map(x => x.data));
-    for (const x of d.storico || []) if (!date.has(x.data)) { storico.push(x); nuoviAll++; }
-    storico.sort((x, y) => y.data.localeCompare(x.data));
+    let nuoviAll = 0, nuoviPerc = 0, nuoviUt = 0;
     for (const p of d.percorsi || []) if (!percorsi.some(x => x.nome === p.nome && x.metri === p.metri)) { percorsi.push(p); nuoviPerc++; }
-    if (d.impostazioni) {   // livelli e voce dal file; motore e simulatore restano quelli di questo apparecchio
-      for (const k of ['voce', 'max', 'pianura', 'perPct']) if (d.impostazioni[k] !== undefined) imp[k] = d.impostazioni[k];
-      Archivio.scrivi('impostazioni', imp);
+    Archivio.scrivi('percorsi', percorsi);
+    if (d.utenti) {                                  // copia con più utenti: si riconoscono per id, poi per nome
+      for (const u of d.utenti) {
+        let qui = utenti.find(x => x.id === u.id) || utenti.find(x => x.nome.toLowerCase() === (u.nome || '').toLowerCase());
+        if (!qui) {
+          qui = Object.assign(nuovoUtente(utenti.some(x => x.id === u.id) ? 'u' + Date.now() + nuoviUt : u.id, u.nome), u);
+          delete qui.dati; utenti.push(qui); nuoviUt++;
+        } else {
+          for (const k of ['foto', 'sesso', 'nascita', 'altezza', 'peso', 'fcRiposo', 'fcMax', 'zone', 'piano'])
+            if ((qui[k] === null || qui[k] === '') && u[k] !== null && u[k] !== undefined) qui[k] = u[k];
+        }
+        nuoviAll += unisciDati(qui.id, u.dati || {});
+      }
+      salvaUtenti();
+    } else {                                         // copia vecchia (un solo utente): va all'utente attivo
+      const imp1 = {};
+      if (d.impostazioni) for (const k of ['voce', 'max', 'pianura', 'perPct']) if (d.impostazioni[k] !== undefined) imp1[k] = d.impostazioni[k];
+      nuoviAll += unisciDati(utenteId, { storico: d.storico, impostazioni: imp1, programmi: d.programmi, pista: d.pista, piano: d.piano });
     }
-    if (d.programmi) { sceltePrg = d.programmi; Archivio.scrivi('programmi', sceltePrg); }
-    if (d.pista) { sceltePista = d.pista; Archivio.scrivi('pista', sceltePista); }
-    if (d.piano && d.piano.id === statoPiano.id && d.piano.indice > statoPiano.indice) {   // il piano va solo avanti
-      statoPiano.indice = d.piano.indice; salvaPiano();
-    }
-    Archivio.scrivi('storico', storico); Archivio.scrivi('percorsi', percorsi);
-    Registro.scrivi('Copia caricata: ' + nuoviAll + ' allenamenti e ' + nuoviPerc + ' percorsi aggiunti');
+    caricaUtente(utenteId);
+    Registro.scrivi('Copia caricata: ' + nuoviAll + ' allenamenti, ' + nuoviPerc + ' percorsi, ' + nuoviUt + ' utenti aggiunti');
     const conta = (n, uno, tanti) => n === 1 ? '1 ' + uno : n + ' ' + tanti;
-    parla('Copia caricata. Aggiunti ' + conta(nuoviAll, 'allenamento', 'allenamenti') + ' e ' + conta(nuoviPerc, 'percorso', 'percorsi') + '.');
+    parla('Copia caricata. Aggiunti ' + conta(nuoviAll, 'allenamento', 'allenamenti') + ' e ' + conta(nuoviPerc, 'percorso', 'percorsi') +
+      (nuoviUt ? ' e ' + conta(nuoviUt, 'utente', 'utenti') : '') + '.');
     mostraStorico();
   } catch (err) { Registro.scrivi('Copia: ' + err.message); alert('Impossibile caricare la copia: ' + err.message); }
 });

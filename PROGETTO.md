@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.16.1** (21/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.17.0** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -14,6 +14,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v6.png | icona (maskable all'**80%**: il Realme taglia i bordi, al 90% scritte ed ellittica toccavano il taglio; 78% sembrava piccola) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
+| utenti.js | utenti: Chi fatica oggi?, profilo, intestazione con foto e nome, zone del battito, calorie dal battito |
 | piano.js | piano di allenamento (sedute), pagina Piano, fine seduta, Esporta per Excel |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
 | pedala_disegno.svg | disegno dell'ellittica usato nell'icona (sorgente) |
@@ -163,3 +164,19 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 
 ## Esporta per Excel (v0.16.0)
 - Storico → **Esporta per Excel**: file `zitto-e-pedala-registro-AAAA-MM-GG.csv` (punto e virgola, virgola dei decimali, BOM UTF-8), una riga per allenamento dal più vecchio: Data, Ora, Periodo, Settimana, Seduta, Tipo, Km, Tempo, Media km/h, Battito medio e max, Minuti in zona, Livello medio e max, Pressione max e min, Calorie, RPM, Watt. Condivisione di Android come la copia; se non c'è, download.
+
+## Utenti (v0.17.0)
+- Si apre sempre su **«Chi fatica oggi?»**: riquadri su due colonne con foto tonda (o iniziale su cerchio petrolio) e nome; ultimo riquadro **+ Nuovo** (crea "Nuovo utente" e apre il profilo). Toccando un utente: voce col nome e pagina iniziale.
+- Utenti iniziali: Romeo (piano Ripresa 2027), Rosita, Daniel, Noemi. Si aggiungono ed eliminano.
+- **Intestazione**: su «Chi fatica oggi?» icona dell'app e "Zitto e pedala"; altrove foto dell'utente (44 px, tonda) e su due righe **nome** (24 px) e "Zitto e pedala" (15 px, tenue). Toccando foto o nome si torna a «Chi fatica oggi?» (non durante l'allenamento).
+- **Archivio**: per utente `pedala.u.<id>.storico / programmi / pista / piano / impostazioni` (voce, livello massimo, pianura, livelli per 1%); in comune `pedala.percorsi`, `pedala.utenti`, `pedala.utenteAttivo`, `pedala.dispositivo` (motore, simulatore veloce). `Archivio.leggi/scrivi` scelgono da soli la chiave dell'utente attivo; `caricaUtente(id)` ricarica imp, storico, scelte e piano senza toccare i collegamenti Bluetooth.
+- **Migrazione** alla prima apertura della v0.17.0: i dati di prima vanno a Romeo; le vecchie chiavi `pedala.storico` ecc. restano come riserva (non più lette).
+- **Profilo** (Impostazioni → "Profilo di …", o + Nuovo): foto (Scegli foto: ritaglio quadrato al centro, 192 px JPEG; Togli foto), nome, Uomo/Donna (tasto scelto con bordo arancio), data di nascita (età calcolata), altezza, peso, battito a riposo, battito massimo (vuoto = calcolato con Tanaka 208 − 0,7 × età). Salvataggio a ogni modifica.
+- **Zone del battito**: inizi di Z1…Z5 al 50/60/70/80/90%; con battito a riposo metodo di **Karvonen** (riposo + % × (max − riposo)), senza solo % del massimo. Inizi di Z2–Z5 correggibili a mano (devono crescere; `utente.zone`), tasto **Ricalcola zone** per tornare al calcolo. Le zone del piano di Romeo restano quelle scritte in piano.js.
+- **Elimina utente** (doppio tocco): cancella anche storico, piano e impostazioni; deve restare almeno un utente.
+- **Calorie dal battito** (formula di Keytel, con sesso, peso ed età del profilo) solo se l'ellittica non manda le calorie.
+- **Tasto del piano** visibile solo per chi ha `utente.piano = 'ripresa-2027'` (Romeo).
+- **Copia di sicurezza formato 2**: tutti gli utenti con foto, profilo e dati, più percorsi e apparecchio. Caricando: utenti riconosciuti per id e poi per nome; aggiunge allenamenti mancanti, utenti nuovi, dati del profilo mancanti; il piano va solo avanti. Una copia vecchia (un utente) va all'utente attivo.
+- **Esporta per Excel**: dell'utente attivo, file `zitto-e-pedala-registro-<nome>-AAAA-MM-GG.csv`.
+- Braccialetto cardio: si collega con "Collega cardio" (Chrome non permette di ricordare un braccialetto diverso per ogni utente); cambiando utente il collegamento resta.
+- Corretto: `.tasto[hidden]` non si nascondeva (il `display: block` di .tasto vinceva sull'attributo hidden).

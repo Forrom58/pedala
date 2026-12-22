@@ -236,3 +236,42 @@ body.allenamento #pannelloPercorso.pista:not([hidden]) { flex: 1 1 auto; }
 #pista input[type=number], #impostazioni input[type=number] { text-align: right; padding-right: 10px; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #piano .titolo { font-weight: 700; margin-bottom: 4px; }   /* settimana e seduta del piano */
+
+/* ---------- Utenti (v0.17.0) ---------- */
+.logoBox { display: flex; cursor: pointer; }
+header.conUtente .logo { width: 44px; height: 44px; }
+.logo.tondo { border-radius: 50%; object-fit: cover; }
+.iniziale { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--tasto); color: var(--tasto-testo); font-weight: 700; }
+.logo.iniziale { font-size: 22px; }
+#titolo { cursor: pointer; }
+#titolo .riga1 { display: block; font-size: 24px; line-height: 1.1; }
+#titolo .riga2 { display: block; font-size: 15px; font-weight: 400; color: var(--tenue); line-height: 1.2; }
+/* "Chi fatica oggi?": riquadri su due colonne con foto e nome */
+.elencoUtenti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.utente { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px;
+  background: var(--superficie); border: 1px solid var(--bordo); border-radius: 12px; color: var(--testo);
+  font: inherit; cursor: pointer; min-width: 0; }
+.utente:active { filter: brightness(1.25); }
+.utente .foto { width: min(32vw, 120px); height: min(32vw, 120px); border-radius: 50%; object-fit: cover; }
+.utente .foto.iniziale { font-size: min(14vw, 52px); }
+.utente .nome { font-size: 20px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.utente.nuovo .foto { background: var(--sfondo); border: 2px dashed var(--bordo-tasto); color: var(--tenue); }
+.utente.nuovo .nome { color: var(--tenue); }
+/* profilo */
+.rigaFoto { display: flex; align-items: center; gap: 12px; }
+.rigaFoto .foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; }
+.rigaFoto .foto.iniziale { font-size: 40px; }
+.tastiFoto { flex: 1; min-width: 0; }
+.tastiFoto .tasto { margin: 4px 0; }
+.tastiFoto .tasto[hidden] { display: none; }
+input[type=text], input[type=date] { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo);
+  border-radius: 8px; font-size: 18px; padding: 8px; color-scheme: dark; min-width: 0; }
+#prNome { width: 60%; }
+#profiloUtente input[type=number] { min-width: 0; width: 72px; padding: 8px 10px 8px 2px; text-align: right; flex: none; }
+#profiloUtente .modulo label { padding: 5px 0; }
+#prSesso .tasto { margin: 6px 0; }
+#prSesso .tasto.scelto { outline: 3px solid var(--numeri); outline-offset: -3px; }
+#profiloUtente .info { margin: 4px 0; }
+#profiloUtente .tasto[hidden] { display: none; }
+.tasto[hidden] { display: none; }   /* senza questa riga .tasto (display: block) vince sull'attributo hidden */
