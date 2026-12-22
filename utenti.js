@@ -43,7 +43,7 @@ function figura(u, classe) {
 }
 
 // ---------- Intestazione ----------
-// Pagina "Chi fatica oggi?": icona dell'app e "Zitto e pedala". Altrove: foto dell'utente, sopra il nome, sotto "Zitto e pedala".
+// Pagina "Chi fatica oggi?": icona dell'app e "Zitto e pedala". Altrove: foto dell'utente, sopra "Romeo…", sotto "zitto e pedala!".
 function mostraIntestazione(pagina) {
   const box = $('logoBox'); box.innerHTML = '';
   if (pagina === 'utenti') {
@@ -54,8 +54,10 @@ function mostraIntestazione(pagina) {
   }
   const u = utenteAttivo();
   box.appendChild(figura(u, 'logo tondo'));
-  $('titolo').innerHTML = '<span class="riga1"></span><span class="riga2">Zitto e pedala</span>';
-  $('titolo').querySelector('.riga1').textContent = u.nome;
+  // "Romeo…" sopra, "zitto e pedala!" sotto; la versione va in fondo alla seconda riga, allineata alla sua base
+  $('titolo').innerHTML = '<span class="riga1"></span><span class="riga2"><span>zitto e pedala!</span><span class="ver"></span></span>';
+  $('titolo').querySelector('.riga1').textContent = u.nome + '…';
+  $('titolo').querySelector('.ver').textContent = VERSIONE;
   $('btnProfilo').textContent = 'Profilo di ' + u.nome;
   document.querySelector('header').classList.add('conUtente');
 }
