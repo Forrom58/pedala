@@ -295,3 +295,6 @@ input[type=text], input[type=date] { background: var(--sfondo); color: var(--tes
 .zone label { padding: 0; }
 .zone .nessuno { width: 72px; text-align: right; padding-right: 10px; color: var(--tenue); }
 .zone b { text-align: right; font-weight: 600; }
+/* v0.18.2: "Chi fatica oggi?" fino a "Nuovo utente" centrati in altezza nello spazio sotto l'intestazione (telefono e tablet) */
+#utenti.pagina.attiva { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 80px); }
+#utenti .chiFatica { margin-top: 0; }
