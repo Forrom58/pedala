@@ -105,22 +105,16 @@ function mostraPiano() {
   $('pnDesc').textContent = descrizioneSeduta(e);
   $('pnFc').textContent = testoBattito(e.fc);
   $('pnNota').textContent = e.nota || '';
-  $('pnMax').value = ''; $('pnMin').value = '';
   const n = nomeSedutaParlato(e);
   parla(n.charAt(0).toUpperCase() + n.slice(1) + '. ' + descrizioneSeduta(e) + '. ' + testoBattito(e.fc) + '.' + (e.nota ? ' ' + e.nota + '.' : ''));
 }
 
-function leggiPressione() {
-  const a = parseInt($('pnMax').value), b = parseInt($('pnMin').value);
-  return a >= 60 && a <= 260 && b >= 30 && b <= 160 ? { max: a, min: b } : null;
-}
 
 function avviaSeduta(alternativa) {
   const e = sedutaAttuale(); if (!e) return;
   const x = alternativa ? e.alt : e;
   if (!x) return;
-  const tag = { periodo: PIANO.periodo, sett: e.s, seduta: e.k, desc: descrizioneSeduta(x), fc: x.fc,
-    pressione: leggiPressione(), alternativa: !!alternativa };
+  const tag = { periodo: PIANO.periodo, sett: e.s, seduta: e.k, desc: descrizioneSeduta(x), fc: x.fc, alternativa: !!alternativa };
   if (x.t === 'libero') {
     const prog = { nome: 'Libero livello ' + x.liv, min: Math.min(2, x.liv), max: x.liv, livelloA: () => x.liv,
       risc: FASE_RISC, defat: FASE_DEFAT, secondi: Math.max(5, x.min - 10) * 60,
@@ -178,7 +172,6 @@ function testoPianoRiepilogo(r) {
   if (!r.piano) return '';
   let t = r.piano.periodo + ' · settimana ' + r.piano.sett + ', seduta ' + r.piano.seduta + (r.piano.alternativa ? ' (alternativa)' : '');
   if (r.zona) t += ' · in zona ' + Math.round(r.zona.inZona / 60) + ' min su ' + Math.round(r.zona.conBattito / 60);
-  if (r.piano.pressione) t += ' · pressione ' + r.piano.pressione.max + '/' + r.piano.pressione.min;
   return t;
 }
 
@@ -189,7 +182,7 @@ $('btnEsporta').addEventListener('click', async () => {
   const intero = n => n === null || n === undefined ? '' : String(Math.round(n));
   const righe = [['Data', 'Ora', 'Periodo', 'Settimana', 'Seduta', 'Tipo', 'Km', 'Tempo', 'Media km/h',
     'Battito medio', 'Battito max', 'Minuti in zona', 'Livello medio', 'Livello max',
-    'Pressione max', 'Pressione min', 'Calorie', 'RPM medio', 'Watt medio']];
+    'Calorie', 'RPM medio', 'Watt medio']];
   for (const x of storico.slice().reverse()) {   // dal più vecchio al più recente
     const d = new Date(x.data), p = x.piano || {};
     righe.push([
@@ -199,7 +192,6 @@ $('btnEsporta').addEventListener('click', async () => {
       num(x.metri / 1000, 2), durata(x.secondi), x.secondi ? num(x.metri / x.secondi * 3.6, 1) : '',
       intero(x.battMedio), intero(x.battMax), x.zona ? intero(x.zona.inZona / 60) : '',
       intero(x.livMedio), intero(x.livMax),
-      p.pressione ? p.pressione.max : '', p.pressione ? p.pressione.min : '',
       intero(x.kcal), intero(x.rpmMedio), intero(x.wattMedio)
     ]);
   }
