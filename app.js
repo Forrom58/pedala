@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.18.2';
+const VERSIONE = 'v0.18.3';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -457,6 +457,7 @@ function avviaConto(fraseVia) {
           if (sessione === s && s.pista) { $('pannelloPercorso').hidden = false; requestAnimationFrame(aggiornaSchermo); }
         }, 900);
         s.inPausa = false; s.ultimoTick = Date.now();
+        s.kcalInizio = null; s.kcal = s.kcalMacchina ? 0 : null;   // calorie da zero al Via (niente di quelle dell'attesa)
         speechSynthesis.cancel(); pronuncia(fraseVia);
       }
     }, 1000);
@@ -1208,7 +1209,8 @@ $('btnAvviaScheda').addEventListener('click', () => { if (percorsoAperto) inizia
 function aggiornaSchermo() {
   if (!sessione) return;
   const s = sessione;
-  $('vVel').textContent = virgola(s.velocita, 1);
+  const fermo = s.conto > 0;          // attesa di Avvia e conto alla rovescia: tutto a zero, tranne livello e battito
+  $('vVel').textContent = fermo ? '0,0' : virgola(s.velocita, 1);
   $('vDist').textContent = virgola(s.distanza / 1000, 2);
   const t = durata(s.secondi);
   $('vTempo').textContent = t;
@@ -1220,10 +1222,10 @@ function aggiornaSchermo() {
     b.classList.toggle('scelto', parseInt(b.dataset.livello) === s.livello));
   $('vBatt').textContent = s.battito ? s.battito : MANCA;
   segnaCardio();
-  $('vPasso').textContent = s.velocita > 0.5 ? durata(3600 / s.velocita) : MANCA;
-  $('vKcal').textContent = s.kcal !== null ? Math.round(s.kcal) : MANCA;
-  $('vCad').textContent = s.cadenza !== null ? Math.round(s.cadenza) : MANCA;
-  $('vWatt').textContent = s.potenza !== null ? s.potenza : MANCA;
+  $('vPasso').textContent = !fermo && s.velocita > 0.5 ? durata(3600 / s.velocita) : MANCA;
+  $('vKcal').textContent = fermo ? '0' : s.kcal !== null ? Math.round(s.kcal) : MANCA;
+  $('vCad').textContent = fermo ? '0' : s.cadenza !== null ? Math.round(s.cadenza) : MANCA;
+  $('vWatt').textContent = fermo ? '0' : s.potenza !== null ? s.potenza : MANCA;
   if (s.percorso) {
     $('vMancano').textContent = virgola(Math.max(0, s.percorso.metri - s.distanza) / 1000, 2);
     disegnaProfilo();

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.2** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.3** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -188,3 +188,5 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Corretto: `.comandi[hidden]` non si nascondeva (display: flex).
 - **Avanti** (v0.18.1): nelle pagine che vengono prima dell'allenamento (piano, elenco e scheda dei percorsi, programma, giri di pista, ripetute) il tasto si chiama **Avanti** e porta alla schermata in attesa; l'unico **Avvia** è l'anello al centro (prima c'erano due "Avvia" di seguito). Allenamento libero: dalla pagina iniziale direttamente all'attesa.
 - **Centrato in altezza** (v0.18.2): su «Chi fatica oggi?» il blocco titolo + riquadri + Nuovo utente sta al centro dello spazio sotto l'intestazione (`min-height: calc(100dvh - 80px)`, flex centrato), così si adatta anche al tablet; scelto al posto di "20 px più in basso".
+- **Dati a zero prima di partire** (v0.18.3): durante l'attesa di Avvia e il conto alla rovescia (`sessione.conto > 0`) lo schermo mostra distanza 0,00, tempo 0:00, km/h 0,0, min/km – –, calorie 0, RPM 0, Watt 0; veri solo livello e battito. Al Via le calorie ripartono da zero (`kcalInizio` azzerato; la stima dal battito parte già dal Via). La distanza già partiva dal Via. Nota: 136,5 km/h nell'attesa veniva dal "simulatore veloce" (×10).
+- «Chi fatica oggi?» (v0.18.3): solo la scritta 20 px più in alto (`position: relative; top: -20px`), il resto fermo.

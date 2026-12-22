@@ -298,3 +298,5 @@ input[type=text], input[type=date] { background: var(--sfondo); color: var(--tes
 /* v0.18.2: "Chi fatica oggi?" fino a "Nuovo utente" centrati in altezza nello spazio sotto l'intestazione (telefono e tablet) */
 #utenti.pagina.attiva { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 80px); }
 #utenti .chiFatica { margin-top: 0; }
+/* v0.18.3: solo la scritta "Chi fatica oggi?" 20 px più in alto; riquadri e Nuovo utente restano dove sono */
+#utenti .chiFatica { position: relative; top: -20px; }
