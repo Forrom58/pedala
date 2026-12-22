@@ -78,7 +78,7 @@ function mostraUtenti() {
     const b = document.createElement('button'); b.className = 'utente';
     b.appendChild(figura(u, 'foto'));
     const n = document.createElement('span'); n.className = 'nome'; n.textContent = u.nome; b.appendChild(n);
-    b.addEventListener('click', () => { caricaUtente(u.id); parla(u.nome + ', ' + fraseUtente(u).replace('!', '')); vai('home'); });   // "Romeo, zitto e pedala"
+    b.addEventListener('click', () => { caricaUtente(u.id); parla(u.nome + '. ' + fraseUtente(u).replace('z', 'Z').replace('!', '.')); vai('home'); });   // "Romeo. Zitto e pedala.": il punto fa una pausa più lunga della virgola
     el.appendChild(b);
   }
   const b = document.createElement('button'); b.className = 'utente nuovo';
