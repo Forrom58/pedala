@@ -53,10 +53,13 @@
   </div>
   <h2>Zone del battito</h2>
   <div class="riquadro modulo">
-    <label>Z2 facile da <input type="number" id="prZ2" min="40" max="230" inputmode="numeric"></label>
-    <label>Z3 medio da <input type="number" id="prZ3" min="40" max="230" inputmode="numeric"></label>
-    <label>Z4 impegnativo da <input type="number" id="prZ4" min="40" max="230" inputmode="numeric"></label>
-    <label>Z5 massimo da <input type="number" id="prZ5" min="40" max="230" inputmode="numeric"></label>
+    <div class="zone">
+      <span>Z1 recupero</span><span class="nessuno">–</span><span>–</span><b id="prZ1fino"></b>
+      <label for="prZ2">Z2 facile</label><input type="number" id="prZ2" min="40" max="230" inputmode="numeric"><span>–</span><b id="prZ2fino"></b>
+      <label for="prZ3">Z3 medio</label><input type="number" id="prZ3" min="40" max="230" inputmode="numeric"><span>–</span><b id="prZ3fino"></b>
+      <label for="prZ4">Z4 impegnativo</label><input type="number" id="prZ4" min="40" max="230" inputmode="numeric"><span>–</span><b id="prZ4fino"></b>
+      <label for="prZ5">Z5 massimo</label><input type="number" id="prZ5" min="40" max="230" inputmode="numeric"><span>–</span><b id="prZ5fino"></b>
+    </div>
     <div class="info" id="prZoneInfo"></div>
     <button class="tasto" id="btnRicalcolaZone">Ricalcola zone</button>
   </div>
@@ -119,7 +122,7 @@
     <div><span class="etichetta">RPM</span><b id="vCad">– –</b></div>
     <div><span class="etichetta">Watt</span><b id="vWatt">– –</b></div>
   </div>
-  <div id="contoRovescia" class="conto" hidden><span class="etichetta">Si parte tra</span><span class="anello"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="fondoAnello"/><circle cx="50" cy="50" r="44" class="pieno" id="anelloPieno"/></svg><b id="vConto">5</b><b class="via" id="vVia">Via!</b></span></div>
+  <div id="contoRovescia" class="conto" hidden><span class="etichetta" id="etiConto">Si parte tra</span><span class="anello" id="anelloConto" role="button" aria-label="Avvia"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="fondoAnello"/><circle cx="50" cy="50" r="44" class="pieno" id="anelloPieno"/></svg><b id="vConto">5</b><b class="via" id="vVia">Via!</b></span></div>
   <div id="pannelloPercorso" class="riquadro" hidden>
     <div class="mancano"><span class="etichetta" id="etiMancano">Mancano</span> <b id="vMancano">–</b> <span class="etichetta" id="unitaMancano">km</span></div>
     <canvas id="profilo"></canvas>
@@ -135,10 +138,11 @@
       <button class="tasto livello" id="btnMeno" aria-label="Diminuisci resistenza">−</button>
       <button class="tasto livello" id="btnPiu" aria-label="Aumenta resistenza">+</button>
     </div>
-    <div class="comandi">
+    <div class="comandi" id="comandiCorsa">
       <button class="tasto" id="btnPausa">Pausa</button>
       <button class="tasto" id="btnFine">Fine</button>
     </div>
+    <button class="tasto" id="btnIndietroAll" hidden>Indietro</button>
   </div>
 </section>
 

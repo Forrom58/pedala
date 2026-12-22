@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.17.7';
+const VERSIONE = 'v0.18.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -365,6 +365,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
   }
   $('btnPausa').textContent = 'Pausa';
   $('contoRovescia').hidden = !conRovescia;
+  sessione.da = (document.querySelector('.pagina.attiva') || {}).id || 'home';   // per Indietro prima di partire
   vai('allenamento');
   const frase = programma ? programma.frase || 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
       (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : '')
@@ -372,10 +373,10 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
     : pista ? (pista.segmenti ? 'Ripetute iniziate, ' + pista.num + ' da ' + pista.metriRip + ' metri. Livello ' + sessione.livello
                               : 'Pista iniziata, ' + (pista.giri === 1 ? '1 giro' : pista.giri + ' giri'))
     : 'Allenamento iniziato';
-  if (sessione.conto > 0) {          // conto alla rovescia: il tempo parte dopo il Via
+  if (sessione.conto > 0) {          // prima si aspetta il tasto Avvia, poi il conto alla rovescia; il tempo parte dopo il Via
     sessione.inPausa = true;
-    $('vConto').textContent = sessione.conto;
-    avviaConto(percorso || programma || pista ? 'Via. ' + frase : 'Via');
+    sessione.fraseVia = percorso || programma || pista ? 'Via. ' + frase : 'Via';
+    mostraAttesa();
   } else parla(frase);
   bloccaSchermo();
   motore.avvia();
@@ -385,6 +386,42 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
 }
 
 $('btnLibero').addEventListener('click', () => iniziaSessione(null, null, true));
+
+// Attesa prima di partire (v0.18.0): si vedono già livello, battito, ellittica e cardio;
+// al centro il cerchio arancio "Avvia" fa partire il conto alla rovescia; Indietro torna senza partire.
+function mostraAttesa() {
+  sessione.attesa = true;
+  $('etiConto').textContent = 'Pronto';
+  $('vConto').textContent = 'Avvia'; $('vConto').classList.add('avvia');
+  const a = $('anelloPieno'); a.style.transition = 'none'; a.style.strokeDashoffset = '0';   // anello pieno
+  $('comandiCorsa').hidden = true; $('btnIndietroAll').hidden = false;
+  setTimeout(() => {                   // il battito può arrivare un attimo dopo l'apertura
+    if (!sessione || !sessione.attesa) return;
+    parla('Pronto.' + (sessione.battito ? ' Battito ' + sessione.battito + '.' : '') + ' Tocca Avvia al centro.');
+  }, 700);
+}
+function chiudiAttesa() {
+  $('vConto').classList.remove('avvia');
+  $('comandiCorsa').hidden = false; $('btnIndietroAll').hidden = true;
+}
+$('anelloConto').addEventListener('click', () => {
+  if (!sessione || !sessione.attesa) return;
+  sessione.attesa = false;
+  chiudiAttesa();
+  $('etiConto').textContent = 'Si parte tra';
+  $('vConto').textContent = sessione.conto;
+  avviaConto(sessione.fraseVia);
+});
+$('btnIndietroAll').addEventListener('click', () => {
+  if (!sessione || !sessione.attesa) return;
+  const da = sessione.da;
+  motore.ferma();
+  sessione = null;
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  chiudiAttesa();
+  parla('Allenamento annullato');
+  vai(da === 'allenamento' ? 'home' : da);
+});
 
 // Conto alla rovescia: parte solo quando la pagina dell'allenamento è già sullo schermo.
 // La voce dice "Si parte tra" (col 5 fermo), poi 5, 4, 3, 2, 1 e Via, un secondo esatto l'uno dall'altro;

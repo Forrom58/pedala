@@ -286,3 +286,12 @@ input[type=text], input[type=date] { background: var(--sfondo); color: var(--tes
 .nuovoPiccolo { display: flex; align-items: center; gap: 8px; padding: 6px 16px; background: none;
   border: 1px dashed var(--bordo-tasto); border-radius: 20px; color: var(--tenue); font: inherit; font-size: 15px; cursor: pointer; }
 .nuovoPiccolo .piu { font-size: 20px; line-height: 1; }
+/* v0.18.0: attesa prima di partire, con "Avvia" al centro dell'anello */
+.comandi[hidden] { display: none; }
+#anelloConto { cursor: pointer; }
+.anello b.avvia { font-size: min(6.5vw, 3.4dvh); }
+/* zone del battito: minimo (casella) – massimo (calcolato) */
+.zone { display: grid; grid-template-columns: 1fr auto 14px 44px; gap: 6px 8px; align-items: center; padding: 4px 0; }
+.zone label { padding: 0; }
+.zone .nessuno { width: 72px; text-align: right; padding-right: 10px; color: var(--tenue); }
+.zone b { text-align: right; font-weight: 600; }

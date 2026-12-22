@@ -125,9 +125,10 @@ function mostraCalcoli() {
   $('prMaxInfo').textContent = calc ? 'Calcolato dall\'età: ' + calc + (u.fcMax ? ' (in uso quello scritto: ' + u.fcMax + ')' : '') : 'Serve la data di nascita o il valore scritto';
   const z = zoneDi(u), ids = ['prZ2', 'prZ3', 'prZ4', 'prZ5'];
   ids.forEach((id, i) => { $(id).value = z ? z[i + 1] : ''; });
-  $('prZoneInfo').textContent = !z ? 'Zone: serve il battito massimo' :
-    NOMI_ZONE.map((n, i) => i === 0 ? n + ' sotto ' + z[1] : n + ' ' + z[i] + '–' + (i < 4 ? z[i + 1] - 1 : fcMaxDi(u))).join(' · ') +
-    (u.zone ? ' (scritte a mano)' : u.fcRiposo ? ' (calcolate con il battito a riposo)' : ' (calcolate dal massimo)');
+  // massimo di ogni zona: il minimo della zona dopo meno 1; per Z5 il battito massimo
+  for (let i = 0; i < 5; i++) $('prZ' + (i + 1) + 'fino').textContent = z ? (i < 4 ? z[i + 1] - 1 : fcMaxDi(u)) : '– –';
+  $('prZoneInfo').textContent = !z ? 'Serve il battito massimo (o la data di nascita)' :
+    u.zone ? 'Minimi scritti a mano' : u.fcRiposo ? 'Calcolate con il battito a riposo' : 'Calcolate dal battito massimo';
   $('btnRicalcolaZone').hidden = !u.zone;
 }
 const numero = (v, min, max) => { const n = parseFloat(String(v).replace(',', '.')); return n >= min && n <= max ? n : null; };

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.17.7** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.0** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -172,7 +172,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Archivio**: per utente `pedala.u.<id>.storico / programmi / pista / piano / impostazioni` (voce, livello massimo, pianura, livelli per 1%); in comune `pedala.percorsi`, `pedala.utenti`, `pedala.utenteAttivo`, `pedala.dispositivo` (motore, simulatore veloce). `Archivio.leggi/scrivi` scelgono da soli la chiave dell'utente attivo; `caricaUtente(id)` ricarica imp, storico, scelte e piano senza toccare i collegamenti Bluetooth.
 - **Migrazione** alla prima apertura della v0.17.0: i dati di prima vanno a Romeo; le vecchie chiavi `pedala.storico` ecc. restano come riserva (non più lette).
 - **Profilo** (Impostazioni → "Profilo di …", o + Nuovo): foto (Scegli foto: ritaglio quadrato al centro, 192 px JPEG; Togli foto), nome, Uomo/Donna (tasto scelto con bordo arancio), data di nascita (età calcolata), altezza, peso, battito a riposo, battito massimo (vuoto = calcolato con Tanaka 208 − 0,7 × età). Salvataggio a ogni modifica.
-- **Zone del battito**: inizi di Z1…Z5 al 50/60/70/80/90%; con battito a riposo metodo di **Karvonen** (riposo + % × (max − riposo)), senza solo % del massimo. Inizi di Z2–Z5 correggibili a mano (devono crescere; `utente.zone`), tasto **Ricalcola zone** per tornare al calcolo. Le zone del piano di Romeo restano quelle scritte in piano.js.
+- **Zone del battito** (v0.18.0: righe "Z2 facile [minimo] – massimo": minimo nella casella, massimo calcolato = minimo della zona dopo − 1, per Z5 il battito massimo; Z1 senza minimo): inizi di Z1…Z5 al 50/60/70/80/90%; con battito a riposo metodo di **Karvonen** (riposo + % × (max − riposo)), senza solo % del massimo. Inizi di Z2–Z5 correggibili a mano (devono crescere; `utente.zone`), tasto **Ricalcola zone** per tornare al calcolo. Le zone del piano di Romeo restano quelle scritte in piano.js.
 - **Elimina utente** (doppio tocco): cancella anche storico, piano e impostazioni; deve restare almeno un utente.
 - **Calorie dal battito** (formula di Keytel, con sesso, peso ed età del profilo) solo se l'ellittica non manda le calorie.
 - **Tasto del piano** visibile solo per chi ha `utente.piano = 'ripresa-2027'` (Romeo).
@@ -180,3 +180,9 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Esporta per Excel**: dell'utente attivo, file `zitto-e-pedala-registro-<nome>-AAAA-MM-GG.csv`.
 - Braccialetto cardio: si collega con "Collega cardio" (Chrome non permette di ricordare un braccialetto diverso per ogni utente); cambiando utente il collegamento resta.
 - Corretto: `.tasto[hidden]` non si nascondeva (il `display: block` di .tasto vinceva sull'attributo hidden).
+
+## Attesa prima di partire (v0.18.0)
+- In **tutti** gli allenamenti (libero, piano, percorsi, programmi, pista e ripetute) l'allenamento non parte più da solo: si apre la schermata dell'allenamento **in attesa**, con i dati già visibili (livello, battito, ellittica e cardio) e al posto del conto alla rovescia l'anello arancio pieno con la scritta **Avvia** (sopra "Pronto"). Voce dopo 0,7 s: "Pronto. Battito N. Tocca Avvia al centro." (il battito solo se c'è).
+- Toccando l'anello (`#anelloConto`) parte il conto alla rovescia di sempre ("Si parte tra", 5…1, Via). Il tempo non scorre durante l'attesa (`sessione.conto > 0`, `sessione.inPausa`).
+- Durante l'attesa Pausa e Fine sono nascosti (`#comandiCorsa`); c'è **Indietro** (`#btnIndietroAll`): ferma il motore, annulla senza salvare, voce "Allenamento annullato", torna alla pagina da cui si era partiti (`sessione.da`). + e − e i livelli preimpostati funzionano già in attesa.
+- Corretto: `.comandi[hidden]` non si nascondeva (display: flex).
