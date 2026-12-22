@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.4** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.5** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -182,7 +182,7 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Corretto: `.tasto[hidden]` non si nascondeva (il `display: block` di .tasto vinceva sull'attributo hidden).
 
 ## Attesa prima di partire (v0.18.0)
-- In **tutti** gli allenamenti (libero, piano, percorsi, programmi, pista e ripetute) l'allenamento non parte più da solo: si apre la schermata dell'allenamento **in attesa**, con i dati già visibili (livello, battito, ellittica e cardio) e al posto del conto alla rovescia l'anello arancio pieno con la scritta **Avvia** (sopra "Pronto"). Voce dopo 0,7 s: "Pronto. Battito N. Tocca Avvia al centro." (il battito solo se c'è).
+- In **tutti** gli allenamenti (libero, piano, percorsi, programmi, pista e ripetute) l'allenamento non parte più da solo: si apre la schermata dell'allenamento **in attesa**, con i dati già visibili (livello, battito, ellittica e cardio) e al posto del conto alla rovescia l'anello arancio pieno con la scritta **Avvia** (sopra "Pronto"). Voce dopo 0,7 s: "Pronto, tocca il tasto Avvia." (v0.18.5: senza battito; prima "tocca Avvia" suonava "tocca via").
 - Toccando l'anello (`#anelloConto`) parte il conto alla rovescia di sempre ("Si parte tra", 5…1, Via). Il tempo non scorre durante l'attesa (`sessione.conto > 0`, `sessione.inPausa`).
 - Durante l'attesa Pausa e Fine sono nascosti (`#comandiCorsa`); c'è **Indietro** (`#btnIndietroAll`): ferma il motore, annulla senza salvare, voce "Allenamento annullato", torna alla pagina da cui si era partiti (`sessione.da`). + e − e i livelli preimpostati funzionano già in attesa.
 - Corretto: `.comandi[hidden]` non si nascondeva (display: flex).
@@ -191,3 +191,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Dati a zero prima di partire** (v0.18.3): durante l'attesa di Avvia e il conto alla rovescia (`sessione.conto > 0`) lo schermo mostra distanza 0,00, tempo 0:00, km/h 0,0, min/km – –, calorie 0, RPM 0, Watt 0; veri solo livello e battito. Al Via le calorie ripartono da zero (`kcalInizio` azzerato; la stima dal battito parte già dal Via). La distanza già partiva dal Via. Nota: 136,5 km/h nell'attesa veniva dal "simulatore veloce" (×10).
 - «Chi fatica oggi?» (v0.18.3): solo la scritta 20 px più in alto (`position: relative; top: -20px`), il resto fermo.
 - **Pressione tolta** (v0.18.4, richiesta dell'utente: non la scriverebbe mai, usa il battito a riposo del Garmin): niente caselle Pressione massima/minima nella pagina del piano, niente pressione nel record, nel riepilogo e nelle colonne di Esporta per Excel. Le righe del registro vecchie che l'avessero restano come sono.
+- **Tasti in fondo** (v0.18.5): pagine `conFondo` (piano, scheda percorso, programma, pista): i tasti finali stanno in `.inFondo` con `margin-top: auto`, il corpo è alto quanto lo schermo (`body:has(.pagina.conFondo.attiva)`, `min-height: 100dvh`, box-sizing border-box), così vanno in basso senza far scorrere; se la pagina è già piena restano subito sotto il contenuto. Nella pista va in fondo solo Indietro (i due Avanti restano sotto i loro riquadri).

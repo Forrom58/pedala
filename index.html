@@ -86,7 +86,7 @@
 </section>
 
 <!-- PIANO: la prossima seduta -->
-<section id="piano" class="pagina">
+<section id="piano" class="pagina conFondo">
   <h2 id="pianoTitolo">Piano</h2>
   <div class="riquadro">
     <div class="titolo" id="pnSeduta"></div>
@@ -94,10 +94,12 @@
     <div class="info" id="pnFc"></div>
     <div class="info" id="pnNota"></div>
   </div>
-  <button class="tasto" id="btnAvviaPiano">Avanti</button>
-  <button class="tasto" id="btnAltPiano" hidden>Alternativa</button>
-  <button class="tasto" id="btnRipetiSett">Ripeti settimana</button>
-  <button class="tasto indietro" data-vai="home">Indietro</button>
+  <div class="inFondo">
+    <button class="tasto" id="btnAvviaPiano">Avanti</button>
+    <button class="tasto" id="btnAltPiano" hidden>Alternativa</button>
+    <button class="tasto" id="btnRipetiSett">Ripeti settimana</button>
+    <button class="tasto indietro" data-vai="home">Indietro</button>
+  </div>
 </section>
 
 <!-- ALLENAMENTO -->
@@ -152,12 +154,14 @@
 </section>
 
 <!-- SCHEDA DI UN PERCORSO -->
-<section id="schedaPercorso" class="pagina">
+<section id="schedaPercorso" class="pagina conFondo">
   <h2 id="nomeScheda"></h2>
   <div class="riquadro"><canvas id="profiloScheda"></canvas><div id="kmScheda" class="kmScheda"></div></div>
   <div class="riquadro" id="datiScheda"></div>
-  <button class="tasto" id="btnAvviaScheda">Avanti</button>
-  <button class="tasto indietro" data-vai="percorsi">Indietro</button>
+  <div class="inFondo">
+    <button class="tasto" id="btnAvviaScheda">Avanti</button>
+    <button class="tasto indietro" data-vai="percorsi">Indietro</button>
+  </div>
 </section>
 
 <!-- RIEPILOGO A FINE ALLENAMENTO -->
@@ -193,7 +197,7 @@
 </section>
 
 <!-- IMPOSTAZIONI DI UN PROGRAMMA -->
-<section id="programma" class="pagina">
+<section id="programma" class="pagina conFondo">
   <h2 id="nomeProgramma"></h2>
   <div class="riquadro"><div id="anteprimaProgramma"></div><div class="info" id="descProgramma"></div></div>
   <div class="riquadro modulo">
@@ -203,12 +207,14 @@
     <label class="spunta"><input type="checkbox" id="pRisc"> Riscaldamento 5 min</label>
     <label class="spunta"><input type="checkbox" id="pDefat"> Defaticamento 5 min</label>
   </div>
-  <button class="tasto" id="btnAvviaProg">Avanti</button>
-  <button class="tasto indietro" data-vai="programmi">Indietro</button>
+  <div class="inFondo">
+    <button class="tasto" id="btnAvviaProg">Avanti</button>
+    <button class="tasto indietro" data-vai="programmi">Indietro</button>
+  </div>
 </section>
 
 <!-- PISTA: giri da 400 m e ripetute -->
-<section id="pista" class="pagina">
+<section id="pista" class="pagina conFondo">
   <h2>Giri di pista</h2>
   <div class="riquadro modulo">
     <label>Numero giri <input type="number" id="rGiri" min="1" max="100" inputmode="numeric"></label>
@@ -223,7 +229,9 @@
     <label>Livello recupero <input type="number" id="rLivRec" min="1" max="32" inputmode="numeric"></label>
   </div>
   <button class="tasto" id="btnAvviaRip">Avanti</button>
-  <button class="tasto indietro" data-vai="home">Indietro</button>
+  <div class="inFondo">
+    <button class="tasto indietro" data-vai="home">Indietro</button>
+  </div>
 </section>
 
 <!-- STORICO -->

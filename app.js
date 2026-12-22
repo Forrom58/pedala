@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.18.4';
+const VERSIONE = 'v0.18.5';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -397,7 +397,7 @@ function mostraAttesa() {
   $('comandiCorsa').hidden = true; $('btnIndietroAll').hidden = false;
   setTimeout(() => {                   // il battito può arrivare un attimo dopo l'apertura
     if (!sessione || !sessione.attesa) return;
-    parla('Pronto.' + (sessione.battito ? ' Battito ' + sessione.battito + '.' : '') + ' Tocca Avvia al centro.');
+    parla('Pronto, tocca il tasto Avvia.');
   }, 700);
 }
 function chiudiAttesa() {

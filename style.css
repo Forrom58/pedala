@@ -300,3 +300,8 @@ input[type=text], input[type=date] { background: var(--sfondo); color: var(--tes
 #utenti .chiFatica { margin-top: 0; }
 /* v0.18.3: solo la scritta "Chi fatica oggi?" 20 px più in alto; riquadri e Nuovo utente restano dove sono */
 #utenti .chiFatica { position: relative; top: -20px; }
+/* v0.18.5: nelle pagine con Avanti (piano, scheda percorso, programma, pista) i tasti in fondo allo schermo,
+   senza far scorrere la pagina: il corpo è alto quanto lo schermo e lo spazio libero va sopra i tasti */
+body:has(.pagina.conFondo.attiva) { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+.pagina.conFondo.attiva { flex: 1; display: flex; flex-direction: column; }
+.pagina.conFondo .inFondo { margin-top: auto; padding-top: 12px; }
