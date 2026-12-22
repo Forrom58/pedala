@@ -78,17 +78,19 @@ function mostraUtenti() {
     const b = document.createElement('button'); b.className = 'utente';
     b.appendChild(figura(u, 'foto'));
     const n = document.createElement('span'); n.className = 'nome'; n.textContent = u.nome; b.appendChild(n);
-    b.addEventListener('click', () => { caricaUtente(u.id); parla(u.nome + '. ' + fraseUtente(u).replace('z', 'Z').replace('!', '.')); vai('home'); });   // "Romeo. Zitto e pedala.": il punto fa una pausa più lunga della virgola
+    b.addEventListener('click', () => { caricaUtente(u.id); parlaConPausa(u.nome, fraseUtente(u).replace('!', ''), 600); vai('home'); });   // "Romeo" … 0,6 s … "zitto e pedala"
     el.appendChild(b);
   }
-  const b = document.createElement('button'); b.className = 'utente nuovo';
-  b.innerHTML = '<span class="foto iniziale">+</span><span class="nome">Nuovo</span>';
+  // "Nuovo utente": tasto piccolo tratteggiato sotto i riquadri (si userà di rado)
+  const nuovo = $('nuovoUtente'); nuovo.innerHTML = '';
+  const b = document.createElement('button'); b.className = 'nuovoPiccolo';
+  b.innerHTML = '<span class="piu">+</span> Nuovo utente';
   b.addEventListener('click', () => {
     const u = nuovoUtente('u' + Date.now(), 'Nuovo utente');
     utenti.push(u); salvaUtenti();
     apriProfilo(u.id, 'utenti');
   });
-  el.appendChild(b);
+  nuovo.appendChild(b);
 }
 
 // ---------- Profilo ----------

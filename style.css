@@ -262,8 +262,6 @@ header.conUtente .versione { display: none; }   /* la versione sta nella seconda
 .utente .foto { width: min(32vw, 120px); height: min(32vw, 120px); border-radius: 50%; object-fit: cover; }
 .utente .foto.iniziale { font-size: min(14vw, 52px); }
 .utente .nome { font-size: 20px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.utente.nuovo .foto { background: var(--sfondo); border: 2px dashed var(--bordo-tasto); color: var(--tenue); }
-.utente.nuovo .nome { color: var(--tenue); }
 /* profilo */
 .rigaFoto { display: flex; align-items: center; gap: 12px; }
 .rigaFoto .foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; }
@@ -281,3 +279,10 @@ input[type=text], input[type=date] { background: var(--sfondo); color: var(--tes
 #profiloUtente .info { margin: 4px 0; }
 #profiloUtente .tasto[hidden] { display: none; }
 .tasto[hidden] { display: none; }   /* senza questa riga .tasto (display: block) vince sull'attributo hidden */
+/* "Chi fatica oggi?" (v0.17.6): titolo centrato, più grande, in arancio; tutto un po' più in basso */
+.chiFatica { text-align: center; font-size: 28px; font-weight: 700; color: var(--numeri); margin: 34px 0 18px; }
+/* "Nuovo utente": piccolo, tratteggiato, centrato sotto i riquadri */
+.nuovoUtente { display: flex; justify-content: center; margin-top: 22px; }
+.nuovoPiccolo { display: flex; align-items: center; gap: 8px; padding: 6px 16px; background: none;
+  border: 1px dashed var(--bordo-tasto); border-radius: 20px; color: var(--tenue); font: inherit; font-size: 15px; cursor: pointer; }
+.nuovoPiccolo .piu { font-size: 20px; line-height: 1; }

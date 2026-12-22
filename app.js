@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.17.5';
+const VERSIONE = 'v0.17.6';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -157,12 +157,29 @@ function pronuncia(testo, allaFine, senzaVoceScelta) {
 }
 // Frasi dei tasti: interrompono la frase precedente (se premi + tre volte dice solo l'ultimo livello)
 let timerFrase = null;
+let turnoVoce = 0;            // cresce a ogni nuova frase: una seconda parte rimasta in attesa non parte più
 function parla(testo) {
   if (!('speechSynthesis' in window)) return;
   if (kmInCorso) { frasePendente = testo; return; }
+  turnoVoce++;
   speechSynthesis.cancel();
   clearTimeout(timerFrase);   // pressioni rapide: parte solo l'ultima frase
   timerFrase = setTimeout(() => { if (kmInCorso) frasePendente = testo; else pronuncia(testo); }, 250);
+}
+// Due frasi con una pausa precisa in mezzo ("Romeo" … 0,6 s … "Zitto e pedala"): il punto non basta
+function parlaConPausa(prima, dopo, ms) {
+  if (!('speechSynthesis' in window)) return;
+  const turno = ++turnoVoce;
+  speechSynthesis.cancel();
+  clearTimeout(timerFrase);
+  timerFrase = setTimeout(() => {
+    let fatto = false;
+    pronuncia(prima, () => {
+      if (fatto || turno !== turnoVoce) return;
+      fatto = true;
+      setTimeout(() => { if (turno === turnoVoce) pronuncia(dopo); }, ms);
+    });
+  }, 250);
 }
 // Annuncio del km: dopo, dice l'eventuale frase rimasta in attesa
 function parlaKm(testo) {
