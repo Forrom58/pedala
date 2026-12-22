@@ -245,13 +245,13 @@ header.conUtente .logo { width: 52px; height: 52px; }
   background: var(--tasto); color: var(--tasto-testo); font-weight: 700; }
 .logo.iniziale { font-size: 24px; }
 #titolo { cursor: pointer; }
-/* intestazione dell'utente (v0.17.1): "Romeo…" 20 px, "zitto e pedala!" 22 px, tutte e due in bianco tenue */
+/* intestazione dell'utente (v0.17.3): "Romeo…" 22 px, "zitto e pedala!" 20 px, righe vicine, tutte e due in bianco tenue */
 header.conUtente #titolo { flex: 1; min-width: 0; }
 header.conUtente .versione { display: none; }   /* la versione sta nella seconda riga */
-#titolo .riga1 { display: block; font-size: 20px; font-weight: 700; color: var(--tasto-testo); line-height: 1.15;
+#titolo .riga1 { display: block; font-size: 22px; font-weight: 700; color: var(--tasto-testo); line-height: 1.05;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #titolo .riga2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  font-size: 22px; font-weight: 600; color: var(--tasto-testo); line-height: 1.15; }
+  font-size: 20px; font-weight: 600; color: var(--tasto-testo); line-height: 1.05; }
 #titolo .riga2 .ver { font-size: 12px; font-weight: 400; color: var(--tenue); flex: none; }
 /* "Chi fatica oggi?": riquadri su due colonne con foto e nome */
 .elencoUtenti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

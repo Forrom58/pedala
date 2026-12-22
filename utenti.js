@@ -55,7 +55,8 @@ function mostraIntestazione(pagina) {
   const u = utenteAttivo();
   box.appendChild(figura(u, 'logo tondo'));
   // "Romeo…" sopra, "zitto e pedala!" sotto; la versione va in fondo alla seconda riga, allineata alla sua base
-  $('titolo').innerHTML = '<span class="riga1"></span><span class="riga2"><span>zitto e pedala!</span><span class="ver"></span></span>';
+  $('titolo').innerHTML = '<span class="riga1"></span><span class="riga2"><span class="frase"></span><span class="ver"></span></span>';
+  $('titolo').querySelector('.frase').textContent = u.sesso === 'F' ? 'zitta e pedala!' : 'zitto e pedala!';   // al femminile per le donne
   $('titolo').querySelector('.riga1').textContent = u.nome + '…';
   $('titolo').querySelector('.ver').textContent = VERSIONE;
   $('btnProfilo').textContent = 'Profilo di ' + u.nome;
@@ -148,6 +149,7 @@ function salvaProfilo() {
 $('btnRicalcolaZone').addEventListener('click', () => { utenteProfilo().zone = null; salvaUtenti(); mostraCalcoli(); parla('Zone ricalcolate'); });
 document.querySelectorAll('#prSesso .tasto').forEach(b => b.addEventListener('click', () => {
   utenteProfilo().sesso = b.dataset.sesso; salvaUtenti(); mostraSesso(); parla(b.textContent);
+  mostraIntestazione('profiloUtente');            // se è l'utente attivo, "zitto" / "zitta" cambia subito
 }));
 
 // Foto: quadrata, ritagliata al centro, 192 × 192 in JPEG (pochi kB)
