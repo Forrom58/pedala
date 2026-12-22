@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.5** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.6** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -192,3 +192,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - «Chi fatica oggi?» (v0.18.3): solo la scritta 20 px più in alto (`position: relative; top: -20px`), il resto fermo.
 - **Pressione tolta** (v0.18.4, richiesta dell'utente: non la scriverebbe mai, usa il battito a riposo del Garmin): niente caselle Pressione massima/minima nella pagina del piano, niente pressione nel record, nel riepilogo e nelle colonne di Esporta per Excel. Le righe del registro vecchie che l'avessero restano come sono.
 - **Tasti in fondo** (v0.18.5): pagine `conFondo` (piano, scheda percorso, programma, pista): i tasti finali stanno in `.inFondo` con `margin-top: auto`, il corpo è alto quanto lo schermo (`body:has(.pagina.conFondo.attiva)`, `min-height: 100dvh`, box-sizing border-box), così vanno in basso senza far scorrere; se la pagina è già piena restano subito sotto il contenuto. Nella pista va in fondo solo Indietro (i due Avanti restano sotto i loro riquadri).
+- **Pagina del programma compatta** (v0.18.6): righe del modulo più strette (padding 3 px), caselle da 70 px, riquadri e titolo con meno spazio, come la pista; sul telefono scorreva di poco.
