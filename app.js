@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.18.7';
+const VERSIONE = 'v0.18.8';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -351,7 +351,8 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
     stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0, nFc: 0, inZona: 0 }
   };
   // la pista compare solo dopo il conto alla rovescia, al posto del "Via!"
-  $('pannelloPercorso').hidden = !percorso && !programma && !(pista && !conRovescia);
+  // durante attesa e conto alla rovescia il riquadro (Mancano e grafico) resta nascosto: compare al Via al posto dell'anello
+  $('pannelloPercorso').hidden = conRovescia || (!percorso && !programma && !pista);
   $('pannelloPercorso').classList.toggle('pista', !!pista);
   $('etiMancano').textContent = 'Mancano';
   $('unitaMancano').textContent = programma ? '' : 'km';
@@ -454,7 +455,7 @@ function avviaConto(fraseVia) {
         anello.classList.add('partito');                     // animazione del "Via!"
         setTimeout(() => {
           $('contoRovescia').hidden = true; anello.classList.remove('partito');
-          if (sessione === s && s.pista) { $('pannelloPercorso').hidden = false; requestAnimationFrame(aggiornaSchermo); }
+          if (sessione === s && (s.pista || s.percorso || s.programma)) { $('pannelloPercorso').hidden = false; requestAnimationFrame(aggiornaSchermo); }
         }, 900);
         s.inPausa = false; s.ultimoTick = Date.now();
         s.kcalInizio = null; s.kcal = s.kcalMacchina ? 0 : null;   // calorie da zero al Via (niente di quelle dell'attesa)
