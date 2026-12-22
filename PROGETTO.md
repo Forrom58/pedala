@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.0** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.1** (22/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -186,3 +186,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Toccando l'anello (`#anelloConto`) parte il conto alla rovescia di sempre ("Si parte tra", 5…1, Via). Il tempo non scorre durante l'attesa (`sessione.conto > 0`, `sessione.inPausa`).
 - Durante l'attesa Pausa e Fine sono nascosti (`#comandiCorsa`); c'è **Indietro** (`#btnIndietroAll`): ferma il motore, annulla senza salvare, voce "Allenamento annullato", torna alla pagina da cui si era partiti (`sessione.da`). + e − e i livelli preimpostati funzionano già in attesa.
 - Corretto: `.comandi[hidden]` non si nascondeva (display: flex).
+- **Avanti** (v0.18.1): nelle pagine che vengono prima dell'allenamento (piano, elenco e scheda dei percorsi, programma, giri di pista, ripetute) il tasto si chiama **Avanti** e porta alla schermata in attesa; l'unico **Avvia** è l'anello al centro (prima c'erano due "Avvia" di seguito). Allenamento libero: dalla pagina iniziale direttamente all'attesa.

@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.18.0';
+const VERSIONE = 'v0.18.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -769,7 +769,7 @@ function mostraPercorsi() {
   for (const p of percorsi) {
     const box = document.createElement('div'); box.className = 'voce';
     box.innerHTML = '<div class="titolo"></div><div class="info">' + virgola(p.metri / 1000, 1) +
-      ' km · salita ' + p.salita + ' m</div><div class="comandi"><button class="tasto">Avvia</button><button class="tasto">Elimina</button></div>';
+      ' km · salita ' + p.salita + ' m</div><div class="comandi"><button class="tasto">Avanti</button><button class="tasto">Elimina</button></div>';
     box.querySelector('.titolo').textContent = p.nome;
     box.querySelector('.titolo').classList.add('toccabile');
     box.querySelector('.titolo').addEventListener('click', () => apriScheda(p));
