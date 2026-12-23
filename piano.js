@@ -17,7 +17,7 @@ const PIANO = {
     { s: 3, k: 'C', t: 'libero', liv: 4, min: 25, fc: [100, 115] },
     { s: 4, k: 'A', t: 'libero', liv: 4, min: 30, fc: [100, 115] },
     { s: 4, k: 'B', t: 'programma', id: 'altopiano', lmin: 3, lmax: 5, min: 30, fc: [100, 115] },
-    { s: 4, k: 'C', t: 'giri', giri: 8, liv: 4, fc: [100, 115], nota: 'Prova di partenza, da confrontare con la settimana 12' },
+    { s: 4, k: 'C', t: 'giri', giri: 8, liv: 4, fc: [100, 115], prova: true, nota: 'Prova di partenza, da confrontare con la settimana 12' },
     { s: 5, k: 'A', t: 'libero', liv: 4, min: 35, fc: [100, 115] },
     { s: 5, k: 'B', t: 'programma', id: 'colline', lmin: 4, lmax: 6, min: 30, fc: [100, 125] },
     { s: 5, k: 'C', t: 'libero', liv: 4, min: 30, fc: [100, 115] },
@@ -43,7 +43,7 @@ const PIANO = {
       alt: { t: 'programma', id: 'colline', lmin: 4, lmax: 6, min: 35, fc: [100, 125] } },
     { s: 11, k: 'C', t: 'giri', giri: 18, liv: 4, fc: [100, 115] },
     { s: 12, k: 'A', t: 'libero', liv: 4, min: 40, fc: [100, 115] },
-    { s: 12, k: 'B', t: 'giri', giri: 8, liv: 4, fc: [100, 115], nota: 'Prova di verifica: stessa prova della settimana 4' },
+    { s: 12, k: 'B', t: 'giri', giri: 8, liv: 4, fc: [100, 115], prova: true, nota: 'Prova di verifica: stessa prova della settimana 4' },
     { s: 12, k: 'C', t: 'libero', liv: 4, min: 30, fc: [100, 115] }
   ]
 };
@@ -114,7 +114,7 @@ function avviaSeduta(alternativa) {
   const e = sedutaAttuale(); if (!e) return;
   const x = alternativa ? e.alt : e;
   if (!x) return;
-  const tag = { periodo: PIANO.periodo, sett: e.s, seduta: e.k, desc: descrizioneSeduta(x), fc: x.fc, alternativa: !!alternativa };
+  const tag = { periodo: PIANO.periodo, sett: e.s, seduta: e.k, desc: descrizioneSeduta(x), fc: x.fc, alternativa: !!alternativa, prova: !!x.prova };
   if (x.t === 'libero') {
     const prog = { nome: 'Libero livello ' + x.liv, min: Math.min(2, x.liv), max: x.liv, livelloA: () => x.liv,
       risc: FASE_RISC, defat: FASE_DEFAT, secondi: Math.max(5, x.min - 10) * 60,

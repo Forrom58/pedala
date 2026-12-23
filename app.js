@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.18.8';
+const VERSIONE = 'v0.19.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -103,6 +103,7 @@ function vai(id) {
   if (id === 'home') { aggiornaTastoPiano(); }
   if (id === 'utenti') mostraUtenti();
   if (id === 'profiloUtente') mostraProfilo();
+  if (id === 'progressi') mostraProgressi();
   mostraIntestazione(id);
   window.scrollTo(0, 0);
 }
@@ -635,7 +636,7 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
     rec.piano = s.piano;
     rec.zona = st.nFc ? { inZona: st.inZona, conBattito: st.nFc } : null;
   }
-  if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); }
+  if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); misuraRecupero(rec, utenteId); }   // recupero: battito 1 minuto dopo
   const frasePiano = s.piano && s.distanza >= 50 ? frasePianoFine(rec) : '';   // la seduta del piano conta come fatta
   // batteria del braccialetto: nel registro il consumo; sotto la soglia avviso per il prossimo allenamento
   let avvisoBatt = null;

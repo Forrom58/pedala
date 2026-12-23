@@ -315,3 +315,18 @@ body:has(.pagina.conFondo.attiva) { min-height: 100dvh; box-sizing: border-box; 
 #schedaPercorso h2 { margin: 12px 0 8px; }
 #schedaPercorso .riquadro { padding: 6px 10px; margin-bottom: 6px; }
 #datiScheda .riga { padding: 2px 0; }
+/* v0.19.0: Progressi, 3 grafici per pagina che si dividono lo spazio libero (senza scorrere) */
+#progressi h2 { margin: 12px 0 8px; }
+#btnAscolta { margin-bottom: 8px; }
+.grafici { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.grafico { flex: 1 1 0; min-height: 90px; display: flex; flex-direction: column; padding: 6px 10px; margin: 0; }
+.testaG { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nomeG { font-size: 16px; color: var(--tenue); }
+.valoreG { font-size: 18px; color: var(--numeri); white-space: nowrap; }
+.areaG { flex: 1; min-height: 0; overflow: hidden; }
+.areaG svg { display: block; }
+#progressi .comandi .tasto { flex: 1; }
+#progressi #btnPrecG, #progressi #btnSuccG { flex: 0 0 22%; font-size: 22px; }
+.info.centrata { text-align: center; margin: 4px 0 0; }
+/* tablet orizzontale: i 3 grafici in fila */
+@media (orientation: landscape) and (min-width: 900px) { .grafici { flex-direction: row; } }

@@ -67,6 +67,21 @@
   <button class="tasto indietro" id="btnIndietroProfilo">Indietro</button>
 </section>
 
+<!-- PROGRESSI: 3 grafici per pagina -->
+<section id="progressi" class="pagina conFondo">
+  <h2>Progressi</h2>
+  <button class="tasto" id="btnAscolta">Ascolta</button>
+  <div id="grafici" class="grafici"></div>
+  <div class="inFondo">
+    <div class="comandi">
+      <button class="tasto" id="btnPrecG" aria-label="Pagina precedente">◀</button>
+      <button class="tasto indietro" data-vai="storico">Indietro</button>
+      <button class="tasto" id="btnSuccG" aria-label="Pagina successiva">▶</button>
+    </div>
+    <div class="info centrata" id="paginaG"></div>
+  </div>
+</section>
+
 <!-- HOME -->
 <section id="home" class="pagina">
   <div class="riquadro">
@@ -237,6 +252,7 @@
 <!-- STORICO -->
 <section id="storico" class="pagina">
   <h2>Storico</h2>
+  <button class="tasto" data-vai="progressi">Progressi</button>
   <div id="totali" class="riquadro"></div>
   <div id="elencoMesi"></div>
   <h2>Copia di sicurezza</h2>
@@ -297,5 +313,6 @@
 <script src="app.js"></script>
 <script src="piano.js"></script>
 <script src="utenti.js"></script>
+<script src="progressi.js"></script>
 </body>
 </html>

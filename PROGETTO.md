@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.18.8** (22/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.19.0** (23/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -14,6 +14,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | icon-192-v4.png, icon-512-v4.png, icon-maskable-512-v6.png | icona (maskable all'**80%**: il Realme taglia i bordi, al 90% scritte ed ellittica toccavano il taglio; 78% sembrava piccola) |
 | index.html | pagina con tutte le schermate |
 | manifest.json | dati della PWA; descrizione: "Finte salite e fatica vera: l'app che comanda la mia ellittica." (la stessa da usare su GitHub) |
+| progressi.js | Progressi: grafici di miglioramento (3 per pagina), riassunto a voce, misura del recupero del battito |
 | utenti.js | utenti: Chi fatica oggi?, profilo, intestazione con foto e nome, zone del battito, calorie dal battito |
 | piano.js | piano di allenamento (sedute), pagina Piano, fine seduta, Esporta per Excel |
 | motori.js | collegamenti: FTMS, iConsole (diagnostica), Simulatore, Cardio |
@@ -195,3 +196,11 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Pagina del programma compatta** (v0.18.6): righe del modulo più strette (padding 3 px), caselle da 70 px, riquadri e titolo con meno spazio, come la pista; sul telefono scorreva di poco.
 - **Scheda del percorso compatta** (v0.18.7): titolo e riquadri con meno spazio, righe dei dati più strette (2 px); scorreva di pochi pixel.
 - **Riquadro del percorso nascosto prima del Via** (v0.18.8): per percorsi, programmi e pista il riquadro "Mancano" + grafico resta nascosto durante l'attesa e il conto alla rovescia e compare al Via al posto dell'anello (prima, schiacciato dall'anello, il grafico finiva come una riga tra − e +).
+
+## Progressi (v0.19.0)
+- Storico → tasto **Progressi** (pagina `progressi`, file progressi.js caricato per ultimo). Grafici dell'utente attivo, **3 per pagina**, che si dividono lo spazio libero senza scorrere; in basso ◀ Indietro ▶ e "1 di 2"; cambiando pagina la voce dice i nomi dei grafici. Tablet orizzontale (≥ 900 px): i 3 grafici in fila.
+- Pagina 1: **Efficienza** = metri per battito (metri ÷ (battito medio × minuti)), sedute ≥ 10 min con battito; **Prova di controllo** = tempo (minuti) delle prove: sedute del piano con `prova: true` (settimane 4 C e 12 B, pista 8 giri a livello 4) o qualsiasi "Pista: 8 giri" con livello medio 4; nel valore anche il battito medio; **Recupero in 1 minuto** = battiti scesi nel minuto dopo la fine. Pagina 2: **Km per settimana** (ultime 8 settimane da lunedì, barre; questa settimana in arancio; valore: km e sedute).
+- Grafici in SVG disegnati con le misure vere del riquadro: linea arancio, ultimo punto evidenziato, valori minimo/massimo a sinistra, prima e ultima data sotto.
+- **Recupero**: alla fine di ogni allenamento salvato, se il cardio è collegato, `misuraRecupero` prende il battito di quel momento e dopo 60 s quello nuovo (se il cardio ha mandato dati negli ultimi 5 s) e scrive `recupero: {fine, dopo, calo}` nel record dello storico di quell'utente (anche se nel frattempo si è cambiato utente).
+- **Ascolta**: riassunto a voce. Efficienza: media delle ultime 3 sedute contro le ultime 3 di almeno 21 giorni prima ("rispetto a N settimane fa, a parità di battito vai il X per cento più veloce/lento"); prova: ultima contro la precedente (tempo e battito medio); recupero: ultimo contro la media dei 3 precedenti; km e sedute di questa settimana e km della settimana scorsa.
+- Da aggiungere con l'ellittica vera: **deriva del battito** e **VO2max** (dai Watt, se affidabili), sulla pagina 2; vedi anche il confronto delle calorie.
