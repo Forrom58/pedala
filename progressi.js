@@ -21,9 +21,10 @@ function misuraRecupero(rec, uid) {
 
 // ---------- Dati degli indicatori (dal più vecchio al più recente) ----------
 const inOrdine = () => storico.slice().sort((a, b) => a.data.localeCompare(b.data));
-// Efficienza: metri percorsi per ogni battito (sedute di almeno 10 minuti con il battito)
+// Efficienza: metri percorsi per ogni battito (sedute di almeno 10 minuti con il battito).
+// Le prove di controllo sono escluse: hanno un ritmo diverso e il loro grafico (v0.19.2).
 function datiEfficienza() {
-  return inOrdine().filter(x => x.battMedio && x.secondi >= 600 && x.metri > 0)
+  return inOrdine().filter(x => x.battMedio && x.secondi >= 600 && x.metri > 0 && !eProva(x))
     .map(x => ({ t: new Date(x.data), v: x.metri / (x.battMedio * x.secondi / 60) }));
 }
 // Prova di controllo: le sedute "prova" del piano (pista 8 giri, settimane 4 e 12) e ogni pista di 8 giri a livello 4
