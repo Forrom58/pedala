@@ -44,6 +44,7 @@
     <div class="riga"><span>Età</span><b id="prEta"></b></div>
     <label>Altezza (cm) <input type="number" id="prAltezza" min="80" max="250" inputmode="numeric"></label>
     <label>Peso (kg) <input type="number" id="prPeso" min="20" max="300" step="0.1" inputmode="decimal"></label>
+    <label>Peso obiettivo (kg) <input type="number" id="prObiettivo" min="20" max="300" step="0.1" inputmode="decimal"></label>
   </div>
   <h2>Battito</h2>
   <div class="riquadro modulo">
@@ -261,6 +262,7 @@
     <label class="tasto carica">Carica copia<input type="file" id="fileCopia" accept=".txt,.json,text/plain,application/json" hidden></label>
   </div>
   <button class="tasto" id="btnEsporta">Esporta per Excel</button>
+  <label class="tasto carica">Carica peso Garmin<input type="file" id="filePeso" accept=".csv,text/csv,text/plain" hidden></label>
   <button class="tasto indietro" data-vai="home">Indietro</button>
 </section>
 

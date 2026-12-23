@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.19.2** (23/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.20.0** (23/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -206,3 +206,11 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Da aggiungere con l'ellittica vera: **deriva del battito** e **VO2max** (dai Watt, se affidabili), sulla pagina 2; vedi anche il confronto delle calorie.
 - **Voce in attesa** (v0.19.1): "Pronto, tocca il tasto Avvia." aspetta che la voce finisca la frase in corso (es. "Ellittica collegata" quando la macchina si collega aprendo l'allenamento), controllando ogni 200 ms `speechSynthesis.speaking/pending`, `kmInCorso` e `ultimaParla` (frasi chieste da meno di 400 ms), al massimo 5 s; prima la interrompeva.
 - **Efficienza senza prove** (v0.19.2): le prove di controllo (`eProva`) sono escluse dal grafico e dal confronto dell'efficienza; nella simulazione novembre–dicembre facevano due crolli finti nella linea.
+
+## Peso dalla bilancia Garmin (v0.20.0)
+- La Garmin Index S2 manda i dati solo a Garmin Connect (cloud): niente lettura diretta. Si esporta da **connect.garmin.com → Statistiche salute → Peso**, vista **1 anno**, tasto **Esporta** (file .csv; la vista "1 giorno" esporta solo il giorno).
+- Formato del .csv: intestazione `Tempo,Peso,Variazione,BMI,Grasso corporeo,Massa muscolare scheletrica,Massa ossea,Acqua corporea`; poi per ogni giorno una riga con la data tra virgolette (`"Dic 23, 2026"`, mesi abbreviati in italiano) e sotto una riga per pesata (`9:39 AM,80.0 kg,'+1.6 kg,27,31.6 %,29.5 kg,3.3 kg,49.9 %`). `leggiCsvPeso` toglie unità e apostrofi, converte AM/PM, accetta anche i mesi in inglese.
+- Storico → **Carica peso Garmin** (`#filePeso`): aggiunge all'utente attivo le pesate mancanti (chiave per utente `pesate`, in `CHIAVI_UTENTE`: va anche nella copia di sicurezza e si cancella con l'utente). Il **peso del profilo** diventa l'ultima pesata (serve alla stima delle calorie). Voce: "Pesate caricate: N nuove. Ultimo peso X chili."
+- Profilo: nuova casella **Peso obiettivo (kg)** (`utente.pesoObiettivo`).
+- Progressi pagina 2: **Km per settimana**, **Peso** (con linea tratteggiata all'obiettivo, compresa nella scala) e **Grasso corporeo %**.
+- Ascolta: aggiunge "Peso 80 chili, 1 virgola 6 in più dell'8 novembre. All'obiettivo mancano 8 chili." (o "Obiettivo raggiunto").

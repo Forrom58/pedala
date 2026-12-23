@@ -1,13 +1,13 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.19.2';
+const VERSIONE = 'v0.20.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
 // Ogni utente ha i suoi dati: pedala.u.<id>.storico / programmi / pista / piano / impostazioni.
 // In comune: percorsi, utenti, utenteAttivo e le impostazioni dell'apparecchio (motore, simulatore veloce).
-const CHIAVI_UTENTE = ['storico', 'programmi', 'pista', 'piano'];
+const CHIAVI_UTENTE = ['storico', 'programmi', 'pista', 'piano', 'pesate'];
 const IMP_DISPOSITIVO = ['motore', 'veloce'];
 let utenteId = null;
 const Archivio = {
@@ -76,6 +76,7 @@ function caricaUtente(id) {
   sceltePrg = Archivio.leggi('programmi', {});
   sceltePista = Archivio.leggi('pista', null);
   if (typeof caricaStatoPiano === 'function') caricaStatoPiano();
+  if (typeof caricaPesate === 'function') caricaPesate();
 }
 
 // ---------- Formati ----------
@@ -1265,7 +1266,7 @@ function oggiPerNome() {
 // Formato 2 (v0.17.0): tutti gli utenti, ognuno con i suoi dati; i percorsi in comune.
 function datiDi(id) {
   const g = k => Archivio.leggiGrezzo('u.' + id + '.' + k, null);
-  return { impostazioni: g('impostazioni'), storico: g('storico') || [], programmi: g('programmi'), pista: g('pista'), piano: g('piano') };
+  return { impostazioni: g('impostazioni'), storico: g('storico') || [], programmi: g('programmi'), pista: g('pista'), piano: g('piano'), pesate: g('pesate') || [] };
 }
 $('btnSalvaCopia').addEventListener('click', async () => {
   const dati = { app: 'Zitto e pedala', versione: VERSIONE, formato: 2, data: new Date().toISOString(),
@@ -1290,6 +1291,11 @@ function unisciDati(id, d) {
   let nuovi = 0;
   for (const x of d.storico || []) if (!date.has(x.data)) { st.push(x); nuovi++; }
   st.sort((x, y) => y.data.localeCompare(x.data)); w('storico', st);
+  if (d.pesate && d.pesate.length) {             // pesate della bilancia: si aggiungono quelle mancanti
+    const pe = g('pesate') || [], dp = new Set(pe.map(x => x.data));
+    for (const x of d.pesate) if (!dp.has(x.data)) pe.push(x);
+    pe.sort((x, y) => x.data.localeCompare(y.data)); w('pesate', pe);
+  }
   if (d.impostazioni) w('impostazioni', Object.assign(g('impostazioni') || {}, d.impostazioni));
   if (d.programmi) w('programmi', d.programmi);
   if (d.pista) w('pista', d.pista);
@@ -1313,8 +1319,8 @@ $('fileCopia').addEventListener('change', async (e) => {
           qui = Object.assign(nuovoUtente(utenti.some(x => x.id === u.id) ? 'u' + Date.now() + nuoviUt : u.id, u.nome), u);
           delete qui.dati; utenti.push(qui); nuoviUt++;
         } else {
-          for (const k of ['foto', 'sesso', 'nascita', 'altezza', 'peso', 'fcRiposo', 'fcMax', 'zone', 'piano'])
-            if ((qui[k] === null || qui[k] === '') && u[k] !== null && u[k] !== undefined) qui[k] = u[k];
+          for (const k of ['foto', 'sesso', 'nascita', 'altezza', 'peso', 'pesoObiettivo', 'fcRiposo', 'fcMax', 'zone', 'piano'])
+            if ((qui[k] === null || qui[k] === '' || qui[k] === undefined) && u[k] !== null && u[k] !== undefined) qui[k] = u[k];
         }
         nuoviAll += unisciDati(qui.id, u.dati || {});
       }

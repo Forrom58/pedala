@@ -106,6 +106,7 @@ function mostraProfilo() {
   $('prNome').value = u.nome;
   $('prNascita').value = u.nascita || '';
   $('prAltezza').value = u.altezza || ''; $('prPeso').value = u.peso || '';
+  $('prObiettivo').value = u.pesoObiettivo || '';
   $('prRiposo').value = u.fcRiposo || ''; $('prMax').value = u.fcMax || '';
   mostraFotoProfilo(); mostraSesso(); mostraCalcoli();
 }
@@ -138,12 +139,13 @@ function salvaProfilo() {
   u.nascita = $('prNascita').value || '';
   u.altezza = numero($('prAltezza').value, 80, 250);
   u.peso = numero($('prPeso').value, 20, 300);
+  u.pesoObiettivo = numero($('prObiettivo').value, 20, 300);
   u.fcRiposo = numero($('prRiposo').value, 30, 120);
   u.fcMax = numero($('prMax').value, 100, 230);
   $('prTitolo').textContent = 'Profilo di ' + u.nome;
   salvaUtenti(); mostraCalcoli();
 }
-['prNome', 'prNascita', 'prAltezza', 'prPeso', 'prRiposo', 'prMax'].forEach(id => $(id).addEventListener('change', salvaProfilo));
+['prNome', 'prNascita', 'prAltezza', 'prPeso', 'prObiettivo', 'prRiposo', 'prMax'].forEach(id => $(id).addEventListener('change', salvaProfilo));
 // Zone scritte a mano: inizi di Z2…Z5, devono crescere
 ['prZ2', 'prZ3', 'prZ4', 'prZ5'].forEach(id => $(id).addEventListener('change', () => {
   const u = utenteProfilo();
