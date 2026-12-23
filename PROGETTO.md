@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.20.0** (23/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.20.1** (23/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -214,3 +214,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Profilo: nuova casella **Peso obiettivo (kg)** (`utente.pesoObiettivo`).
 - Progressi pagina 2: **Km per settimana**, **Peso** (con linea tratteggiata all'obiettivo, compresa nella scala) e **Grasso corporeo %**.
 - Ascolta: aggiunge "Peso 80 chili, 1 virgola 6 in più dell'8 novembre. All'obiettivo mancano 8 chili." (o "Obiettivo raggiunto").
+- **Date dei grafici con l'anno** (v0.20.1): sotto i grafici le date sono scritte gg/mm/aa (es. 29/12/25 e 23/12/26), perché con un anno di pesate le due date sembravano dello stesso mese; la voce non cambia.

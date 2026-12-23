@@ -85,7 +85,7 @@ function datiVolume() {
 }
 
 // ---------- Disegno (SVG su misura del riquadro) ----------
-const dataBreve = t => t.getDate() + '/' + (t.getMonth() + 1);
+const dataBreve = t => t.getDate() + '/' + (t.getMonth() + 1) + '/' + String(t.getFullYear()).slice(-2);   // 29/12/25: con l'anno
 function svgVuoto(w, h, testo) {
   return '<svg width="' + w + '" height="' + h + '"><text x="' + w / 2 + '" y="' + h / 2 + '" text-anchor="middle" ' +
     'dominant-baseline="middle" fill="#7E9A95" font-size="15">' + testo + '</text></svg>';
