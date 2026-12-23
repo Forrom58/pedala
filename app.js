@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.19.0';
+const VERSIONE = 'v0.19.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -159,10 +159,11 @@ function pronuncia(testo, allaFine, senzaVoceScelta) {
 // Frasi dei tasti: interrompono la frase precedente (se premi + tre volte dice solo l'ultimo livello)
 let timerFrase = null;
 let turnoVoce = 0;            // cresce a ogni nuova frase: una seconda parte rimasta in attesa non parte più
+let ultimaParla = 0;          // quando è stata chiesta l'ultima frase (parla aspetta 250 ms prima di dirla)
 function parla(testo) {
   if (!('speechSynthesis' in window)) return;
   if (kmInCorso) { frasePendente = testo; return; }
-  turnoVoce++;
+  turnoVoce++; ultimaParla = Date.now();
   speechSynthesis.cancel();
   clearTimeout(timerFrase);   // pressioni rapide: parte solo l'ultima frase
   timerFrase = setTimeout(() => { if (kmInCorso) frasePendente = testo; else pronuncia(testo); }, 250);
@@ -397,10 +398,16 @@ function mostraAttesa() {
   $('vConto').textContent = 'Avvia'; $('vConto').classList.add('avvia');
   const a = $('anelloPieno'); a.style.transition = 'none'; a.style.strokeDashoffset = '0';   // anello pieno
   $('comandiCorsa').hidden = true; $('btnIndietroAll').hidden = false;
-  setTimeout(() => {                   // il battito può arrivare un attimo dopo l'apertura
+  // "Pronto…" aspetta che la voce finisca la frase in corso (es. "Ellittica collegata"), al massimo 5 secondi
+  const inizio = Date.now();
+  const prova = () => {
     if (!sessione || !sessione.attesa) return;
+    const occupata = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending) ||
+      kmInCorso || Date.now() - ultimaParla < 400;
+    if (occupata && Date.now() - inizio < 5000) { setTimeout(prova, 200); return; }
     parla('Pronto, tocca il tasto Avvia.');
-  }, 700);
+  };
+  setTimeout(prova, 700);
 }
 function chiudiAttesa() {
   $('vConto').classList.remove('avvia');

@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.19.0** (23/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.19.1** (23/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -204,3 +204,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Recupero**: alla fine di ogni allenamento salvato, se il cardio è collegato, `misuraRecupero` prende il battito di quel momento e dopo 60 s quello nuovo (se il cardio ha mandato dati negli ultimi 5 s) e scrive `recupero: {fine, dopo, calo}` nel record dello storico di quell'utente (anche se nel frattempo si è cambiato utente).
 - **Ascolta**: riassunto a voce. Efficienza: media delle ultime 3 sedute contro le ultime 3 di almeno 21 giorni prima ("rispetto a N settimane fa, a parità di battito vai il X per cento più veloce/lento"); prova: ultima contro la precedente (tempo e battito medio); recupero: ultimo contro la media dei 3 precedenti; km e sedute di questa settimana e km della settimana scorsa.
 - Da aggiungere con l'ellittica vera: **deriva del battito** e **VO2max** (dai Watt, se affidabili), sulla pagina 2; vedi anche il confronto delle calorie.
+- **Voce in attesa** (v0.19.1): "Pronto, tocca il tasto Avvia." aspetta che la voce finisca la frase in corso (es. "Ellittica collegata" quando la macchina si collega aprendo l'allenamento), controllando ogni 200 ms `speechSynthesis.speaking/pending`, `kmInCorso` e `ultimaParla` (frasi chieste da meno di 400 ms), al massimo 5 s; prima la interrompeva.
