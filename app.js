@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.20.1';
+const VERSIONE = 'v0.21.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -195,6 +195,9 @@ function parlaKm(testo) {
     if (frasePendente) { const f = frasePendente; frasePendente = null; pronuncia(f); }
   }), 60);
 }
+// La voce sta parlando o sta per farlo (parla aspetta 250 ms prima di dire la frase)
+const voceOccupata = () => 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending) ||
+  kmInCorso || Date.now() - ultimaParla < 400;
 function numeroParlato(n) {
   const r = Math.round(n * 10) / 10;
   const i = Math.floor(r), d = Math.round((r - i) * 10);
@@ -351,8 +354,10 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
     pista: pista || null, pistaFinita: false, giriFatti: 0, giroInizio: 0, segIdx: 0, segInizio: 0,
     conto: conRovescia ? 5 : 0,
     baseUltima: null,                               // livello del percorso senza correzione (per azzerarla al cambio)
-    stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0, nFc: 0, inZona: 0 }
+    stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0, nFc: 0, inZona: 0, sopra: 0 },
+    allarme: { attivo: false, ultimo: 0, rientro: 0, attesa: 0 }   // voce del battito sorvegliato
   };
+  disponiBattito();
   // la pista compare solo dopo il conto alla rovescia, al posto del "Via!"
   // durante attesa e conto alla rovescia il riquadro (Mancano e grafico) resta nascosto: compare al Via al posto dell'anello
   $('pannelloPercorso').hidden = conRovescia || (!percorso && !programma && !pista);
@@ -403,9 +408,7 @@ function mostraAttesa() {
   const inizio = Date.now();
   const prova = () => {
     if (!sessione || !sessione.attesa) return;
-    const occupata = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending) ||
-      kmInCorso || Date.now() - ultimaParla < 400;
-    if (occupata && Date.now() - inizio < 5000) { setTimeout(prova, 200); return; }
+    if (voceOccupata() && Date.now() - inizio < 5000) { setTimeout(prova, 200); return; }
     parla('Pronto, tocca il tasto Avvia.');
   };
   setTimeout(prova, 700);
@@ -483,6 +486,44 @@ function avviaConto(fraseVia) {
   }, 300));
 }
 
+// ---------- Battito sorvegliato (v0.21.0) ----------
+// Solo nelle sedute del piano con una zona del battito: il riquadro Battito diventa grande al posto della Distanza,
+// che scende tra i riquadri medi come "Km". Il livello non cambia mai da solo: lo abbassa chi pedala.
+const BATT_VICINO = 5;         // ultimi battiti prima del massimo, massimo compreso: bordo arancio
+const BATT_RIPETI = 30000;     // sopra il massimo la voce si ripete ogni 30 secondi
+const BATT_RIENTRO = 5;        // secondi di fila sotto il massimo prima di dire "Battito a posto"
+const zonaSeduta = () => sessione && sessione.piano && sessione.piano.fc || null;
+function disponiBattito() {
+  const fc = zonaSeduta(), batt = $('vBatt').parentElement, dist = $('vDist').parentElement;
+  const grandi = document.querySelector('#allenamento .grandi'), medi = document.querySelector('#allenamento .medi');
+  grandi.prepend(fc ? batt : dist);
+  medi.append(fc ? dist : batt);
+  $('etiDist').textContent = fc ? 'Km' : 'Distanza km';
+  $('vLimiti').hidden = !fc;
+  if (fc) $('vLimiti').textContent = fc[0] === null ? 'max ' + fc[1] : fc[0] + '–' + fc[1];
+}
+function coloraBattito() {
+  const fc = zonaSeduta(), b = sessione.battito, c = $('vBatt').parentElement.classList;
+  c.toggle('vicino', !!(fc && b && b <= fc[1] && b > fc[1] - BATT_VICINO));
+  c.toggle('alto', !!(fc && b && b > fc[1]));
+}
+// Una volta al secondo, solo ad allenamento in corso (non in attesa, nel conto alla rovescia o in pausa)
+function sorvegliaBattito() {
+  const fc = zonaSeduta(), a = sessione.allarme, b = sessione.battito;
+  if (!fc || !b) return;
+  const ora = Date.now(), sopra = b > fc[1];
+  a.rientro = sopra ? 0 : a.rientro + 1;
+  const alto = sopra && (!a.attivo || ora - a.ultimo >= BATT_RIPETI);
+  const aPosto = a.attivo && a.rientro >= BATT_RIENTRO;
+  if (!alto && !aPosto) { a.attesa = 0; return; }
+  // aspetta che finisca la frase in corso (al massimo 8 secondi, se la sintesi resta bloccata)
+  if (!a.attesa) a.attesa = ora;
+  if (voceOccupata() && ora - a.attesa < 8000) return;
+  a.attesa = 0; a.attivo = alto;
+  if (alto) a.ultimo = ora;
+  parlaKm(alto ? 'Battito alto, ' + b + ', abbassa il livello' : 'Battito a posto');   // come i km: non si interrompe
+}
+
 // Il tempo scorre ogni secondo (anche se la macchina non manda dati)
 setInterval(() => {
   if (!sessione) return;
@@ -508,10 +549,12 @@ setInterval(() => {
       const k = stimaKcalMinuto(s.battito);
       if (k > 0) s.kcal = (s.kcal || 0) + k / 60;
     }
-    if (s.piano && s.battito) {                     // minuti con il battito nella zona della seduta del piano
+    if (zonaSeduta() && s.battito) {                    // minuti con il battito nella zona della seduta del piano
       const [lo, hi] = s.piano.fc; st.nFc++;
       if ((lo === null || s.battito >= lo) && s.battito <= hi) st.inZona++;
+      if (s.battito > hi) st.sopra++;
     }
+    sorvegliaBattito();
   }
   aggiornaSchermo();
 }, 1000);
@@ -642,7 +685,7 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
   };
   if (s.piano) {
     rec.piano = s.piano;
-    rec.zona = st.nFc ? { inZona: st.inZona, conBattito: st.nFc } : null;
+    rec.zona = st.nFc ? { inZona: st.inZona, conBattito: st.nFc, sopra: st.sopra } : null;
   }
   if (s.distanza >= 50) { storico.unshift(rec); Archivio.scrivi('storico', storico); misuraRecupero(rec, utenteId); }   // recupero: battito 1 minuto dopo
   const frasePiano = s.piano && s.distanza >= 50 ? frasePianoFine(rec) : '';   // la seduta del piano conta come fatta
@@ -671,6 +714,8 @@ function mostraRiepilogo(r, avvisoBatt) {
   const quando = d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
   $('rpPiano').textContent = testoPianoRiepilogo(r);
   $('rpPiano').hidden = !r.piano;
+  $('rpSopra').hidden = !(r.piano && r.zona);
+  if (r.piano && r.zona) $('rpSopra').textContent = 'Tempo sopra ' + r.piano.fc[1] + ': ' + durata(r.zona.sopra);
   $('rpTipo').textContent = (r.percorso ? 'Percorso: ' + r.percorso : r.programma ? 'Programma: ' + r.programma : r.pista ? r.pista : 'Allenamento libero') + ' · ' + quando;
   const v = x => x === null || x === undefined ? MANCA : x;
   $('rpDist').textContent = virgola(r.metri / 1000, 2);
@@ -1226,12 +1271,13 @@ function aggiornaSchermo() {
   $('vTempo').textContent = t;
   // distanza e tempo sempre della stessa grandezza
   $('vTempo').classList.toggle('lungo', t.length > 5);
-  $('vDist').classList.toggle('lungo', t.length > 5);
+  $('vDist').classList.toggle('lungo', t.length > 5 && !zonaSeduta());
+  $('vBatt').classList.toggle('lungo', t.length > 5 && !!zonaSeduta());   // battito sorvegliato: è lui accanto al tempo
   $('vLiv').textContent = s.livello;
   document.querySelectorAll('.preimpostati .tasto').forEach(b =>
     b.classList.toggle('scelto', parseInt(b.dataset.livello) === s.livello));
   $('vBatt').textContent = s.battito ? s.battito : MANCA;
-  segnaCardio();
+  segnaCardio(); coloraBattito();
   $('vPasso').textContent = !fermo && s.velocita > 0.5 ? durata(3600 / s.velocita) : MANCA;
   $('vKcal').textContent = fermo ? '0' : s.kcal !== null ? Math.round(s.kcal) : MANCA;
   $('vCad').textContent = fermo ? '0' : s.cadenza !== null ? Math.round(s.cadenza) : MANCA;

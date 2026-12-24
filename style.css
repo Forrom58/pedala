@@ -330,3 +330,10 @@ body:has(.pagina.conFondo.attiva) { min-height: 100dvh; box-sizing: border-box; 
 .info.centrata { text-align: center; margin: 4px 0 0; }
 /* tablet orizzontale: i 3 grafici in fila */
 @media (orientation: landscape) and (min-width: 900px) { .grafici { flex-direction: row; } }
+/* v0.21.0: battito sorvegliato nelle sedute del piano con una zona del battito */
+.limiti { font-size: 15px; line-height: 1.2; color: var(--tenue); white-space: nowrap; }
+.limiti[hidden] { display: none; }
+.dato.vicino { outline: 3px solid var(--numeri); outline-offset: -3px; }
+.dato.vicino .limiti { color: var(--numeri); }
+.dato.alto { background: #B4490C; border-color: #D0601A; }
+.dato.alto .etichetta, .dato.alto .valore, .dato.alto .limiti, .dato.scollegato .limiti { color: #F4E3D6; }

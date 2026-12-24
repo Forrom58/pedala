@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.20.1** (23/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.0** (24/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -215,3 +215,11 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Progressi pagina 2: **Km per settimana**, **Peso** (con linea tratteggiata all'obiettivo, compresa nella scala) e **Grasso corporeo %**.
 - Ascolta: aggiunge "Peso 80 chili, 1 virgola 6 in più dell'8 novembre. All'obiettivo mancano 8 chili." (o "Obiettivo raggiunto").
 - **Date dei grafici con l'anno** (v0.20.1): sotto i grafici le date sono scritte gg/mm/aa (es. 29/12/25 e 23/12/26), perché con un anno di pesate le due date sembravano dello stesso mese; la voce non cambia.
+
+## Battito sorvegliato (v0.21.0)
+- Solo nelle sedute del piano con una zona del battito (`fc` in piano.js, alternativa compresa). Fuori dal piano lo schermo resta com'era.
+- **Schermo**: `disponiBattito` (app.js) sposta i riquadri a ogni partenza: **Battito grande** in alto a sinistra, accanto al Tempo; la **Distanza** scende tra i medi come **"Km"**. Sotto il numero, piccolo (`#vLimiti`): "max 110", oppure "100–115" se c'è anche il minimo.
+- **Colori** (`coloraBattito`): negli ultimi 5 battiti fino al massimo compreso (es. 106–110) bordo arancio #FF6A13 da 3 px e scritta dei limiti in arancio (classe `vicino`); sopra il massimo riquadro arancio scuro #B4490C con scritte #F4E3D6 (classe `alto`).
+- **Voce** (`sorvegliaBattito`, una volta al secondo): "Battito alto, 114, abbassa il livello", ripetuta ogni 30 s finché si resta sopra; "Battito a posto" dopo **5 secondi di fila** non sopra il massimo (senza, col battito che balla tra 110 e 111 parlerebbe di continuo). Aspetta la fine della frase in corso (al massimo 8 s) e, come i km, non viene interrotta dai tasti. Muta durante attesa, conto alla rovescia e pausa.
+- Il livello **non cambia mai da solo**: lo abbassa chi pedala.
+- **Riepilogo**: sotto la riga del piano, "Tempo sopra 110: m:ss" (`#rpSopra`); nello storico `zona.sopra` in secondi.

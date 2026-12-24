@@ -122,13 +122,13 @@
 <section id="allenamento" class="pagina">
   <div class="avviso" id="avvisoConn" hidden></div>
   <div class="grandi">
-    <div class="dato"><span class="etichetta">Distanza km</span><span class="valore" id="vDist">0,00</span></div>
+    <div class="dato"><span class="etichetta" id="etiDist">Distanza km</span><span class="valore" id="vDist">0,00</span></div>
     <div class="dato"><span class="etichetta">Tempo</span><span class="valore" id="vTempo">0:00</span></div>
   </div>
   <div class="medi">
     <div class="dato"><span class="etichetta">Livello</span><span class="valore" id="vLiv">8</span></div>
     <div class="dato"><span class="etichetta">km/h</span><span class="valore" id="vVel">0,0</span></div>
-    <div class="dato"><span class="etichetta">Battito</span><span class="valore" id="vBatt">– –</span></div>
+    <div class="dato"><span class="etichetta">Battito</span><span class="valore" id="vBatt">– –</span><span class="limiti" id="vLimiti" hidden></span></div>
   </div>
   <div class="piccoli">
     <div><span class="etichetta">min/km</span><b id="vPasso">– –</b></div>
@@ -185,6 +185,7 @@
   <h2>Riepilogo</h2>
   <div class="info" id="rpTipo"></div>
   <div class="info" id="rpPiano" hidden></div>
+  <div class="info" id="rpSopra" hidden></div>
   <div class="grandi" style="margin-top:8px">
     <div class="dato"><span class="etichetta">Distanza km</span><span class="valore" id="rpDist"></span></div>
     <div class="dato"><span class="etichetta">Tempo</span><span class="valore" id="rpTempo"></span></div>
