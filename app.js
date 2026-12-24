@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.21.0';
+const VERSIONE = 'v0.21.1';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -195,6 +195,18 @@ function parlaKm(testo) {
     if (frasePendente) { const f = frasePendente; frasePendente = null; pronuncia(f); }
   }), 60);
 }
+// Indietro (v0.21.1): la voce della pagina che si lascia si ferma subito, comprese le frasi in attesa.
+// Prima di cambiare pagina (fase di cattura). Nel profilo resta la frase nata dallo stesso tocco ("Zone non valide…").
+function zitta() {
+  if (!('speechSynthesis' in window)) return;
+  turnoVoce++; frasePendente = null; kmInCorso = false;
+  clearTimeout(timerFrase);
+  speechSynthesis.cancel();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tasto.indietro');
+  if (b && !(b.id === 'btnIndietroProfilo' && Date.now() - ultimaParla < 400)) zitta();
+}, true);
 // La voce sta parlando o sta per farlo (parla aspetta 250 ms prima di dire la frase)
 const voceOccupata = () => 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending) ||
   kmInCorso || Date.now() - ultimaParla < 400;

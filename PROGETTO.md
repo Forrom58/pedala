@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.0** (24/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.1** (24/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -223,3 +223,8 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Voce** (`sorvegliaBattito`, una volta al secondo): "Battito alto, 114, abbassa il livello", ripetuta ogni 30 s finché si resta sopra; "Battito a posto" dopo **5 secondi di fila** non sopra il massimo (senza, col battito che balla tra 110 e 111 parlerebbe di continuo). Aspetta la fine della frase in corso (al massimo 8 s) e, come i km, non viene interrotta dai tasti. Muta durante attesa, conto alla rovescia e pausa.
 - Il livello **non cambia mai da solo**: lo abbassa chi pedala.
 - **Riepilogo**: sotto la riga del piano, "Tempo sopra 110: m:ss" (`#rpSopra`); nello storico `zona.sopra` in secondi.
+
+## Indietro ferma la voce (v0.21.1)
+- Premendo un tasto **Indietro** (classe `.tasto.indietro`) la voce si ferma subito (`zitta` in app.js), comprese le frasi in attesa: prima la pagina del piano e "Ascolta" continuavano a parlare dopo l'uscita.
+- Restano: "Allenamento annullato" (Indietro prima di partire, `#btnIndietroAll`), la frase di fine allenamento anche premendo "Pagina iniziale" dal riepilogo, le voci durante l'allenamento e, nel profilo, "Zone non valide…" detta uscendo.
+- "Ripeti settimana": se si esce entro 2,5 s la seduta non viene più letta.

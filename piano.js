@@ -153,7 +153,7 @@ doppioTocco($('btnRipetiSett'), 'Premi ancora per ripetere', () => {
   statoPiano.indice = PIANO.sedute.findIndex(q => q.s === sett);
   salvaPiano();
   parla('Si riparte dalla ' + nomeSedutaParlato(PIANO.sedute[statoPiano.indice]));
-  setTimeout(mostraPiano, 2500);
+  setTimeout(() => { if ($('piano').classList.contains('attiva')) mostraPiano(); }, 2500);   // non se nel frattempo si è usciti
 }, () => parla('Premi ancora per ripetere la settimana'));
 
 // ---------- Fine di una seduta del piano (chiamata da terminaSessione, solo se l'allenamento è salvato) ----------
