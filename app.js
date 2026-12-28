@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.21.1';
+const VERSIONE = 'v0.21.2';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -391,7 +391,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
   const frase = programma ? programma.frase || 'Programma ' + programma.nome + ' iniziato, ' + durataParlata(programma.secondi) +
       (sessione.fase === 'riscaldamento' ? '. Inizio riscaldamento' : '')
     : percorso ? 'Percorso iniziato, ' + numeroParlato(percorso.metri / 1000) + ' chilometri'
-    : pista ? (pista.segmenti ? 'Ripetute iniziate, ' + pista.num + ' da ' + pista.metriRip + ' metri. Livello ' + sessione.livello
+    : pista ? (pista.segmenti ? 'Ripetute iniziate, ' + pista.num + ' da ' + pista.metriRip + ' metri'
                               : 'Pista iniziata, ' + (pista.giri === 1 ? '1 giro' : pista.giri + ' giri'))
     : 'Allenamento iniziato';
   if (sessione.conto > 0) {          // prima si aspetta il tasto Avvia, poi il conto alla rovescia; il tempo parte dopo il Via
@@ -1194,7 +1194,7 @@ function guidaPista(subito) {
     if (i >= p.segmenti.length) { s.pistaFinita = true; terminaSessione(frase + 'Ripetute completate.'); return; }
     const ora = p.segmenti[i];
     s.livello = limita(ora.livello, motore.livelloMin, max);
-    frase += (ora.tipo === 'ripetuta' ? 'Ripetuta ' + ora.n + ' di ' + p.num + '. Via!' : 'Recupero.') + ' Livello ' + s.livello + '.';
+    frase += (ora.tipo === 'ripetuta' ? 'Ripetuta ' + ora.n + ' di ' + p.num + '. Via!' : 'Recupero.');   // senza il livello: si vede sullo schermo
     parlaKm(frase);                                                // frase importante: non si interrompe
     inviaLivello(true);
     return;

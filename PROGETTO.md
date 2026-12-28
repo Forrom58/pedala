@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.1** (24/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.2** (28/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -24,7 +24,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
-- Impostazioni compatte (entrano senza scorrere): riquadro con Motore, Simulatore veloce, Voce a ogni km, Prova voce; titolo **Livelli** con Livello massimo (di sicurezza), Livello pianura, Livelli per 1% di pendenza; poi Registro (diagnostica) e Indietro, grandi uno sotto l'altro.
+- Impostazioni compatte (entrano senza scorrere): riquadro con Motore, Simulatore veloce, Voce km e giri, Prova voce; titolo **Livelli** con Livello massimo (di sicurezza), Livello pianura, Livelli per 1% di pendenza; poi Registro (diagnostica) e Indietro, grandi uno sotto l'altro.
 - Grafico dei percorsi: scala verticale da 0 a livello massimo (lo 0 non è scritto), così la barra del livello 1 è visibile; scritte 1, pianura, massimo.
 - Scelta del motore senza finestra del sistema: la casella stessa (Simulatore / iConsole / FTMS) si allunga a tre righe al tocco, la scelta resta in alto evidenziata; caselle dei numeri strette (2 cifre).
 - Niente rosso: tutto ciò che indica "non collegato" o "attenzione" (tasti di collegamento, seconda pressione di Fine/Elimina, avviso di ellittica scollegata durante l'allenamento) è arancio scuro #B4490C.
@@ -69,7 +69,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 - La pista **compare solo dopo il conto alla rovescia**, al posto del "Via!" (prima è nascosta), ed è disegnata subito alla misura giusta.
 - Durante l'allenamento: pista di atletica vera (rettilinei 84,39 m, curva interna 36,5 m, 6 corsie disegnate larghe 2,2 m), orizzontale, che occupa lo spazio libero; puntino arancio in senso antiorario sulla corsia 1, arrivo in basso a destra. Niente tasti 5/10/15/20.
 - Giri: sopra "Giro N di T", al centro il tempo del giro; arancio il giro già fatto. Livello libero con + e −. Voce a ogni giro "Giro N, [tempo]." (non all'ultimo), niente voce dei km; fine automatica "Pista completata. X chilometri in …".
-- Ripetute: sopra "Ripetuta N di T" / "Recupero N di T−1", al centro i metri che mancano alla fine della fase. **Colore**: davanti al puntino la fase in corso e le seguenti (arancio ripetuta #FF6A13, petrolio recupero #5FA79E), mai più di un giro; lineetta bianca alla fine della fase in corso quando cade entro il giro (ripetute da 500/800 m: corsia tutta colorata finché ne mancano più di 400). È **l'unica barra bianca**: nelle ripetute la linea d'arrivo fissa non si disegna (v0.14.2), c'è solo nei giri. Le barre sono **perpendicolari alle corsie anche in curva** e spesse 2 px (v0.14.3). Livello automatico per fase; + e − correggono fino al cambio di fase. Voce: "Ripetute iniziate, N da M metri. Livello L", "Ripetuta N in [tempo]. Recupero. Livello L.", "Ripetuta N di T. Via! Livello L.", alla fine "Ripetuta T in [tempo]. Ripetute completate. X chilometri in …".
+- Ripetute: sopra "Ripetuta N di T" / "Recupero N di T−1", al centro i metri che mancano alla fine della fase. **Colore**: davanti al puntino la fase in corso e le seguenti (arancio ripetuta #FF6A13, petrolio recupero #5FA79E), mai più di un giro; lineetta bianca alla fine della fase in corso quando cade entro il giro (ripetute da 500/800 m: corsia tutta colorata finché ne mancano più di 400). È **l'unica barra bianca**: nelle ripetute la linea d'arrivo fissa non si disegna (v0.14.2), c'è solo nei giri. Le barre sono **perpendicolari alle corsie anche in curva** e spesse 2 px (v0.14.3). Livello automatico per fase; + e − correggono fino al cambio di fase. Voce: "Ripetute iniziate, N da M metri", "Ripetuta N in [tempo]. Recupero.", "Ripetuta N di T. Via!", alla fine "Ripetuta T in [tempo]. Ripetute completate. X chilometri in …".
 - Storico e riepilogo: "Pista: N giri" o "Ripetute: N × M m".
 
 ## Programmi
@@ -100,7 +100,7 @@ Tolta (v0.8.2): la voce dei cambi di livello automatici su percorsi e programmi,
 
 Protezione della voce (v0.10.1): prima di ogni frase `speechSynthesis.resume()`; se la sintesi risulta occupata da più di 15 s viene sbloccata con `cancel()`; se una frase dà errore viene ripetuta con la voce standard del telefono; gli errori della voce vanno nel Registro.
 
-Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce a ogni km" vale solo per i km e per "Percorso completato".
+Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (premendo + tre volte dice solo l'ultimo livello). L'annuncio del km non viene mai interrotto: la frase arrivata nel frattempo viene detta dopo. Voce dei tasti sempre attiva; "Voce km e giri" vale solo per i km (libero e percorsi) e per i giri di pista.
 
 ## Funzioni
 - Disposizione: in grande **distanza e tempo**; in medio **livello, km/h, battito**; in piccolo **min/km, calorie, RPM, watt** ("–" se la macchina non li manda).
@@ -228,3 +228,34 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Premendo un tasto **Indietro** (classe `.tasto.indietro`) la voce si ferma subito (`zitta` in app.js), comprese le frasi in attesa: prima la pagina del piano e "Ascolta" continuavano a parlare dopo l'uscita.
 - Restano: "Allenamento annullato" (Indietro prima di partire, `#btnIndietroAll`), la frase di fine allenamento anche premendo "Pagina iniziale" dal riepilogo, le voci durante l'allenamento e, nel profilo, "Zone non valide…" detta uscendo.
 - "Ripeti settimana": se si esce entro 2,5 s la seduta non viene più letta.
+
+## Distanza simulata: camminata e corsa (deciso il 26/12/2026, DA FARE con l'ellittica in casa)
+- **Non è ancora nel codice.** Idea approvata; i numeri sono di partenza e si affinano sulla macchina vera.
+- Base: passo della ERX-3500 510 mm (scheda tecnica) → 1 giro completo = 2 passi = **1,02 m**; 1 km = circa 980 giri.
+- La distanza la calcola l'app dai giri (RPM), ignorando i km della macchina, se la macchina manda i giri.
+- Nella corsa il passo si allunga (fase in aria): i metri per giro dipendono dai **giri al minuto** (non dalla velocità, che si calcola dai giri) e crescono gradualmente, senza salti:
+  - fino a 60 giri/min: 1,02 m (camminata);
+  - da 60 a 80: crescita lineare, 1,02 + (giri − 60) × 0,051 (70 giri = 1,53 m, passaggio tra camminata e corsa);
+  - da 80 in su: 2,04 m (corsa). Il doppio a 80 giri è una scelta plausibile, non una misura.
+- Velocità = giri/min × metri per giro × 0,06: 50 → 3,1 km/h; 60 → 3,7; 65 → 5,0; 70 → 6,4; 75 → 8,0; 80 → 9,8.
+- **Efficienza** (metri per battito, Progressi): usare i metri veri, a 1,02 fisso; altrimenti andare più svelto sembrerebbe un miglioramento solo per la formula.
+- Prove da fare all'arrivo:
+  1. contare 100 giri completi (sempre la gamba sinistra) = 102 m, e confrontare con i metri della console;
+  2. controllare che gli RPM siano giri completi e non passi singoli (se no la distanza raddoppia);
+  3. pedalare a passo di camminata e poi di corsa, leggere i giri veri e fissare le soglie su quelli.
+- Da rivedere dopo la taratura: le sedute **a distanza** del piano (pista, ripetute, percorsi), che a velocità più basse durano molto di più (8 giri di pista a 60 giri/min = circa 52 minuti). Le sedute a tempo non cambiano.
+
+## Andatura sullo schermo (deciso il 26/12/2026, DA FARE con l'ellittica in casa)
+- **Non è ancora nel codice.** Va fatta insieme alla distanza simulata.
+- Scelta la **variante B**: nel riquadro **km/h**, sotto il numero, un omino e la parola dell'andatura:
+  - **cammino**: omino che cammina, sotto i 60 giri/min;
+  - **svelto**: omino che cammina, da 60 a 70;
+  - **corro**: omino che corre, sopra i 70, e il **riquadro diventa verde petrolio** (#24584F, bordo #3A7E76, scritte #D6EAE6; il numero resta arancio).
+- Niente arancio pieno: resta solo per l'avviso del battito. Scartata la variante A (solo la parola).
+- Soglie di partenza, da regolare sui giri veri. La scritta cambia solo dopo qualche secondo nella nuova andatura, per non ballare sul confine.
+- **Niente voce** al cambio di andatura (scelta dell'utente).
+
+## Voci riviste (v0.21.2, 28/12/2026)
+- Ripetute: la voce non dice più il livello (partenza, recupero, ripetuta); il livello cambia da solo e si vede. Con + e − si sente ancora "Livello N".
+- Impostazioni: l'interruttore "Voce a ogni km" ora si chiama **"Voce km e giri"** (valeva già anche per i giri di pista).
+- Proposte e **scartate** per non fare confusione: avviso di salita e "Ultimo chilometro" nei percorsi, "Metà allenamento" nei programmi, "Ultimo giro", "Ultima ripetuta", "Tra 50 metri si riparte".
