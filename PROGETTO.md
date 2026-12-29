@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.23.0** (29/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.23.1** (29/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -274,3 +274,4 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - **Una alla fine** (`mottoFinale`), dopo la frase con chilometri, tempo e prossima seduta, solo se l'allenamento è salvato (oltre 50 m): "Ti aspetto alla prossima! Niente scuse!", "Missione compiuta! E adesso bevi!", "Non male… per oggi!", "Riposo, soldato! Te lo sei guadagnato!". Tace se intanto parte un'altra voce, si preme Indietro o si ricomincia.
 - **Regole ferme**: tace in pausa e quando il battito è negli ultimi 5 prima del massimo o sopra (piano), o dalla zona 4 del profilo in su (fuori dal piano). L'avviso "Battito alto" interrompe subito il sergente. Nessuna frase invita a spingere di più.
 - Scelta a caso, mai la stessa due volte di seguito: ultime dette in `pedala.u.<id>.motti`. File in `voci/` (`MOTTI` in app.js, `VOCI` in sw.js). Fatte come i saluti (ElevenLabs, voce George, Eleven v4, italiano, `[shouting]`).
+- **Saluto di Romeo rifatto** (v0.23.1): prima diceva "Ròmeo" all'inglese. Testo giusto: `[shouting] ROMÈO! Zitto e PEDÀLA!`, con la lingua su Italiano, **senza puntini** (facevano una pausa troppo lunga tra "zitto" e "pedala") e con la "e" semplice, senza accento.
