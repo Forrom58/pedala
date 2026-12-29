@@ -1,13 +1,13 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.22.0';
+const VERSIONE = 'v0.23.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
 // Ogni utente ha i suoi dati: pedala.u.<id>.storico / programmi / pista / piano / impostazioni.
 // In comune: percorsi, utenti, utenteAttivo e le impostazioni dell'apparecchio (motore, simulatore veloce).
-const CHIAVI_UTENTE = ['storico', 'programmi', 'pista', 'piano', 'pesate'];
+const CHIAVI_UTENTE = ['storico', 'programmi', 'pista', 'piano', 'pesate', 'motti'];
 const IMP_DISPOSITIVO = ['motore', 'veloce'];
 let utenteId = null;
 const Archivio = {
@@ -135,10 +135,13 @@ let frasePendente = null;  // frase di un tasto arrivata durante l'annuncio del 
 // Il sergente (v0.22.0): saluto registrato in voci/<id>.mp3, detto toccando il proprio nome in "Chi fatica oggi?".
 // Vale solo finché nome e sesso sono quelli della registrazione; per gli altri parla la voce del telefono.
 const SERGENTE = { romeo: 'Romeo M', rosita: 'Rosita F', daniel: 'Daniel M', noemi: 'Noemi F' };
+// Frasi del sergente (v0.23.0): una a metà allenamento e una alla fine; file voci/<nome>.mp3
+const MOTTI = { meta: ['meta-divano', 'meta-lamenti', 'meta-respira', 'meta-smettere'],
+                fine: ['fine-missione', 'fine-non-male', 'fine-prossima', 'fine-riposo'] };
 const audioSergente = {};
 let sergenteInCorso = null;
 function preparaSergente() {   // file già in memoria: al tocco il saluto parte subito
-  for (const id in SERGENTE) fetch('voci/' + id + '.mp3')
+  for (const id of Object.keys(SERGENTE).concat(MOTTI.meta, MOTTI.fine)) fetch('voci/' + id + '.mp3')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
     .then(b => { audioSergente[id] = new Audio(URL.createObjectURL(b)); })
     .catch(e => Registro.scrivi('Sergente: ' + id + '.mp3 non caricato (' + e.message + ')'));
@@ -152,15 +155,29 @@ function salutaSergente(u, riserva) {
   const a = audioSergente[u.id];
   if (!a || SERGENTE[u.id] !== u.nome + ' ' + u.sesso) return false;
   zitta();
+  suonaSergente(a, riserva);
+  return true;
+}
+function suonaSergente(a, riserva) {
   const turno = turnoVoce;
   sergenteInCorso = a; a.currentTime = 0;
   a.onended = () => { if (sergenteInCorso === a) sergenteInCorso = null; };
   a.play().catch(e => {
     if (turno !== turnoVoce || sergenteInCorso !== a) return;   // fermato da un'altra frase o da Indietro
     sergenteInCorso = null;
-    Registro.scrivi('Sergente: ' + e.message); riserva();
+    Registro.scrivi('Sergente: ' + e.message); if (riserva) riserva();
   });
-  return true;
+}
+// Una frase a caso, mai la stessa due volte di seguito (ultima ricordata per ogni utente)
+function dilloSergente(tipo) {
+  const ultime = Archivio.leggi('motti', {});
+  const pronte = MOTTI[tipo].filter(n => audioSergente[n]);
+  const nuove = pronte.filter(n => n !== ultime[tipo]);
+  const scelte = nuove.length ? nuove : pronte;
+  if (!scelte.length) return;
+  const nome = scelte[Math.floor(Math.random() * scelte.length)];
+  ultime[tipo] = nome; Archivio.scrivi('motti', ultime);
+  suonaSergente(audioSergente[nome]);
 }
 
 // Protezione: la sintesi vocale di Chrome su Android a volte resta bloccata o in pausa.
@@ -402,6 +419,7 @@ async function iniziaSessione(percorso, programma, conRovescia, pista, piano) {
     stat: { velMax: 0, nLiv: 0, sLiv: 0, maxLiv: 0, nBatt: 0, sBatt: 0, maxBatt: 0, nRpm: 0, sRpm: 0, nWatt: 0, sWatt: 0, nFc: 0, inZona: 0, sopra: 0 },
     allarme: { attivo: false, ultimo: 0, rientro: 0, attesa: 0 }   // voce del battito sorvegliato
   };
+  sessione.motto = finestraMotto(sessione);
   disponiBattito();
   // la pista compare solo dopo il conto alla rovescia, al posto del "Via!"
   // durante attesa e conto alla rovescia il riquadro (Mancano e grafico) resta nascosto: compare al Via al posto dell'anello
@@ -563,10 +581,47 @@ function sorvegliaBattito() {
   if (!alto && !aPosto) { a.attesa = 0; return; }
   // aspetta che finisca la frase in corso (al massimo 8 secondi, se la sintesi resta bloccata)
   if (!a.attesa) a.attesa = ora;
-  if (voceOccupata() && ora - a.attesa < 8000) return;
+  if (voceOccupata() && !sergenteInCorso && ora - a.attesa < 8000) return;   // il sergente invece si interrompe subito
   a.attesa = 0; a.attivo = alto;
   if (alto) a.ultimo = ora;
   parlaKm(alto ? 'Battito alto, ' + b + ', abbassa il livello' : 'Battito a posto');   // come i km: non si interrompe
+}
+
+// ---------- Il sergente a metà allenamento e alla fine (v0.23.0) ----------
+// Metà: una volta sola, intorno a metà (o tra 10 e 15 minuti nel libero), se la voce è libera e il battito è tranquillo;
+// se non trova il momento giusto, per quella volta tace.
+function finestraMotto(s) {
+  return s.programma || s.pista || s.percorso ? { da: 0.45 + Math.random() * 0.1, a: 0.7 } : { da: 600 + Math.random() * 240, a: 900 };
+}
+function avanzamento(s) {     // da 0 a 1 se la fine è stabilita, altrimenti secondi
+  if (s.programma) return s.secondi / s.programma.totale;
+  if (s.pista || s.percorso) return s.distanza / (s.pista || s.percorso).metri;
+  return s.secondi;
+}
+function battitoTranquillo() {
+  const b = sessione.battito, fc = zonaSeduta();
+  if (!b) return true;
+  if (fc) return b <= fc[1] - BATT_VICINO && !sessione.allarme.attivo;
+  const z = zoneDi(utenteAttivo());                // fuori dal piano: sotto l'inizio della zona 4 del profilo
+  return !z || b < z[3];
+}
+function controllaMotto() {
+  const m = sessione.motto, x = avanzamento(sessione);
+  if (m.fatto || x < m.da) return;
+  if (x > m.a) { m.fatto = true; return; }
+  if (voceOccupata() || !battitoTranquillo()) return;
+  m.fatto = true;
+  dilloSergente('meta');
+}
+// Fine: dopo la frase finale. Se intanto parte un'altra frase, si preme Indietro o si ricomincia, tace.
+function mottoFinale() {
+  const turno = turnoVoce, inizio = Date.now();
+  const prova = () => {
+    if (turno !== turnoVoce || sessione || Date.now() - inizio > 60000) return;
+    if (voceOccupata()) { setTimeout(prova, 300); return; }
+    dilloSergente('fine');
+  };
+  setTimeout(prova, 700);
 }
 
 // Il tempo scorre ogni secondo (anche se la macchina non manda dati)
@@ -600,6 +655,7 @@ setInterval(() => {
       if (s.battito > hi) st.sopra++;
     }
     sorvegliaBattito();
+    controllaMotto();
   }
   aggiornaSchermo();
 }, 1000);
@@ -746,6 +802,7 @@ function terminaSessione(frase, conTempo = true) {   // nei programmi il tempo n
   motore.ferma();
   clearInterval(s.timerConto);
   sessione = null;
+  if (s.distanza >= 50) mottoFinale();            // il sergente, dopo la frase finale
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   mostraRiepilogo(rec, avvisoBatt);
 }

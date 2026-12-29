@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.22.0** (29/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.23.0** (29/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -21,7 +21,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | pedala_disegno.svg | disegno dell'ellittica usato nell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
 | style.css | colori e impaginazione (tutto scuro) |
-| voci/ | saluti del sergente: daniel.mp3, noemi.mp3, romeo.mp3, rosita.mp3 |
+| voci/ | voce del sergente: saluti (daniel, noemi, romeo, rosita), frasi di metà allenamento (meta-*) e di fine (fine-*), tutti .mp3 |
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
@@ -268,3 +268,9 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Il saluto si ferma con Indietro (`zitta`) e quando parte un'altra frase; "Pronto, tocca il tasto Avvia" lo aspetta (`voceOccupata`).
 - **Come sono stati fatti**: ElevenLabs (account dell'utente, piano gratuito), voce "George - War-torn Seargant", modello Eleven v4, testo `[shouting] ROSITA! Zitta... e PEDÀLA!`. Per rifarne uno: lingua **Italiano** (non automatica), accento su **PEDÀLA** (non PÈDALA) e, se la "e" suona "i", scriverla "é".
 - Il piano gratuito è per uso personale e chiede la citazione: in fondo alle Impostazioni "Voce del sergente: ElevenLabs".
+
+## Frasi del sergente (v0.23.0, 29/12/2026)
+- **Una a metà allenamento** (`controllaMotto`): "Il divano può aspettare! Pedàla!", "Chi ti ha detto di smettere? Io no!", "Respira! È gratis!", "Niente lamenti! Ti sento anche da qui!". Parte in un punto a caso tra il 45 e il 55% (tempo nei programmi, distanza in pista e percorsi) e al più tardi entro il 70%; nel libero tra il 10° e il 15° minuto. Se non trova il momento, per quella volta tace.
+- **Una alla fine** (`mottoFinale`), dopo la frase con chilometri, tempo e prossima seduta, solo se l'allenamento è salvato (oltre 50 m): "Ti aspetto alla prossima! Niente scuse!", "Missione compiuta! E adesso bevi!", "Non male… per oggi!", "Riposo, soldato! Te lo sei guadagnato!". Tace se intanto parte un'altra voce, si preme Indietro o si ricomincia.
+- **Regole ferme**: tace in pausa e quando il battito è negli ultimi 5 prima del massimo o sopra (piano), o dalla zona 4 del profilo in su (fuori dal piano). L'avviso "Battito alto" interrompe subito il sergente. Nessuna frase invita a spingere di più.
+- Scelta a caso, mai la stessa due volte di seguito: ultime dette in `pedala.u.<id>.motti`. File in `voci/` (`MOTTI` in app.js, `VOCI` in sw.js). Fatte come i saluti (ElevenLabs, voce George, Eleven v4, italiano, `[shouting]`).
