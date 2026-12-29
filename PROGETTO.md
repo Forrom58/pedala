@@ -1,6 +1,6 @@
 # Zitto e pedala (Pedala) – riassunto del progetto
 
-PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.21.2** (28/12/2026).
+PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su Android). Versione **v0.22.0** (29/12/2026).
 
 ## Dove sta
 - Cartella sul PC: `C:\Appoggio-Claude\PEDALA`
@@ -21,6 +21,7 @@ PWA per comandare l'ellittica **Toorx ERX-3500** con Web Bluetooth (Chrome su An
 | pedala_disegno.svg | disegno dell'ellittica usato nell'icona (sorgente) |
 | PROGETTO.md | questo riassunto |
 | style.css | colori e impaginazione (tutto scuro) |
+| voci/ | saluti del sergente: daniel.mp3, noemi.mp3, romeo.mp3, rosita.mp3 |
 | sw.js | prima la rete, copia salvata senza rete; **cambiare `CACHE` a ogni versione** |
 
 ## Aspetto
@@ -259,3 +260,11 @@ Regole: le frasi dei tasti interrompono la precedente e partono dopo 0,25 s (pre
 - Ripetute: la voce non dice più il livello (partenza, recupero, ripetuta); il livello cambia da solo e si vede. Con + e − si sente ancora "Livello N".
 - Impostazioni: l'interruttore "Voce a ogni km" ora si chiama **"Voce km e giri"** (valeva già anche per i giri di pista).
 - Proposte e **scartate** per non fare confusione: avviso di salita e "Ultimo chilometro" nei percorsi, "Metà allenamento" nei programmi, "Ultimo giro", "Ultima ripetuta", "Tra 50 metri si riparte".
+
+## Il sergente (v0.22.0, 29/12/2026)
+- Toccando un nome in «Chi fatica oggi?» parla un **sergente di ferro** registrato ("ROMEO! Zitto… e pedala!") al posto della voce del telefono, che letta piatta non faceva ridere. Solo questa frase: tutte le altre voci restano quelle del telefono, chiare.
+- File `voci/<id utente>.mp3` (romeo, rosita, daniel, noemi), mono 96 kbps, silenzi ai bordi tolti, volume portato a circa −14 LUFS. Caricati all'avvio (`preparaSergente`) e nella copia senza rete di sw.js.
+- Codice in app.js: `SERGENTE` (id → nome e sesso della registrazione), `salutaSergente`, `fermaSergente`. Se nome o sesso nel profilo cambiano, per i nuovi utenti, o se il file manca o non parte: voce del telefono con `parlaConPausa`, come prima.
+- Il saluto si ferma con Indietro (`zitta`) e quando parte un'altra frase; "Pronto, tocca il tasto Avvia" lo aspetta (`voceOccupata`).
+- **Come sono stati fatti**: ElevenLabs (account dell'utente, piano gratuito), voce "George - War-torn Seargant", modello Eleven v4, testo `[shouting] ROSITA! Zitta... e PEDÀLA!`. Per rifarne uno: lingua **Italiano** (non automatica), accento su **PEDÀLA** (non PÈDALA) e, se la "e" suona "i", scriverla "é".
+- Il piano gratuito è per uso personale e chiede la citazione: in fondo alle Impostazioni "Voce del sergente: ElevenLabs".

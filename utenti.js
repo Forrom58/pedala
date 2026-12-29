@@ -78,7 +78,12 @@ function mostraUtenti() {
     const b = document.createElement('button'); b.className = 'utente';
     b.appendChild(figura(u, 'foto'));
     const n = document.createElement('span'); n.className = 'nome'; n.textContent = u.nome; b.appendChild(n);
-    b.addEventListener('click', () => { caricaUtente(u.id); parlaConPausa(u.nome, fraseUtente(u).replace('!', ''), 500); vai('home'); });   // "Romeo" … 0,5 s … "zitto e pedala"
+    b.addEventListener('click', () => {
+      caricaUtente(u.id);
+      const telefono = () => parlaConPausa(u.nome, fraseUtente(u).replace('!', ''), 500);   // "Romeo" … 0,5 s … "zitto e pedala"
+      if (!salutaSergente(u, telefono)) telefono();                                         // prima scelta: il sergente registrato
+      vai('home');
+    });
     el.appendChild(b);
   }
   // "Nuovo utente": tasto piccolo tratteggiato sotto i riquadri (si userà di rado)

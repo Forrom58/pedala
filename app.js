@@ -1,7 +1,7 @@
 // Pedala – logica dell'app
 'use strict';
 
-const VERSIONE = 'v0.21.2';
+const VERSIONE = 'v0.22.0';
 const $ = (id) => document.getElementById(id);
 
 // ---------- Archivio locale ----------
@@ -132,11 +132,43 @@ if ('speechSynthesis' in window) { caricaVoci(); speechSynthesis.onvoiceschanged
 let kmInCorso = false;     // l'annuncio del km non va mai interrotto
 let frasePendente = null;  // frase di un tasto arrivata durante l'annuncio del km
 
+// Il sergente (v0.22.0): saluto registrato in voci/<id>.mp3, detto toccando il proprio nome in "Chi fatica oggi?".
+// Vale solo finché nome e sesso sono quelli della registrazione; per gli altri parla la voce del telefono.
+const SERGENTE = { romeo: 'Romeo M', rosita: 'Rosita F', daniel: 'Daniel M', noemi: 'Noemi F' };
+const audioSergente = {};
+let sergenteInCorso = null;
+function preparaSergente() {   // file già in memoria: al tocco il saluto parte subito
+  for (const id in SERGENTE) fetch('voci/' + id + '.mp3')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { audioSergente[id] = new Audio(URL.createObjectURL(b)); })
+    .catch(e => Registro.scrivi('Sergente: ' + id + '.mp3 non caricato (' + e.message + ')'));
+}
+function fermaSergente() {
+  if (!sergenteInCorso) return;
+  sergenteInCorso.pause(); sergenteInCorso = null;
+}
+// Vero se il saluto è partito; se il file non si riesce a suonare chiama riserva
+function salutaSergente(u, riserva) {
+  const a = audioSergente[u.id];
+  if (!a || SERGENTE[u.id] !== u.nome + ' ' + u.sesso) return false;
+  zitta();
+  const turno = turnoVoce;
+  sergenteInCorso = a; a.currentTime = 0;
+  a.onended = () => { if (sergenteInCorso === a) sergenteInCorso = null; };
+  a.play().catch(e => {
+    if (turno !== turnoVoce || sergenteInCorso !== a) return;   // fermato da un'altra frase o da Indietro
+    sergenteInCorso = null;
+    Registro.scrivi('Sergente: ' + e.message); riserva();
+  });
+  return true;
+}
+
 // Protezione: la sintesi vocale di Chrome su Android a volte resta bloccata o in pausa.
 // Prima di ogni frase la "sveglia"; se una frase dura da troppo la sblocca; se una frase
 // non parte la riprova con la voce standard; gli errori vanno nel Registro.
 let inizioFrase = 0;
 function pronuncia(testo, allaFine, senzaVoceScelta) {
+  fermaSergente();
   if (!('speechSynthesis' in window)) { if (allaFine) allaFine(); return; }
   if (speechSynthesis.speaking && Date.now() - inizioFrase > 15000) {
     Registro.scrivi('Voce: sintesi bloccata, la sblocco');
@@ -164,7 +196,7 @@ let ultimaParla = 0;          // quando è stata chiesta l'ultima frase (parla a
 function parla(testo) {
   if (!('speechSynthesis' in window)) return;
   if (kmInCorso) { frasePendente = testo; return; }
-  turnoVoce++; ultimaParla = Date.now();
+  turnoVoce++; ultimaParla = Date.now(); fermaSergente();
   speechSynthesis.cancel();
   clearTimeout(timerFrase);   // pressioni rapide: parte solo l'ultima frase
   timerFrase = setTimeout(() => { if (kmInCorso) frasePendente = testo; else pronuncia(testo); }, 250);
@@ -198,6 +230,7 @@ function parlaKm(testo) {
 // Indietro (v0.21.1): la voce della pagina che si lascia si ferma subito, comprese le frasi in attesa.
 // Prima di cambiare pagina (fase di cattura). Nel profilo resta la frase nata dallo stesso tocco ("Zone non valide…").
 function zitta() {
+  fermaSergente();
   if (!('speechSynthesis' in window)) return;
   turnoVoce++; frasePendente = null; kmInCorso = false;
   clearTimeout(timerFrase);
@@ -209,7 +242,7 @@ document.addEventListener('click', e => {
 }, true);
 // La voce sta parlando o sta per farlo (parla aspetta 250 ms prima di dire la frase)
 const voceOccupata = () => 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending) ||
-  kmInCorso || Date.now() - ultimaParla < 400;
+  kmInCorso || !!sergenteInCorso || Date.now() - ultimaParla < 400;
 function numeroParlato(n) {
   const r = Math.round(n * 10) / 10;
   const i = Math.floor(r), d = Math.round((r - i) * 10);
@@ -1497,5 +1530,6 @@ $('btnSvuotaReg').addEventListener('click', () => { Registro.righe = []; mostraR
 
 // ---------- Avvio ----------
 $('versione').textContent = VERSIONE;
+preparaSergente();
 creaMotore();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
